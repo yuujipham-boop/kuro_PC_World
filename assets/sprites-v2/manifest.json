@@ -44,7 +44,6 @@
         ]
       },
       "walk": {
-        "sheet": "kuro-walk-sheet.png",
         "frames": 12,
         "frameSize": [
           360,
@@ -81,10 +80,10 @@
           "frames/kuro/kuro-walk-11.png",
           "frames/kuro/kuro-walk-12.png"
         ],
-        "strideCyclePx": 129.6,
-        "strideNote": "Ground travel per full 12-frame cycle at sprite scale 1 so that stance feet do not skate: move the character at STRIDE*fps/12 px/s (=~130 px/s at 12fps) or scale fps accordingly (px/s = 129.6 * fps/12).",
-        "legOrder": "frame 1 = near-leg heel strike (near leg = the one drawn in front); frames 7 = far-leg heel strike",
-        "method": "puppet rig: AI body + cut-out legs (thigh/shin/foot IK), arms swinging, hair/skirt/tail/ear lag"
+        "strideCyclePx": 120.0,
+        "strideNote": "Ground travel per full 12-frame cycle at sprite scale 1 so stance feet do not skate (measured: planted foot stays within 1px across its stance). Drive the cycle phase from travelled distance: phase = distance / strideCyclePx.",
+        "legOrder": "frame 1 = near-leg heel strike; frame 7 = far-leg heel strike",
+        "method": "v3 side-view puppet: AI side-profile body (tools/walk/src) + IK tube legs textured from the art + cut-out shoes + swinging arm cut-outs; head/face look toward travel direction; hair/skirt/tail/ear lag; 8px hip bob"
       },
       "idleBreath": {
         "sheet": "kuro-idle-breath-sheet.png",
@@ -147,7 +146,6 @@
         ]
       },
       "walk": {
-        "sheet": "yuki-walk-sheet.png",
         "frames": 12,
         "frameSize": [
           360,
@@ -184,10 +182,10 @@
           "frames/yuki/yuki-walk-11.png",
           "frames/yuki/yuki-walk-12.png"
         ],
-        "strideCyclePx": 129.6,
-        "strideNote": "Ground travel per full 12-frame cycle at sprite scale 1 so that stance feet do not skate: move the character at STRIDE*fps/12 px/s (=~130 px/s at 12fps) or scale fps accordingly (px/s = 129.6 * fps/12).",
-        "legOrder": "frame 1 = near-leg heel strike (near leg = the one drawn in front); frames 7 = far-leg heel strike",
-        "method": "puppet rig: AI body + cut-out legs (thigh/shin/foot IK), arms swinging, hair/skirt/tail/ear lag"
+        "strideCyclePx": 150.0,
+        "strideNote": "Ground travel per full 12-frame cycle at sprite scale 1 so stance feet do not skate (measured: planted foot stays within 1px across its stance). Drive the cycle phase from travelled distance: phase = distance / strideCyclePx.",
+        "legOrder": "frame 1 = near-leg heel strike; frame 7 = far-leg heel strike",
+        "method": "v3 side-view puppet: AI side-profile body (tools/walk/src) + IK tube legs textured from the art + cut-out shoes + swinging arm cut-outs; head/face look toward travel direction; hair/skirt/tail/ear lag; 8px hip bob"
       },
       "idleBreath": {
         "sheet": "yuki-idle-breath-sheet.png",
