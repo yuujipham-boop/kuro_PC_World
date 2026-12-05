@@ -156,7 +156,11 @@ Kuro PC World có hai chế độ, chuyển bằng hai nút dưới tiêu đề 
 
 ### Cách chơi
 
-1. Mỗi **ngày** kéo dài khoảng 5,5 phút thật (giờ trong game 08:00 - 21:00, ánh sáng đổi theo giờ, thi thoảng có mưa và sự kiện nhỏ). Bấm **Mở cửa!** để bắt đầu; bấm **Tạm dừng** hoặc **Tốc độ** (x1/x2/x3) trên thanh trên cùng.
+1. **Thời gian thật.** Giờ trong game chính là giờ Sài Gòn (Asia/Saigon, UTC+7); ánh sáng ngày/đêm đi theo đồng hồ thật (đồng hồ trên thanh trên cùng). Tiệm **mở cửa 08:00 - 21:30**, khách cuối vào lúc 21:00. Ngoài giờ đó là trạng thái **"Cửa hàng đóng cửa"**: Kuro và Yuki nghỉ ngơi, đèn đêm dịu, nhưng anh vẫn trang trí, mua nâng cấp, xem nhiệm vụ và **Luyện tập** mini-game (không tốn thời gian khách, không tính tiền, nhận tối đa 6 XP/ngày). Mở cửa lại tự động lúc 08:00. Nút **Tạm nghỉ** chỉ đóng băng khách mới và độ kiên nhẫn; công việc đã giao vẫn chạy theo giờ thật.
+   - **Nhịp khách:** trung bình khoảng 6-7 phút thật một khách, đông hơn giờ ăn trưa (11:30-13:30) và buổi tối (18:00-20:30, đông nhất), vắng hơn sáng sớm; mưa và danh tiếng/trang trí cũng ảnh hưởng. Khách kiên nhẫn **14-22 phút thật**.
+   - **Thời gian làm việc** thật: sửa máy ~3-30 phút tùy độ khó, vệ sinh ~6 phút, phụ kiện ~2,5 phút, nâng cấp ~14 phút, ráp PC ~11-25 phút; dụng cụ, đồ nghề và cấp độ nhân viên làm việc nhanh hơn.
+   - **Tính tiến độ khi vắng mặt:** game lưu mốc thời gian. Khi mở lại (hoặc quay lại tab sau khi để nền) game mô phỏng lại khoảng đã trôi qua: việc đang làm vẫn hoàn thành và trả tiền, bảng **"Trong lúc anh vắng mặt..."** tóm tắt (số việc, tiền, khách ghé nhưng không ai tiếp, cấp mới). Số khách mới tới khi vắng mặt bị **giới hạn** (tối đa vài người mỗi lần) và chỉ phạt danh tiếng nhẹ.
+   - **Tổng kết ngày** hiện sau khi đóng cửa (khoảng 21:40, sau khi hết việc đang làm); nếu anh vắng lúc đó, nó xuất hiện ở lần mở tiếp theo. **Chuỗi đăng nhập** và **nhiệm vụ hằng ngày** tính theo ngày dương lịch Việt Nam và đặt lại lúc 00:00.
 2. **Khách** (học sinh, game thủ, streamer, otaku, bác bảo vệ... màu sắc ngẫu nhiên) vào tiệm, đứng chờ với bong bóng yêu cầu và thanh **kiên nhẫn**. Hết kiên nhẫn là họ bỏ về và để lại đánh giá xấu.
 3. **Chạm khách** để xem yêu cầu rồi chọn ai làm: **Kuro** (chuyên sửa chữa), **Yuki** (chuyên ráp PC, RGB, itasha, nâng cấp), **Mochi** (bán phụ kiện, sau khi thuê) hoặc **Onii-sama tự làm** (mini game, thời gian game dừng khi bạn làm). Nhân vật được giao việc tự đi tới bàn, có thanh tiến độ, đổi biểu cảm và lên cấp nhờ XP. Số việc làm đồng thời bị giới hạn bởi số **bàn làm việc**.
 4. Các loại yêu cầu:
@@ -170,7 +174,7 @@ Kuro PC World có hai chế độ, chuyển bằng hai nút dưới tiêu đề 
 8. **Lưu game**: tự lưu trong `localStorage` (khóa `kuro-game-v1`). Menu có *Xuất mã lưu* / *Nhập mã lưu* (`KURO1.<base64>.<checksum>`) để chuyển thiết bị và *Xoá dữ liệu & chơi lại* (có xác nhận). Menu cũng có nút tắt tiếng, xem lại hướng dẫn và máy phát nhạc.
 9. Âm thanh (xu, chuông cửa, thành công, thất bại, tiếng mèo) tạo bằng WebAudio, chỉ phát sau khi người chơi chạm lần đầu, theo âm lượng máy phát nhạc và nút tắt tiếng. Không dùng tài nguyên bên thứ ba nào cho game: toàn bộ hình vẽ là canvas/CSS, âm thanh là tổng hợp, nên không có giấy phép bên ngoài cần ghi nhận (mã và nội dung game phát hành theo CC0 như phần nhạc).
 
-Thử nghiệm nhanh: thêm `?gspeed=10` vào URL để chạy game nhanh gấp 10 lần (1-40).
+**Chế độ thử nghiệm giờ (chỉ để test).** Ẩn khỏi giao diện thường: nhấn giữ đồng hồ trên thanh trên cùng ~0,7 giây để mở bảng *Thời gian* (tốc độ x1/x10/x60/x300/x1200, nhảy +10 phút/+1 giờ/+4 giờ hoặc tới 21:25 / 07:55; nhảy được xử lý như thời gian vắng mặt), hoặc dùng tham số URL: `?speed=60` (tăng tốc, 0,1-3600), `?at=12:30` (đặt giờ Sài Gòn bắt đầu), `?now=2026-12-07T09:00:00+07:00` (đặt thời điểm). Khi bật bất kỳ tuỳ chọn nào, game dùng khóa lưu **riêng** (`kuro-game-v1-dbg`, `kuro-game-live-v1-dbg`) nên không làm hỏng bản lưu thật; thanh trên cùng hiện nhãn "DEBUG". Tải lại trang không kèm tham số để quay về giờ thật.
 
 ### Thêm nội dung mới
 
@@ -185,8 +189,8 @@ Mọi nội dung là dữ liệu trong `js/game-data.js` (đối tượng `KuroG
 | Nâng cấp | `UPGRADES` | `cost`, `req` (điều kiện), `fx` (`speed`, `star`, `patience`, `charm` = lượng khách, `tip`, `bench`...); hiển thị trong cảnh bằng cách thêm vật vẽ có `show: () => KuroGame.has('id')` trong `js/items-d.js` |
 | Nhiệm vụ / thành tựu | `DAILY_QUESTS`, `ACHIEVEMENTS` | `evt`/`stat` là tên chỉ số đếm bằng `KG.count(...)` |
 | Đánh giá, lời thoại | `REVIEWS`, `THANKS`, `WORK_LINES`, `DONE_LINES`, `LEAVE_LINES` | chỉ là mảng câu |
-| Truyện, sự kiện | `STORIES` (theo ngày), `EVENTS` (ngẫu nhiên giữa ngày, có lựa chọn và `effect`) | `effect`: `money`, `rep`, `xp`, `buff`, `vip` |
-| Cân bằng | `DAY`, `START`, `ACC_MARGIN` | độ dài ngày, vốn ban đầu, lợi nhuận phụ kiện |
+| Truyện, sự kiện | `STORIES` (theo số ngày đã chơi), `EVENTS` (ngẫu nhiên giữa ngày, có lựa chọn và `effect`) | `effect`: `money`, `rep`, `xp`, `buff`, `vip` |
+| Cân bằng | `DAY`, `START`, `ACC_MARGIN` | giờ mở/đóng cửa (phút trong ngày), nhịp khách (`arrive`, `rush` theo khung giờ), độ kiên nhẫn (phút thật), vốn ban đầu, lợi nhuận phụ kiện |
 
 Các module game (tất cả gắn vào `window.KuroGame`): `game-data.js` (nội dung), `game-core.js` (trạng thái, lưu/tải, tiền, XP, nhiệm vụ), `game-eval.js` (luật tương thích, chấm điểm, sinh đơn), `game-ui.js` (thanh trên, modal, toast), `game-customers.js` (khách, bong bóng), `game-minigames.js` (sửa máy, ráp PC, bụi, căn nhịp), `game-jobs.js` (giao việc, tiến độ, thanh toán), `game-flow.js` (ngày, sự kiện, mưa, tổng kết, chuyển chế độ), `items-d.js` (vật thể hiện theo nâng cấp).
 
