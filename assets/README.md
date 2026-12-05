@@ -1,27 +1,24 @@
-# Ảnh nhân vật
+# Hình ảnh
 
-| File        | Nhân vật                  |
-|-------------|---------------------------|
-| `kuro.svg`  | Kuro-chan (クロ~ちゃん)   |
-| `yuki.svg`  | Yuki (雪ーちゃん)         |
-| `favicon.svg` | Biểu tượng tab          |
+| Thư mục / file | Nội dung |
+|---|---|
+| `sprites/{kuro,yuki}-{idle,work,tea,think}.webp/.png` | Sprite chibi theo tư thế (nền trong suốt, cao 256 px) |
+| `sprites/{kuro,yuki}-icon.webp/.png` | Icon vuông 160×160 cho HUD và cửa sổ chi tiết |
+| `kuro.svg`, `yuki.svg` | Tranh vector dự phòng, chỉ dùng khi không tải được sprite |
+| `favicon.svg` | Biểu tượng tab |
 
-Đây là tranh chibi gốc, vẽ bằng SVG (viewBox `0 0 120 160`, bàn chân ở y ≈ 156, nhìn thẳng).
+## Ánh xạ trạng thái → sprite
+
+- `working` → `*-work`
+- `thinking` → `*-think`
+- `idle` / quá 6 giờ / đang ở góc trà → `*-tea` (Kuro có ghế đẩu sẵn trong ảnh; Yuki ngồi trên ghế đệm trong cảnh)
+- `done` → `*-idle`
+- đang đi → `*-idle` với hiệu ứng nhún bước, lật ngang theo hướng đi
 
 ## Cách thay bằng ảnh riêng
 
-1. Đặt ảnh mới vào thư mục này (PNG/WebP/GIF/SVG, nền trong suốt, chân chạm đáy, tỉ lệ ~3:4).
-2. Sửa `image`, `size`, `anchor` của nhân vật trong `js/config.js`:
+1. Ghi đè file cùng tên trong `sprites/` (cả `.webp` và `.png`; trang thử `.webp` trước, lỗi thì dùng `.png`).
+2. Giữ nền trong suốt, cắt sát nhân vật, chân (hoặc chân ghế) chạm đáy ảnh và dùng cùng tỉ lệ vẽ ở mọi tư thế để nhân vật không đổi kích cỡ khi đổi tư thế.
+3. Chỉnh `displayH` (chiều cao hiển thị, mặc định 100 px ≈ 1,5 ô sàn) trong `js/config.js` nếu cần.
 
-```js
-kuro: { name: 'Kuro-chan', image: 'assets/ten-file-moi.png', size: [80, 107], anchor: [0.5, 0.97], color: '#ff4da6' }
-```
-
-3. Tải lại trang. Không cần build.
-
-Nếu giữ định dạng SVG, trang sẽ nhúng trực tiếp SVG nên các class sau được hoạt hình hóa:
-
-- `.eye` – chớp mắt (và nhắm lim dim khi ngồi nghỉ)
-- `.leg-l`, `.leg-r`, `.arm-l`, `.arm-r` – vung chân/tay khi đi bộ
-
-Ảnh raster chỉ có hiệu ứng nhún nhẹ, đi bộ lắc lư, bóng đổ, `zzz` và tách trà (do trang vẽ chồng lên).
+Tạo bản tối ưu từ PNG gốc (ví dụ bằng Pillow): thu nhỏ còn khoảng 256 px chiều cao rồi lưu `webp` (quality ~85, method 6) và `png` (optimize).

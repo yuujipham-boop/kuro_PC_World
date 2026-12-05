@@ -1,62 +1,43 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 160" width="120" height="160">
-  <title>Kuro-chan (クロ~ちゃん) - original chibi art</title>
-  <g class="leg leg-l">
-    <rect x="46" y="124" width="11" height="26" rx="5.5" fill="#2f2f45" stroke="#0d0d14" stroke-width="2"/>
-    <path d="M40 150 Q40 142 51 142 Q62 142 62 150 Q62 156 51 156 Q40 156 40 150Z" fill="#17171f" stroke="#0d0d14" stroke-width="2"/>
-    <path d="M41 153 Q51 158 61 153" stroke="#ff3d8b" stroke-width="2.4" fill="none" stroke-linecap="round"/>
-  </g>
-  <g class="leg leg-r">
-    <rect x="63" y="124" width="11" height="26" rx="5.5" fill="#2f2f45" stroke="#0d0d14" stroke-width="2"/>
-    <path d="M58 150 Q58 142 69 142 Q80 142 80 150 Q80 156 69 156 Q58 156 58 150Z" fill="#17171f" stroke="#0d0d14" stroke-width="2"/>
-    <path d="M59 153 Q69 158 79 153" stroke="#ff3d8b" stroke-width="2.4" fill="none" stroke-linecap="round"/>
-  </g>
-  <path d="M40 104 Q60 96 80 104 L84 134 Q60 144 36 134Z" fill="#1d1d2a" stroke="#0d0d14" stroke-width="2" stroke-linejoin="round"/>
-  <path d="M49 100 Q60 112 71 100" fill="#101018" stroke="#0d0d14" stroke-width="2"/>
-  <path d="M55 106 L53 122 M65 106 L67 122" stroke="#ff3d8b" stroke-width="2" stroke-linecap="round"/>
-  <circle cx="53" cy="123" r="2.2" fill="#ff3d8b"/>
-  <circle cx="67" cy="123" r="2.2" fill="#ff3d8b"/>
-  <path d="M42 136 Q60 142 78 136" stroke="#ff3d8b" stroke-width="2.4" fill="none" stroke-linecap="round"/>
-  <g class="arm arm-l">
-    <path d="M40 106 Q28 114 30 130 Q36 134 40 128 Q42 118 44 112Z" fill="#1d1d2a" stroke="#0d0d14" stroke-width="2" stroke-linejoin="round"/>
-    <circle cx="33" cy="131" r="5.2" fill="#ffe4d6" stroke="#2b1b2b" stroke-width="1.8"/>
-  </g>
-  <g class="arm arm-r">
-    <path d="M80 106 Q92 114 90 130 Q84 134 80 128 Q78 118 76 112Z" fill="#1d1d2a" stroke="#0d0d14" stroke-width="2" stroke-linejoin="round"/>
-    <circle cx="87" cy="131" r="5.2" fill="#ffe4d6" stroke="#2b1b2b" stroke-width="1.8"/>
-  </g>
-  <path d="M30 40 L33 14 L54 30Z" fill="#14141c" stroke="#0d0d14" stroke-width="2" stroke-linejoin="round"/>
-  <path d="M35 33 L36 21 L47 30Z" fill="#ff3d8b"/>
-  <path d="M90 40 L87 14 L66 30Z" fill="#14141c" stroke="#0d0d14" stroke-width="2" stroke-linejoin="round"/>
-  <path d="M85 33 L84 21 L73 30Z" fill="#ff3d8b"/>
-  <path d="M30 60 Q4 70 10 112 Q24 104 36 82Z" fill="#14141c" stroke="#0d0d14" stroke-width="2" stroke-linejoin="round"/>
-  <path d="M90 60 Q116 70 110 112 Q96 104 84 82Z" fill="#14141c" stroke="#0d0d14" stroke-width="2" stroke-linejoin="round"/>
-  <ellipse cx="60" cy="62" rx="38" ry="36" fill="#14141c" stroke="#0d0d14" stroke-width="2"/>
-  <circle cx="27" cy="62" r="5.5" fill="#ff3d8b" stroke="#a31a55" stroke-width="1.6"/>
-  <circle cx="93" cy="62" r="5.5" fill="#ff3d8b" stroke="#a31a55" stroke-width="1.6"/>
-  <ellipse cx="60" cy="66" rx="34" ry="30" fill="#ffe4d6" stroke="#2b1b2b" stroke-width="2"/>
-  <path d="M25 62 Q24 30 60 29 Q96 30 95 62 Q88 48 78 56 Q70 42 60 56 Q50 42 42 56 Q32 48 25 62Z" fill="#14141c" stroke="#0d0d14" stroke-width="2" stroke-linejoin="round"/>
-  <path d="M38 40 Q52 33 66 36" stroke="#7a5cf0" stroke-width="3" fill="none" stroke-linecap="round" opacity=".8"/>
-  <path d="M70 37 Q78 38 84 43" stroke="#7a5cf0" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".7"/>
-  <path d="M36 53 L52 58" stroke="#14141c" stroke-width="3" stroke-linecap="round"/>
-  <path d="M84 53 L68 58" stroke="#14141c" stroke-width="3" stroke-linecap="round"/>
-  <g class="eyes">
-    <g class="eye eye-l">
-      <ellipse cx="46" cy="70" rx="7" ry="9" fill="#2a1233"/>
-      <ellipse cx="46" cy="72" rx="5.4" ry="7" fill="#ff3d8b"/>
-      <ellipse cx="46" cy="74.5" rx="4" ry="3.6" fill="#ff9cc4"/>
-      <circle cx="43.6" cy="66.4" r="2.6" fill="#fff"/>
-      <circle cx="48.4" cy="75" r="1.3" fill="#fff"/>
-    </g>
-    <g class="eye eye-r">
-      <ellipse cx="74" cy="70" rx="7" ry="9" fill="#2a1233"/>
-      <ellipse cx="74" cy="72" rx="5.4" ry="7" fill="#ff3d8b"/>
-      <ellipse cx="74" cy="74.5" rx="4" ry="3.6" fill="#ff9cc4"/>
-      <circle cx="71.6" cy="66.4" r="2.6" fill="#fff"/>
-      <circle cx="76.4" cy="75" r="1.3" fill="#fff"/>
-    </g>
-  </g>
-  <ellipse cx="35" cy="81" rx="6.5" ry="3.6" fill="#ff6fa3" opacity=".6"/>
-  <ellipse cx="85" cy="81" rx="6.5" ry="3.6" fill="#ff6fa3" opacity=".6"/>
-  <path d="M54 86 Q57 82.5 60 86 Q63 82.5 66 86" stroke="#9a2a55" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M63 84 L64.4 88.6 L66.4 84.4Z" fill="#fff" stroke="#9a2a55" stroke-width="1"/>
+  <title>Kuro-chan (placeholder fallback)</title>
+  <!-- tail -->
+  <path d="M82 128 Q108 124 104 104 Q102 96 108 92" fill="none" stroke="#0e0b16" stroke-width="7" stroke-linecap="round"/>
+  <!-- long hair back with purple tips -->
+  <path d="M26 54 Q22 100 24 126 Q38 134 46 128 L46 70Z" fill="#14101f"/>
+  <path d="M94 54 Q98 100 96 126 Q82 134 74 128 L74 70Z" fill="#14101f"/>
+  <path d="M24 108 Q22 122 24 128 Q38 136 46 128 L46 112Z" fill="#8a4ff0"/>
+  <path d="M96 108 Q98 122 96 128 Q82 136 74 128 L74 112Z" fill="#8a4ff0"/>
+  <!-- legs + shoes -->
+  <rect x="48" y="124" width="9" height="26" rx="4" fill="#3a2a30" stroke="#0d0d14" stroke-width="1.6"/>
+  <rect x="63" y="124" width="9" height="26" rx="4" fill="#3a2a30" stroke="#0d0d14" stroke-width="1.6"/>
+  <path d="M43 150 Q43 143 52 143 Q60 143 60 150 Q60 155 52 155 Q43 155 43 150Z" fill="#17171f" stroke="#0d0d14" stroke-width="1.6"/>
+  <path d="M60 150 Q60 143 68 143 Q77 143 77 150 Q77 155 68 155 Q60 155 60 150Z" fill="#17171f" stroke="#0d0d14" stroke-width="1.6"/>
+  <!-- black maid dress -->
+  <path d="M42 100 Q60 94 78 100 L86 136 Q60 146 34 136Z" fill="#1b1826" stroke="#0d0d14" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M46 112 L74 112 L80 136 Q60 142 40 136Z" fill="#fbf7ff" stroke="#0d0d14" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M36 135 Q60 143 84 135" fill="none" stroke="#fbf7ff" stroke-width="3" stroke-dasharray="3 2"/>
+  <!-- arms -->
+  <path d="M42 102 Q32 112 36 126" fill="none" stroke="#1b1826" stroke-width="8" stroke-linecap="round"/>
+  <path d="M78 102 Q88 112 84 126" fill="none" stroke="#1b1826" stroke-width="8" stroke-linecap="round"/>
+  <circle cx="36" cy="127" r="4.4" fill="#ffe0cf" stroke="#0d0d14" stroke-width="1.4"/>
+  <circle cx="84" cy="127" r="4.4" fill="#ffe0cf" stroke="#0d0d14" stroke-width="1.4"/>
+  <!-- purple bow -->
+  <path d="M60 104 L48 98 L48 110Z M60 104 L72 98 L72 110Z" fill="#8a4ff0" stroke="#0d0d14" stroke-width="1.6" stroke-linejoin="round"/>
+  <circle cx="60" cy="104" r="3.2" fill="#b58cff" stroke="#0d0d14" stroke-width="1.4"/>
+  <!-- head -->
+  <path d="M28 52 Q28 24 60 22 Q92 24 92 52 Q92 86 60 90 Q28 86 28 52Z" fill="#ffe0cf" stroke="#0d0d14" stroke-width="2"/>
+  <!-- cat ears -->
+  <path d="M30 40 L28 8 L52 26Z" fill="#14101f" stroke="#0d0d14" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M90 40 L92 8 L68 26Z" fill="#14101f" stroke="#0d0d14" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M33 34 L32 17 L45 27Z" fill="#ff8fb8"/>
+  <path d="M87 34 L88 17 L75 27Z" fill="#ff8fb8"/>
+  <!-- black hair + fringe -->
+  <path d="M26 56 Q22 22 60 20 Q98 22 94 56 Q90 40 80 34 Q70 44 60 38 Q50 44 40 34 Q30 40 26 56Z" fill="#14101f" stroke="#0d0d14" stroke-width="2" stroke-linejoin="round"/>
+  <!-- hair flower -->
+  <circle cx="82" cy="30" r="5" fill="#b58cff" stroke="#0d0d14" stroke-width="1.2"/><circle cx="82" cy="30" r="1.8" fill="#ffd36b"/>
+  <!-- amber eyes -->
+  <g class="eye"><ellipse cx="47" cy="62" rx="6" ry="7.4" fill="#ffb02e" stroke="#0d0d14" stroke-width="1.6"/><ellipse cx="47" cy="63" rx="2.4" ry="4" fill="#2a1408"/><circle cx="45" cy="59" r="2" fill="#fff"/></g>
+  <g class="eye"><ellipse cx="73" cy="62" rx="6" ry="7.4" fill="#ffb02e" stroke="#0d0d14" stroke-width="1.6"/><ellipse cx="73" cy="63" rx="2.4" ry="4" fill="#2a1408"/><circle cx="71" cy="59" r="2" fill="#fff"/></g>
+  <ellipse cx="38" cy="74" rx="4.4" ry="2.4" fill="#ff8fa8" opacity=".7"/><ellipse cx="82" cy="74" rx="4.4" ry="2.4" fill="#ff8fa8" opacity=".7"/>
+  <path d="M55 77 Q60 82 65 77" fill="none" stroke="#7a2a2a" stroke-width="1.8" stroke-linecap="round"/>
 </svg>
