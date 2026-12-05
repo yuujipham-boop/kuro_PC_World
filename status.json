@@ -1,0 +1,22 @@
+{
+  "updated_at": "2026-12-05T18:40:00+07:00",
+  "agents": {
+    "kuro": {
+      "name": "Kuro-chan",
+      "state": "working",
+      "zone": "office",
+      "task": "Dựng Kuro PC World",
+      "updated_at": "2026-12-05T18:40:00+07:00"
+    },
+    "yuki": {
+      "name": "Yuki",
+      "state": "idle",
+      "zone": "cafe",
+      "task": "Đang uống trà",
+      "updated_at": "2026-12-05T18:40:00+07:00"
+    }
+  },
+  "log": [
+    { "at": "2026-12-05T18:40:00+07:00", "agent": "kuro", "text": "Mở cửa Kuro PC World" }
+  ]
+}

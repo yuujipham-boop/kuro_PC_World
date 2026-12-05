@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1a1240">
+  <title>Kuro PC World · Where the dream come true</title>
+  <meta name="description" content="Kuro PC World - cửa hàng máy tính isometric của Kuro-chan và Yuki. Where the dream come true.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <h1>Kuro PC World</h1>
+      <p class="slogan">Where the dream come true</p>
+    </div>
+    <div class="top-right">
+      <div class="clock" id="clock" aria-live="off"></div>
+      <button id="rainBtn" class="btn" type="button" aria-pressed="false" title="Bật/tắt mưa">Mưa: tắt</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="stage-wrap" id="stageWrap" aria-label="Cửa hàng Kuro PC">
+      <div class="stage" id="stage"><svg id="world" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Cửa hàng máy tính Kuro PC nhìn isometric"></svg></div>
+      <div class="bubbles" id="bubbles"></div>
+      <div class="conn" id="conn" role="status"></div>
+      <button id="zoomBtn" class="btn zoom" type="button" aria-pressed="true">Toàn cảnh</button>
+    </section>
+
+    <aside class="side">
+      <section class="panel">
+        <h2>Trạng thái nhân viên</h2>
+        <div id="hud" class="hud"></div>
+      </section>
+      <section class="panel feed-panel">
+        <h2>Nhật ký hoạt động <span class="count" id="feedCount"></span></h2>
+        <ul id="feed" class="feed"></ul>
+      </section>
+      <p class="foot" id="foot">Đang tải trạng thái…</p>
+    </aside>
+  </main>
+
+  <canvas id="rain" aria-hidden="true"></canvas>
+
+  <div id="modal" class="modal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+      <button class="modal-x" id="mClose" type="button" aria-label="Đóng">×</button>
+      <div class="m-head">
+        <div class="avatar big" id="mAvatar"></div>
+        <div>
+          <h3 id="mTitle"></h3>
+          <p class="m-role" id="mRole"></p>
+        </div>
+      </div>
+      <p class="m-about" id="mAbout"></p>
+      <dl class="m-list" id="mList"></dl>
+      <h4>Hoạt động gần đây</h4>
+      <ul class="m-log" id="mLog"></ul>
+    </div>
+  </div>
+
+  <noscript><p style="padding:20px;color:#fff">Trang này cần JavaScript để hiển thị cửa hàng.</p></noscript>
+  <script src="js/config.js"></script>
+  <script src="js/scene.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
