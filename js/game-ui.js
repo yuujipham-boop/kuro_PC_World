@@ -357,6 +357,7 @@
     const refresh = () => { mute.textContent = AU.isMuted() ? 'Âm thanh: TẮT' : 'Âm thanh: BẬT'; };
     refresh();
     btn('Sổ tay sửa máy', 'gbtn', () => { m.close(); KG.mg.casebook(); }, grid);
+    btn('Sổ tay kỹ thuật', 'gbtn', () => { m.close(); KG.mg.handbook(); }, grid);
     btn('Luyện tập', 'gbtn', () => { m.close(); UI.practice(); }, grid);
     btn('Hướng dẫn', 'gbtn', () => { m.close(); KG.flow.tutorial(true); }, grid);
     btn('Cách chơi', 'gbtn', () => { UI.howto(); }, grid);

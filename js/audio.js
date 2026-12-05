@@ -298,6 +298,19 @@
         seq.forEach((n) => tone(n[0], t + n[1], n[2], n[3] || 'square', vol * (n[4] || 0.3), Object.assign({ dest: comp }, n[5] || {})));
         if (name === 'bell' || name === 'coin') noise(t, 0.04, vol * 0.04, 6000, 0, comp);
       },
+      /* list: [[offsetSec, durSec, freqHz?]]; returns the total length in seconds (0 when audio is unavailable) */
+      beeps(list, o) {
+        o = o || {};
+        if (!ensure()) return 0;
+        const vol = sfxVol() * (o.vol || 0.6);
+        const t = ctx.currentTime + 0.04;
+        let end = 0;
+        list.forEach((e) => {
+          if (vol) tone(e[2] || o.freq || 1000, t + e[0], e[1], o.type || 'square', vol * 0.3, { dest: comp, attack: 0.004 });
+          end = Math.max(end, e[0] + e[1]);
+        });
+        return end;
+      },
       meow() {
         if (!ensure()) return;
         const t = ctx.currentTime, vol = sfxVol() * 0.9; if (!vol) return;

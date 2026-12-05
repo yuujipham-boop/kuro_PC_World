@@ -14,7 +14,7 @@
   const T = R.TESTS;
   const TEST_ORDER = Object.keys(T);
 
-  const PC_ONLY = ['psu_sw', 'led', 'seat', 'psu_clip', 'psu_tester', 'pwr_pins', 'bench', 'dbg_led', 'igpu', 'gpu_swap', 'cmos', 'socket', 'pump', 'airflow', 'mon_cable', 'drive_seat', 'fan_cable', 'fan_id'];
+  const PC_ONLY = ['psu_sw', 'led', 'seat', 'psu_clip', 'psu_tester', 'pwr_pins', 'bench', 'dbg_led', 'igpu', 'gpu_swap', 'cmos', 'socket', 'pump', 'airflow', 'mon_cable', 'drive_seat', 'fan_cable', 'fan_id', 'psu_bist'];
   const LAP_ONLY = ['charger_try', 'drain', 'ext_mon', 'hinge', 'dc_jack', 'kb_ext', 'kb_flex', 'lcd_flex', 'bat_report'];
   const money = (n) => KG.fmt(Math.round(n));
   const DEV = { pc: 'máy bàn', lap: 'laptop' };
@@ -63,10 +63,16 @@
     const box = h('div', 'rp-chain', null, parent);
     const row = (label, text) => { const r = h('div', 'rc-row', null, box); h('span', 'rc-l', label, r); h('span', 'rc-t', text, r); };
     row('Triệu chứng', cs.name + ' (' + DEV[cs.dev] + ')');
+    const ind = cs.ind && R.CODES[cs.ind];
+    if (ind) row('Tín hiệu', R.CODE_SECT[ind.sect].name + '\n' + ind.mean);
     const keys = (cs.key || []).filter((id) => T[id]);
     row('Chẩn đoán chuẩn', keys.map((id, i) => (i + 1) + '. ' + T[id].name).join('\n'));
     row('Nguyên nhân', cs.cause);
     row('Cách sửa', R.FIXES[cs.fix].name);
+    if (ind && MG.handbook) {
+      const hb = btn('Xem trong Sổ tay kỹ thuật', 'gbtn small ghost', () => { KG.sfx('click'); MG.handbook(ind.id); }, box);
+      hb.type = 'button';
+    }
     return box;
   };
 
@@ -106,7 +112,8 @@
     const canBackup = ids.indexOf('backup') >= 0;
     const budget = (cs.key || []).reduce((a, id) => a + (T[id] ? T[id].m : 0), 0) + 20;
 
-    const st = { done: [], pw: 0, minutes: 0, cost: 0, wrongCause: 0, causeOk: false, evAtOk: 0, wrongFix: [], waste: 0, escViol: 0, preViol: 0, cycles: 0, dataLoss: false, repLoss: 0, finished: false };
+    const ind = cs.ind ? R.CODES[cs.ind] : null;
+    const st = { decodeOk: !ind, wrongDecode: 0, done: [], pw: 0, minutes: 0, cost: 0, wrongCause: 0, causeOk: false, evAtOk: 0, wrongFix: [], waste: 0, escViol: 0, preViol: 0, cycles: 0, dataLoss: false, repLoss: 0, finished: false };
     const has = (id) => st.done.indexOf(id) >= 0;
 
     const m = UI.modal({ title: 'Sửa ' + DEV[cs.dev], cls: 'mg rp2', closable: false, accent: '#ff4da6' });
@@ -117,14 +124,27 @@
 
     const stat = h('div', 'rp-stat', null, m.body);
     const sTests = h('span', null, '', stat), sTime = h('span', null, '', stat), sCost = h('span', null, '', stat);
-    h('h4', null, '1. Chẩn đoán - đi từ đơn giản đến phức tạp', m.body);
+    let hn = 0;
+    const head = (t) => h('h4', null, (++hn) + '. ' + t, m.body);
+    head('Chẩn đoán - đi từ đơn giản đến phức tạp');
     h('p', 'gm-p small', 'Mỗi phép thử tốn thời gian (và đôi khi tiền). Hãy hỏi khách trước, làm các bước rẻ và ngoài máy trước, xả tĩnh điện (ESD) trước khi chạm linh kiện, sao lưu trước khi can thiệp dữ liệu.', m.body);
     const log = h('div', 'rp-log', null, m.body);
     const chips = h('div', 'rp-groups', null, m.body);
     const grid = h('div', 'rp-tests2', null, m.body);
-    h('h4', null, '2. Kết luận nguyên nhân', m.body);
+    const decBtns = [];
+    let decNote = null, decBox = null, decHold = null;
+    if (ind) {
+      head('Giải mã tín hiệu báo lỗi');
+      decNote = h('p', 'gm-p small', 'Chạy phép thử "Đọc tín hiệu báo lỗi của máy" để quan sát đèn / tiếng bíp / mã trên máy, rồi chọn ý nghĩa đúng. Không nhớ thì mở Sổ tay kỹ thuật để tra.', m.body);
+      decHold = h('div', 'rp-sigholder', null, m.body);
+      decBox = h('div', 'rp-causes', null, m.body);
+      btn('Mở Sổ tay kỹ thuật', 'gbtn small ghost', () => { sfx('click'); MG.handbook(); }, m.body).type = 'button';
+    }
+    head('Kết luận nguyên nhân');
+    const lockCause = h('p', 'gm-p small', ind ? 'Hãy giải mã tín hiệu báo lỗi trước khi kết luận nguyên nhân.' : '', m.body);
+    if (!ind) lockCause.hidden = true;
     const causes = h('div', 'rp-causes', null, m.body);
-    h('h4', null, '3. Chọn cách sửa', m.body);
+    head('Chọn cách sửa');
     const lockNote = h('p', 'gm-p small', 'Hãy kết luận đúng nguyên nhân trước khi sửa.', m.body);
     const fixes = h('div', 'rp-fixes', null, m.body);
     const msg = h('div', 'rp-msg', '', m.body);
@@ -156,9 +176,15 @@
       if (t.pre) t.pre.need.forEach((p) => { if (!has(p)) { st.preViol++; row('warn', 'Cảnh báo', t.pre.warn); } });
       if (t.p) { st.pw++; if (cs.clk && st.pw > 1) { st.cycles++; row('warn', 'Cảnh báo', 'Cấp điện nhiều lần cho ổ đang phát tiếng click có thể làm hỏng đĩa từ vĩnh viễn!'); } }
       st.done.push(id); st.minutes += t.m; st.cost += t.c;
-      const raw = (cs.find && cs.find[id]) || t.ok;
+      const raw = (cs.find && cs.find[id]) || (id === 'read_ind' && ind ? '!' + ind.obs : t.ok);
       const hot = raw.charAt(0) === '!';
       row(hot ? 'hot' : '', t.name.split(':')[0].split(' (')[0], hot ? raw.slice(1) : raw);
+      if (id === 'read_ind' && ind) {
+        decHold.textContent = '';
+        MG.signal(decHold, ind, { autoSound: true });
+        decBtns.forEach((x) => { x.disabled = x.classList.contains('wrong'); });
+        decNote.textContent = 'Đã đọc tín hiệu. Chọn ý nghĩa đúng của tín hiệu này (bấm "Phát lại" ở khung tín hiệu bên dưới để xem / nghe lại).';
+      }
       counters(); renderTests();
     }
 
@@ -183,9 +209,35 @@
     }
 
     const causeBtns = [];
+    if (ind) {
+      const others = R.CODE_ORDER.map((id) => R.CODES[id]).filter((e) => e.id !== ind.id && e.mean !== ind.mean);
+      const pick = shuffle(others.filter((e) => e.sect === ind.sect)).concat(shuffle(others.filter((e) => e.sect !== ind.sect && R.CODE_SECT[e.sect].grp === R.CODE_SECT[ind.sect].grp)), shuffle(others.filter((e) => e.pat.k === ind.pat.k)), shuffle(others));
+      const opts = [ind.mean];
+      pick.forEach((e) => { if (opts.length < 4 && opts.indexOf(e.mean) < 0) opts.push(e.mean); });
+      shuffle(opts).forEach((text) => {
+        const b = btn(text, 'gbtn cause', () => {
+          if (st.decodeOk || st.finished || !has('read_ind')) return;
+          if (text !== ind.mean) {
+            st.wrongDecode++; b.classList.add('wrong'); b.disabled = true; sfx('error');
+            msg.textContent = 'Chưa đúng ý nghĩa của tín hiệu này. Đối chiếu lại mẫu đèn / bíp / mã với Sổ tay kỹ thuật.'; msg.className = 'rp-msg bad';
+            m.card.classList.remove('shake'); void m.card.offsetWidth; m.card.classList.add('shake');
+            return;
+          }
+          st.decodeOk = true; b.classList.add('right'); sfx('success');
+          decBtns.forEach((x) => { x.disabled = true; });
+          causeBtns.forEach((x) => { x.disabled = false; });
+          row('hot', 'Đã giải mã', ind.mean);
+          decNote.textContent = 'Đã giải mã tín hiệu. Giờ kết luận nguyên nhân thực tế.';
+          lockCause.textContent = 'Dựa vào ý nghĩa tín hiệu và các kết quả đo để chọn nguyên nhân.';
+          msg.textContent = 'Đúng ý nghĩa tín hiệu! Giờ tìm nguyên nhân thật sự.'; msg.className = 'rp-msg good';
+        }, decBox);
+        b.disabled = true;
+        decBtns.push(b);
+      });
+    }
     causeOptions(cs).forEach((text) => {
       const b = btn(text, 'gbtn cause', () => {
-        if (st.causeOk || st.finished) return;
+        if (st.causeOk || st.finished || !st.decodeOk) return;
         if (text !== cs.cause) {
           st.wrongCause++; b.classList.add('wrong'); b.disabled = true; sfx('error');
           msg.textContent = 'Kết luận này chưa khớp với các kết quả đo. Xem lại bằng chứng!'; msg.className = 'rp-msg bad';
@@ -199,6 +251,7 @@
         lockNote.textContent = 'Đã xác định nguyên nhân. Chọn cách sửa phù hợp.';
         msg.textContent = 'Đúng nguyên nhân! Giờ chọn cách sửa.'; msg.className = 'rp-msg good';
       }, causes);
+      b.disabled = !st.decodeOk;
       causeBtns.push(b);
     });
 
@@ -265,6 +318,10 @@
       if (st.cycles) add(false, 'Cấp điện nhiều lần cho ổ đang click', -8 * st.cycles);
       const extra = Math.max(0, ns.length - free);
       if (extra) add(false, extra + ' phép thử thừa (tốn thời gian và tiền)', -3 * extra);
+      if (ind) {
+        if (!st.wrongDecode) add(true, 'Giải mã đúng tín hiệu báo lỗi ngay lần đầu', 6);
+        else add(false, 'Giải mã sai tín hiệu ' + st.wrongDecode + ' lần', -4 * st.wrongDecode);
+      }
       if (st.wrongCause) add(false, 'Kết luận sai nguyên nhân ' + st.wrongCause + ' lần', -6 * st.wrongCause);
       if (st.wrongFix.length) add(false, 'Chọn sai cách sửa ' + st.wrongFix.length + ' lần' + (st.waste ? ' (thay thừa linh kiện)' : ''), -12 * st.wrongFix.length);
       const over = Math.floor((st.minutes - budget) / 10);
@@ -281,6 +338,7 @@
     }
 
     renderTests(); counters();
+    btn('Sổ tay kỹ thuật', 'gbtn', () => { sfx('click'); if (MG.handbook) MG.handbook(); }, m.foot).type = 'button';
     btn('Huỷ - để sau', 'gbtn ghost', () => { if (st.finished) return; m.close(); done(null); }, m.foot);
     MG.last = { m };
   };
