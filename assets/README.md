@@ -13,6 +13,7 @@
 |---|---|
 | `sprites-v2/frames/{kuro,yuki}/` | Khung gốc 360×512 RGBA, mỏ neo (180, 496): 10 biểu cảm, `idle-breath-1..4`, `walk-1..12` |
 | `sprites-v2/atlas/{kuro,yuki}.webp/.png` | Atlas nửa kích thước (7 cột × 4 hàng, ô 180×256) nạp bởi trang; tạo bằng `tools/pack-sprites.py` |
+| `sprites-v2/atlas/{kuro,yuki}@2x.webp` | Atlas đủ kích thước (7 × 4 ô 360×512), chỉ nạp khi người dùng phóng to; cùng do `tools/pack-sprites.py` tạo |
 | `sprites-v2/manifest.json` | Mô tả khung, mỏ neo, thông số bước đi |
 | `sprites-v2/rig/`, `walk-v1-rejected/` | Rig và dáng đi cũ (bị loại), giữ để tham khảo; dáng đi mới do `tools/walk/` tạo |
 

@@ -17,6 +17,7 @@
     </div>
     <div class="top-right">
       <div class="clock" id="clock" aria-live="off"></div>
+      <button id="musicBtn" class="btn" type="button" title="Máy phát nhạc">&#9834; Nhạc</button>
       <button id="rainBtn" class="btn" type="button" aria-pressed="false" title="Bật/tắt mưa">Mưa: tắt</button>
     </div>
   </header>
@@ -27,6 +28,14 @@
       <div class="bubbles" id="bubbles"></div>
       <div class="conn" id="conn" role="status"></div>
       <button id="zoomBtn" class="btn zoom" type="button" aria-pressed="true">Toàn cảnh</button>
+      <div class="zoomctl" role="group" aria-label="Thu phóng">
+        <button id="zoomIn" type="button" aria-label="Phóng to" title="Phóng to (+)">+</button>
+        <button id="zoomOut" type="button" aria-label="Thu nhỏ" title="Thu nhỏ (-)">&minus;</button>
+        <button id="zoomReset" type="button" aria-label="Đặt lại khung nhìn" title="Đặt lại (0)">&#x21BA;</button>
+        <span class="zpct" id="zoomPct" aria-hidden="true">100%</span>
+      </div>
+      <div class="hint" id="hint">Chạm nhân vật, đàn mèo hoặc đồ trong tiệm để tương tác</div>
+      <div id="popup" class="popup" hidden></div>
     </section>
 
     <aside class="side">
@@ -66,7 +75,11 @@
   <script src="js/world.js"></script>
   <script src="js/items-a.js"></script>
   <script src="js/items-b.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/items-c.js"></script>
   <script src="js/sprites.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/interact.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

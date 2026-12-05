@@ -64,16 +64,23 @@
   const cx = canvas.getContext('2d', { alpha: false });
   const wrap = $('stageWrap');
   const bubblesEl = $('bubbles');
-  let baseScale = 1, scale = 1, zoomOn = true, narrow = false, dpr = 1;
+  let baseScale = 1, scale = 1, zoomOn = true, narrow = false, dpr = 1, manual = false, homeS = 1;
   let camX = G.W / 2, camY = G.H / 2, wrapW = 0, wrapH = 0, camTx = 0, camTy = 0;
-  const ZOOM = 2.3;
+  const ZOOM = 2.3, ZMIN = 0.6, ZMAX = 3;
+  const zoomLabel = $('zoomPct');
 
   function clampCam() {
     const hw = wrapW / (2 * scale), hh = wrapH / (2 * scale);
     const lim = (v, hv, full) => (hv * 2 >= full ? full / 2 : Math.max(hv, Math.min(full - hv, v)));
-    const x = lim(camX, hw, G.W), y = lim(camY, hh, G.H);
-    camTx = wrapW / 2 - x * scale;
-    camTy = wrapH / 2 - y * scale;
+    camX = lim(camX, hw, G.W); camY = lim(camY, hh, G.H);
+    camTx = wrapW / 2 - camX * scale;
+    camTy = wrapH / 2 - camY * scale;
+  }
+  const clampScale = (v) => Math.max(Math.min(ZMIN * homeS, baseScale), Math.min(ZMAX * homeS, v));
+  function updateTouchMode() {
+    canvas.style.touchAction = narrow && !manual ? 'pan-y' : 'none';
+    wrap.classList.toggle('manual', manual);
+    if (zoomLabel) zoomLabel.textContent = Math.round(scale / homeS * 100) + '%';
   }
 
   function fit() {
@@ -82,28 +89,61 @@
     narrow = r.width < 700;
     wrap.classList.toggle('narrow', narrow);
     const base = Math.min(r.width / G.W, r.height / G.H);
-    const zoomed = narrow && zoomOn;
     baseScale = base;
-    scale = zoomed ? Math.max(base * 1.6, scale || 0, r.height / G.H * 0.98) : base;
-    if (!zoomed) { camX = G.W / 2; camY = G.H / 2; }
+    homeS = narrow ? Math.max(base * 1.6, r.height / G.H * 0.98) : base;
+    const zoomed = narrow && zoomOn && !manual;
+    if (manual) scale = clampScale(scale);
+    else {
+      scale = zoomed ? Math.max(base * 1.6, scale || 0, r.height / G.H * 0.98) : base;
+      if (!zoomed) { camX = G.W / 2; camY = G.H / 2; }
+    }
     dpr = Math.min(2, window.devicePixelRatio || 1);
     const pw = Math.max(1, Math.round(r.width * dpr)), ph = Math.max(1, Math.round(r.height * dpr));
     if (canvas.width !== pw || canvas.height !== ph) { canvas.width = pw; canvas.height = ph; }
     clampCam();
+    updateTouchMode();
   }
   fit();
   if (window.ResizeObserver) new ResizeObserver(fit).observe(wrap);
   window.addEventListener('resize', fit);
+
+  function markManual() { if (!manual) { manual = true; updateTouchMode(); } }
+  function zoomAt(newScale, ax, ay) {
+    markManual();
+    const s2 = clampScale(newScale);
+    const wx = (ax - camTx) / scale, wy = (ay - camTy) / scale;
+    scale = s2;
+    camX = wx - (ax - wrapW / 2) / scale;
+    camY = wy - (ay - wrapH / 2) / scale;
+    clampCam(); updateTouchMode();
+  }
+  function panBy(dx, dy) { markManual(); camX -= dx / scale; camY -= dy / scale; clampCam(); }
+  function resetView() {
+    manual = false;
+    if (narrow && zoomOn) scale = homeS; else { scale = baseScale; camX = G.W / 2; camY = G.H / 2; }
+    fit();
+  }
   const zoomBtn = $('zoomBtn');
   zoomBtn.addEventListener('click', () => {
-    zoomOn = !zoomOn;
+    zoomOn = !zoomOn; manual = false;
     zoomBtn.textContent = zoomOn ? 'Toàn cảnh' : 'Phóng to';
     zoomBtn.setAttribute('aria-pressed', String(zoomOn));
+    if (!zoomOn) { scale = baseScale; camX = G.W / 2; camY = G.H / 2; }
     fit();
+  });
+  $('zoomIn').addEventListener('click', () => zoomAt(scale * 1.3, wrapW / 2, wrapH / 2));
+  $('zoomOut').addEventListener('click', () => zoomAt(scale / 1.3, wrapW / 2, wrapH / 2));
+  $('zoomReset').addEventListener('click', resetView);
+  document.addEventListener('keydown', (e) => {
+    if (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key === '+' || e.key === '=') zoomAt(scale * 1.3, wrapW / 2, wrapH / 2);
+    else if (e.key === '-' || e.key === '_') zoomAt(scale / 1.3, wrapW / 2, wrapH / 2);
+    else if (e.key === '0') resetView();
   });
 
   function followCamera(dt) {
-    if (!(narrow && zoomOn)) return;
+    if (!(narrow && zoomOn) || manual) return;
     const ps = order.map((k) => chars[k]).filter((c) => c.px);
     if (!ps.length) return;
     const xs = ps.map((c) => c.px[0]), ys = ps.map((c) => c.px[1]);
@@ -169,7 +209,7 @@
     const bState = h('span', 'b-state', '', bubble);
     const bText = h('span', 'b-text', '', bubble);
     bubblesEl.appendChild(bubble);
-    bubble.addEventListener('click', () => openModal(key));
+    bubble.addEventListener('click', () => { if (INT) INT.openActor(chars[key]); });
     const i = order.indexOf(key);
     actor.x = W.SPAWN[0] + i * 0.5; actor.y = W.SPAWN[1] + i * 0.2;
     actor.z = 0;
@@ -237,16 +277,34 @@
       ch.state = eff.state; ch.resting = eff.resting; ch.stale = eff.stale;
       retarget(ch, eff, slots);
       labelOcc[eff.zone] = true;
+      ch.statusText = eff.stale ? 'Zzz… lâu rồi chưa có việc mới' : eff.task || '…';
+      ch.statusLabel = eff.stale && eff.rawState !== 'idle' ? 'Ngủ gật' : STATE_SHORT[eff.state];
+      if (ch.sayUntil > performance.now()) { ch.bubble.className = 'bubble say ' + eff.state; return; }
       ch.bubble.className = 'bubble ' + eff.state;
-      ch.bState.textContent = eff.stale && eff.rawState !== 'idle' ? 'Ngủ gật' : STATE_SHORT[eff.state];
-      let text = eff.task || '…';
-      if (eff.stale) text = 'Zzz… lâu rồi chưa có việc mới';
-      if (ch.bText.textContent !== text) ch.speak(3.4);
-      ch.bText.textContent = text;
+      ch.bState.textContent = ch.statusLabel;
+      if (ch.bText.textContent !== ch.statusText) ch.speak(3.4);
+      ch.bText.textContent = ch.statusText;
       ch.bw = 0;
     });
     renderHud();
     updateModal();
+  }
+
+  function say(ch, text, sec) {
+    ch.sayUntil = performance.now() + sec * 1000;
+    ch.bubble.className = 'bubble say ' + (ch.eff ? ch.eff.state : 'idle');
+    ch.bState.textContent = ch.cfg.name;
+    ch.bText.textContent = text;
+    ch.speak(Math.min(sec, 3.2));
+    ch.holdUntil = performance.now() + Math.min(sec, 4.5) * 1000;
+    ch.bw = 0;
+  }
+  function endSay(ch) {
+    ch.sayUntil = 0;
+    ch.bubble.className = 'bubble ' + (ch.eff ? ch.eff.state : 'idle');
+    ch.bState.textContent = ch.statusLabel || '';
+    ch.bText.textContent = ch.statusText || '…';
+    ch.bw = 0;
   }
 
   /* ---------- movement + rendering loop ---------- */
@@ -256,10 +314,17 @@
   const TARGET_DT = 1000 / 58;
   const fps = { n: 0, t: performance.now(), v: 0 };
   const env = { t: 0, k: 0.3, tint: [255, 255, 255, 0], sec: 0, view: null, rain: false, low: lowFx };
-  let tclock = 0;
+  let tclock = 0, frameNo = 0;
 
   function stepChar(ch, dt) {
     let vx = 0, vy = 0, moved = 0;
+    if (ch.hold || ch.holdUntil > performance.now()) {
+      if (ch.path.length) ch.walking = false;
+      ch.z = W.zAt(ch.x, ch.y);
+      ch.update(dt, 0, 0, 0);
+      return;
+    }
+    if (ch.path.length && !ch.walking) ch.walking = true;
     if (ch.path.length) {
       const p0 = R.P(ch.x, ch.y, 0);
       let step = SPEED * dt;
@@ -316,6 +381,7 @@
     followCamera(dt);
 
     env.t = tclock;
+    env.px = scale * dpr;
     env.low = lowFx;
     const s = saigon(nowMs());
     env.sec = s.h * 3600 + s.mi * 60 + s.s;
@@ -328,7 +394,11 @@
     cx.imageSmoothingEnabled = true; cx.imageSmoothingQuality = 'high';
     W.render(cx, env, order.map((k) => chars[k]).concat([cat]), dt);
     drawLabels(cx);
+    INT.draw(cx, tclock, scale);
     placeBubbles();
+    INT.update();
+    order.forEach((k) => { const c = chars[k]; if (c.sayUntil && performance.now() > c.sayUntil) endSay(c); });
+    if (zoomLabel && (frameNo++ & 15) === 0) zoomLabel.textContent = Math.round(scale / homeS * 100) + '%';
 
     const cost = performance.now() - w0;
     frameEma = frameEma ? frameEma * 0.92 + cost * 0.08 : cost;
@@ -385,19 +455,97 @@
     });
   }
 
-  /* ---------- click / hover on the canvas ---------- */
+  /* ---------- pointer input: tap / hover / drag-pan / pinch / wheel ---------- */
+  const INT = window.KuroInteract;
   function worldAt(e) {
     const r = canvas.getBoundingClientRect();
     return [(e.clientX - r.left - camTx) / scale, (e.clientY - r.top - camTy) / scale];
   }
-  function pick(e) {
-    const [wx, wy] = worldAt(e);
-    const list = order.map((k) => chars[k]).sort((a, b) => b.px[1] - a.px[1]);
-    for (const ch of list) if (ch.hit(wx, wy)) return ch;
-    return null;
+  const ptrs = new Map();
+  let gesture = null, lastTap = { t: 0, x: 0, y: 0 };
+
+  function localXY(e) { const r = canvas.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
+  function startGesture() {
+    const pts = [...ptrs.values()];
+    if (pts.length >= 2) {
+      const [a, b] = pts;
+      gesture = { type: 'pinch', d0: Math.hypot(a.x - b.x, a.y - b.y) || 1, s0: scale, moved: true };
+      gesture.mx = (a.x + b.x) / 2; gesture.my = (a.y + b.y) / 2;
+    } else if (pts.length === 1) {
+      gesture = { type: 'one', x0: pts[0].x, y0: pts[0].y, px: pts[0].x, py: pts[0].y, t0: performance.now(), moved: false, pan: false };
+    } else gesture = null;
   }
-  canvas.addEventListener('click', (e) => { const ch = pick(e); if (ch) openModal(ch.key); });
-  canvas.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') canvas.style.cursor = pick(e) ? 'pointer' : 'default'; });
+  canvas.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    const [x, y] = localXY(e);
+    ptrs.set(e.pointerId, { x, y, type: e.pointerType });
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+    startGesture();
+  });
+  canvas.addEventListener('pointermove', (e) => {
+    const [x, y] = localXY(e);
+    const p = ptrs.get(e.pointerId);
+    if (!p) {
+      if (e.pointerType === 'mouse') { const [wx, wy] = worldAt(e); const hit = INT.hover(wx, wy); canvas.style.cursor = hit ? 'pointer' : manual || scale > baseScale * 1.02 ? 'grab' : 'default'; }
+      return;
+    }
+    p.x = x; p.y = y;
+    if (!gesture) return;
+    if (gesture.type === 'pinch' && ptrs.size >= 2) {
+      const [a, b] = [...ptrs.values()];
+      const d = Math.hypot(a.x - b.x, a.y - b.y) || 1, mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+      const target = gesture.s0 * d / gesture.d0;
+      panBy(mx - gesture.mx, my - gesture.my);
+      zoomAt(target, mx, my);
+      gesture.mx = mx; gesture.my = my;
+      e.preventDefault();
+    } else if (gesture.type === 'one') {
+      const slop = p.type === 'mouse' ? 4 : 8;
+      if (!gesture.moved && Math.hypot(x - gesture.x0, y - gesture.y0) > slop) { gesture.moved = true; gesture.pan = true; INT.closeHover(); }
+      if (gesture.pan) {
+        if (manual || p.type === 'mouse' || !(narrow)) { panBy(x - gesture.px, y - gesture.py); canvas.style.cursor = 'grabbing'; }
+        gesture.px = x; gesture.py = y;
+      }
+    }
+  });
+  function endPointer(e, cancelled) {
+    const p = ptrs.get(e.pointerId);
+    if (!p) return;
+    const g = gesture;
+    ptrs.delete(e.pointerId);
+    try { canvas.releasePointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+    if (g && g.type === 'one' && !g.moved && !cancelled && performance.now() - g.t0 < 600) onTap(e, p.x, p.y, p.type);
+    if (ptrs.size === 1 && g && g.type === 'pinch') { const q = [...ptrs.values()][0]; gesture = { type: 'one', x0: q.x, y0: q.y, px: q.x, py: q.y, t0: 0, moved: true, pan: true }; }
+    else if (!ptrs.size) { gesture = null; canvas.style.cursor = 'default'; }
+  }
+  canvas.addEventListener('pointerup', (e) => endPointer(e, false));
+  canvas.addEventListener('pointercancel', (e) => endPointer(e, true));
+  canvas.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse' && !ptrs.size) INT.closeHover(); });
+  function onTap(e, x, y, type) {
+    const wx = (x - camTx) / scale, wy = (y - camTy) / scale;
+    const handled = INT.tap(wx, wy, type);
+    const now = performance.now();
+    if (!handled) {
+      INT.dismiss();
+      if (now - lastTap.t < 330 && Math.hypot(x - lastTap.x, y - lastTap.y) < 36) {
+        const zoomedIn = scale > homeS * 1.5;
+        if (zoomedIn) resetView(); else zoomAt(Math.max(scale * 2.2, homeS * 2.4), x, y);
+        lastTap.t = 0;
+        return;
+      }
+      lastTap = { t: now, x, y };
+    } else lastTap.t = 0;
+  }
+  canvas.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    const [x, y] = localXY(e);
+    let dy = e.deltaY;
+    if (e.deltaMode === 1) dy *= 16; else if (e.deltaMode === 2) dy *= 100;
+    const k = e.ctrlKey ? 0.012 : 0.0017;
+    zoomAt(scale * Math.exp(-dy * k), x, y);
+  }, { passive: false });
+  ['gesturestart', 'gesturechange', 'gestureend'].forEach((n) => canvas.addEventListener(n, (e) => e.preventDefault()));
+  canvas.addEventListener('touchmove', (e) => { if (e.touches.length > 1 || manual) e.preventDefault(); }, { passive: false });
 
   /* ---------- HUD, feed ---------- */
   const hudCards = {};
@@ -625,6 +773,7 @@
     if (persist) { try { localStorage.setItem('kuro-rain', on ? '1' : '0'); } catch (e) { /* ignore */ } }
   }
   $('rainBtn').addEventListener('click', () => setRain(!rainOn, true));
+  const toggleRain = () => { setRain(!rainOn, true); return rainOn; };
   let rainPref = null;
   try { rainPref = localStorage.getItem('kuro-rain'); } catch (e) { /* ignore */ }
   const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -632,6 +781,13 @@
   const startRain = rainQs != null ? rainQs === '1' : rainPref != null ? rainPref === '1' : !reduce;
   setRain(startRain, false);
 
+  INT.init({
+    chars, order, cat, env, bubblesEl, say, openModal, toggleRain,
+    narrow: () => narrow,
+    scale: () => scale,
+    wrapSize: () => ({ w: wrapW, h: wrapH }),
+    toScreen: (wx, wy) => [wx * scale + camTx, wy * scale + camTy]
+  });
   requestAnimationFrame(frame);
-  window.__kuro = { bake, chars, cat, env, W, buildMs, get data() { return data; }, get fps() { return fps.v; }, get lowFx() { return lowFx; }, get cost() { return frameEma; }, poll, setZoom(v) { zoomOn = v; fit(); }, get cam() { return { scale, camX, camY, camTx, camTy }; }, setCam(x, y, s) { camX = x; camY = y; if (s) scale = s; clampCam(); } };
+  window.__kuro = { bake, chars, cat, env, W, buildMs, get data() { return data; }, get fps() { return fps.v; }, get lowFx() { return lowFx; }, get cost() { return frameEma; }, poll, setZoom(v) { zoomOn = v; fit(); }, zoomAt, panBy, resetView, get manual() { return manual; }, get homeS() { return homeS; }, say, get cam() { return { scale, camX, camY, camTx, camTy }; }, setCam(x, y, s) { camX = x; camY = y; if (s) scale = s; clampCam(); } };
 })();

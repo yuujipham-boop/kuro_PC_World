@@ -132,11 +132,12 @@ Tham số URL dùng để thử:
 - Bong bóng thoại nhỏ gọn, đuôi bám đỉnh đầu nhân vật, co giãn theo zoom và bám theo khi nhân vật đi.
 - Bảng HUD (trạng thái, công việc, khu vực, "cập nhật X phút trước"), nhật ký cuộn tối đa 20 dòng; bấm nhân vật (trên cảnh hoặc HUD) để xem chi tiết.
 - Hiệu năng: lớp tĩnh (sàn, tường, đồ đạc) được "nướng" sẵn vào canvas, mỗi khung hình chỉ vẽ lại phần chuyển động; tự giảm xuống 30 fps nếu máy yếu.
+- Thu phóng / kéo cảnh (pinch, cuộn chuột, nút +/−), nhân vật và đồ vật bấm được, máy phát nhạc, TV, phiếu sửa chữa, khuyến mãi (xem các mục bên dưới).
 - Responsive: desktop 2 cột; iPhone dọc xếp 1 cột, cảnh tự phóng to bám theo nhân vật (nút *Toàn cảnh* / *Phóng to*).
 
 ## Sprite nhân vật (v2)
 
-Nguồn: [`assets/sprites-v2/`](assets/sprites-v2/) - khung 360×512, mỏ neo (180, 496) = điểm chạm đất, nhân vật quay sang phải (lật ngang khi đi sang trái). Bản chạy trên web là atlas nửa kích thước `assets/sprites-v2/atlas/{kuro,yuki}.webp` (+ `.png` dự phòng), tạo bằng `python3 tools/pack-sprites.py`.
+Nguồn: [`assets/sprites-v2/`](assets/sprites-v2/) - khung 360×512, mỏ neo (180, 496) = điểm chạm đất, nhân vật quay sang phải (lật ngang khi đi sang trái). Bản chạy trên web là atlas nửa kích thước `assets/sprites-v2/atlas/{kuro,yuki}.webp` (+ `.png` dự phòng) và atlas đủ kích thước `{kuro,yuki}@2x.webp` nạp khi phóng to, tạo bằng `python3 tools/pack-sprites.py`.
 
 | Trạng thái trong `status.json` | Biểu cảm (`js/sprites.js`, bảng `MOODS`) |
 |---|---|
@@ -165,6 +166,48 @@ Rộng ≈ 1,45 × chiều cao nhân vật trên màn hình (kẹp 76–150 px),
 
 Xem thêm [`assets/README.md`](assets/README.md).
 
+## Điều khiển: thu phóng và kéo cảnh
+
+| Thao tác | iPhone / điện thoại | Máy tính |
+|---|---|---|
+| Phóng to / thu nhỏ | **chụm hai ngón** (pinch) | lăn chuột / trackpad (phóng về phía con trỏ, giữ Ctrl + lăn cũng được), nút **+** / **−**, phím `+` `-` |
+| Kéo cảnh | kéo **một ngón** (sau khi đã phóng to) | giữ chuột trái và kéo |
+| Phóng nhanh | **chạm đúp** vào chỗ trống | **nhấp đúp** vào chỗ trống |
+| Về mặc định | nút **↺** hoặc chạm đúp lần nữa | nút **↺** hoặc phím `0` |
+
+- Giới hạn thu phóng **0,6× – 3×** so với mức "100%" (mức hiển thị mặc định của từng thiết bị), và giới hạn vùng kéo để không trôi ra ngoài cửa hàng. Hiển thị `%` hiện tại cạnh nút.
+- Trên điện thoại, khi chưa tự thu phóng, cảnh vẫn tự bám theo nhân vật và **cuộn trang bình thường** bằng cách vuốt lên xuống ngay trên cảnh (`touch-action: pan-y`). Chỉ khi bạn chụm/phóng thì cảnh mới "nhận" cử chỉ (`touch-action: none`), nút **↺** trả lại chế độ cũ. Các sự kiện `gesturestart/change` của Safari bị chặn để không zoom cả trang.
+- Hình ảnh giữ nét: canvas theo `devicePixelRatio`, tắt làm mượt khi cần, nhân vật dùng atlas **@2x** (`assets/sprites-v2/atlas/{kuro,yuki}@2x.webp`, nạp lười khi phóng đủ lớn). Nền cửa hàng được "nướng" sẵn ở độ phân giải tối đa 2× nên ở 3× hơi mềm hơn nhân vật. Bong bóng, nhãn khu vực, viền sáng đều co giãn theo mức zoom.
+
+## Tương tác
+
+- **Nhân vật**: chạm / nhấp Kuro-chan hoặc Yuki (hoặc bong bóng thoại của họ) để mở menu nhỏ: *Chào*, *Xoa đầu*, *Hỏi đang làm gì*, *Chọc*, *Hồ sơ*. Nhân vật dừng lại, đổi biểu cảm (`happy` / `embarrassed` / `pout` / `surprised`...) kèm hiệu ứng (tim, mồ hôi, gân, lấp lánh) và nói một câu ngắn bằng tiếng Việt. Kuro là cô em gái tsundere gọi chủ nhân là "Onii-sama"; Yuki là đạo diễn MV điềm tĩnh. *Hỏi đang làm gì* trả lời bằng công việc hiện tại lấy từ `status.json`. Hết câu thoại, nhân vật quay lại hành vi theo trạng thái thật (đi, nghỉ, biểu cảm mặc định); lời thoại do `LINES` trong `js/interact.js` định nghĩa.
+- **Đồ vật trong tiệm** (rê chuột / chạm để thấy viền sáng + nhãn, bấm để mở bảng nhỏ; trên điện thoại bảng hiện dạng "sheet" dưới cảnh):
+  - **Máy phát nhạc (jukebox)** hoặc nút *♪ Nhạc*: danh sách bài, phát/tạm dừng, bài trước/sau, âm lượng, equalizer.
+  - **TV** ở lối vào: trình chiếu sản phẩm (tự chạy hoặc chuyển tay).
+  - **Bàn sửa chữa**: danh sách phiếu sửa chữa (dữ liệu mẫu) và việc Kuro đang làm.
+  - **Quầy thu ngân / biển SALE**: khuyến mãi hôm nay (bấm để chép mã).
+  - **Giá ô**: bật/tắt mưa.
+  - **Mèo**: chạm để mèo kêu "Meo~" và dụi.
+
+### Thêm một đồ vật tương tác mới
+
+Mọi đồ vật nằm trong một danh sách cấu hình `DEVICES` ở đầu `js/interact.js`:
+
+```js
+{ id: 'jukebox', label: 'Máy phát nhạc',
+  box: { minx: 8.3, miny: 12.7, maxx: 9.15, maxy: 13.4, h: 82 },   // hộp theo toạ độ ô + chiều cao (px)
+  open: openMusic }                                                  // hoặc act: (dev) => { ... } cho hành động tức thì
+```
+
+Hộp được chiếu ra đa giác để bắt chạm/rê chuột và vẽ viền sáng; đồ vật chồng nhau thì cái nhỏ hơn được ưu tiên. Viết hàm `open(dev)` bằng `openShell(title, cls)` (khung popup dùng chung) rồi thêm nội dung. Dữ liệu mẫu (phiếu sửa chữa, khuyến mãi, slide sản phẩm) nằm ở `js/data.js`; vật thể 3D tương ứng thêm bằng `W.add(...)` ở `js/items-c.js`.
+
+### Âm nhạc và giấy phép
+
+- Nhạc do chính trang này **tạo bằng WebAudio** (`js/audio.js`): 4 bản chiptune/lo-fi ngắn do dự án tự soạn (*Neon Arcade*, *Rainy Café*, *Repair Bench Groove*, *Sakura Night*), lặp vòng. **Không dùng bản thu hay mẫu âm của bên thứ ba**, không có tệp nhạc trong repo; mã và giai điệu phát hành theo **CC0 (public domain)**.
+- Âm thanh chỉ bắt đầu sau một thao tác của người dùng (quy tắc của iOS/Safari); trên iPhone, `navigator.audioSession` được đặt `playback` để vẫn nghe khi gạt công tắc im lặng.
+- Lưu trong `localStorage`: `kuro-music` = `{"track": "...", "vol": 0..1}` (bài và âm lượng) và `kuro-rain` (mưa).
+
 ## Cấu trúc thư mục
 
 ```
@@ -176,6 +219,10 @@ js/parts.js           linh kiện dùng chung (màn hình động, PC RGB, cây,
 js/world.js           bố cục, sàn, tường, mặt tiền + phố mưa, trần, đồng hồ, bake + render
 js/items-a.js         đồ đạc: văn phòng, quầy bán hàng, biển neon
 js/items-b.js         đồ đạc: studio, sửa chữa, góc trà
+js/items-c.js         jukebox và TV sản phẩm
+js/data.js            dữ liệu mẫu (phiếu sửa chữa, khuyến mãi, slide) + vẽ slideshow
+js/audio.js           nhạc chiptune tạo bằng WebAudio + hiệu ứng âm thanh
+js/interact.js        danh sách đồ vật tương tác (DEVICES), popup, menu nhân vật
 js/sprites.js         nhân vật (atlas v2, biểu cảm, dáng đi, dự phòng) và mèo NPC
 js/app.js             logic: đọc status.json, tìm đường, camera, bong bóng, HUD, ngày/đêm
 assets/sprites/       icon + sprite v1 (dự phòng)
