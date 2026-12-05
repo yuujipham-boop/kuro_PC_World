@@ -7,7 +7,7 @@
   const qs = new URLSearchParams(location.search);
 
   const clockOffset = qs.get('now') ? Date.parse(qs.get('now')) - Date.now() : 0;
-  const nowMs = () => Date.now() + clockOffset;
+  const nowMs = () => (window.KuroGame && window.KuroGame.debugTime ? window.KuroGame.nowMs() : Date.now() + clockOffset);
 
   const STATES = ['working', 'idle', 'thinking', 'done'];
   const ZONES = ['repair', 'sales', 'studio', 'office', 'cafe'];

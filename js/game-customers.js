@@ -122,7 +122,7 @@
     if (vip) { this.look.style = 'bun'; this.look.shirt = '#2a2147'; this.look.glasses = true; this.look.hair = '#ece7f2'; }
     this.x = W.SPAWN[0]; this.y = W.SPAWN[1]; this.z = 0; this.px = [0, 0];
     this.path = []; this.walking = false; this.cycle = Math.random(); this.flip = false;
-    const base = 78 * (1 + KG.fx('patience')) * rnd(0.9, 1.15) * (vip ? 1.5 : 1);
+    const base = rnd(D.DAY.patience[0], D.DAY.patience[1]) * 60 * (1 + KG.fx('patience')) * (vip ? 1.5 : 1);
     this.maxPatience = base; this.patience = base;
     this.state = 'enter'; this.mood = 'neutral'; this.slot = -1; this.job = null;
     this.say = null; this.sayUntil = 0; this.age = 0; this.box = [0, 0, 0, 0];
@@ -199,13 +199,42 @@
     c.say = say || null; c.sayUntil = performance.now() + 2200; c.dirty = true;
     c.walkTo(W.SPAWN[0], W.SPAWN[1] + 0.2);
   };
+  C.snapshot = function () {
+    return C.list.filter((c) => c.state === 'wait' || c.state === 'enter' || (c.state === 'serve' && c.job)).map((c) => {
+      const j = c.job && c.job.state !== 'pending' ? c.job : null;
+      const wait = c.state !== 'serve' || !j;
+      return {
+        persona: D.PERSONAS.indexOf(c.persona), order: c.order, vip: c.vip, name: c.name, look: c.look,
+        patience: c.patience, maxPatience: c.maxPatience, slot: c.slot, wait,
+        job: wait ? null : { who: j.who, kind: j.kind, dur: j.dur, prog: j.prog, sayAt: j.sayAt }
+      };
+    });
+  };
+  C.restore = function (list) {
+    const jobs = [];
+    (list || []).forEach((r) => {
+      const persona = D.PERSONAS[r.persona] || D.PERSONAS[0];
+      const c = new Customer(persona, r.order, r.vip);
+      c.name = r.name; c.look = r.look; c.gname = persona.label.charAt(0).toUpperCase() + persona.label.slice(1) + ' ' + r.name;
+      c.patience = r.patience; c.maxPatience = r.maxPatience;
+      const slot = r.slot >= 0 && r.slot < QUEUE.length && !C.list.some((o) => o.slot === r.slot) ? r.slot : C.freeSlot();
+      if (slot < 0) { c.bub.remove(); return; }
+      c.slot = slot; c.x = QUEUE[slot][0]; c.y = QUEUE[slot][1]; c.path = []; c.state = 'wait'; c.dirty = true;
+      if (r.job) {
+        c.state = 'serve';
+        const job = { id: KG.jobs.seq++, cust: c, who: r.job.who, kind: r.job.kind, dur: r.job.dur, prog: r.job.prog, state: 'queued', t: 0, sayAt: r.job.sayAt };
+        c.job = job; jobs.push(job);
+      }
+      C.list.push(c);
+    });
+    return jobs;
+  };
   C.remove = function (c) { c.bub.remove(); C.list = C.list.filter((x) => x !== c); };
   C.clear = function () { C.list.slice().forEach((c) => c.bub.remove()); C.list = []; };
 
   C.update = function (dtw, dtg) {
     const now = performance.now();
     C.list.slice().forEach((c) => {
-      c.age += dtg;
       // walking
       if (c.path.length) {
         c.walking = true;

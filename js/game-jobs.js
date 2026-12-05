@@ -26,7 +26,7 @@
   J.benchActive = () => J.list.filter((j) => needsBench(j) && (j.state === 'walking' || j.state === 'working')).length;
   J.eta = (order, who) => {
     const kind = kindOf(order);
-    return Math.round((order.time || 30) / KG.speedOf(who, kind));
+    return Math.round((order.time || 300) / KG.speedOf(who, kind));
   };
 
   function canAssign(cust, who) {
@@ -75,7 +75,7 @@
       if (spec[w].indexOf(kind) >= 0) h('i', 'od-tag', 'Chuyên môn', nm);
       let line;
       if (w === 'self') line = 'Tự làm bằng mini-game. Thời gian dừng khi bạn đang làm. Cấp ' + KG.level('self') + '.';
-      else line = blurb[w] + ' · ~' + J.eta(o, w) + 's · 3 sao ' + Math.round(KG.starChance(w, kind, o.diff) * 100) + '%';
+      else line = blurb[w] + ' · ~' + KG.fmtDur(J.eta(o, w)) + ' · 3 sao ' + Math.round(KG.starChance(w, kind, o.diff) * 100) + '%';
       h('span', null, line, mid);
       const busy = J.jobsOf(w).length;
       const b = btn(ca.ok ? (w !== 'self' && busy ? 'Xếp hàng' : w === 'self' ? 'Làm' : 'Giao việc') : ca.reason, 'gbtn sm' + (ca.ok ? ' primary' : ' off'), () => {
@@ -104,7 +104,7 @@
       });
       return;
     }
-    const job = { id: J.seq++, cust, who, kind, dur: (o.time || 30) / KG.speedOf(who, kind), prog: 0, state: 'queued', t: 0, sayAt: rnd(4, 8) };
+    const job = { id: J.seq++, cust, who, kind, dur: (o.time || 300) / KG.speedOf(who, kind), prog: 0, state: 'queued', t: 0, sayAt: rnd(10, 25) };
     cust.state = 'serve'; cust.job = job; cust.dirty = true;
     J.list.push(job);
     KG.sfx('click');
@@ -112,7 +112,7 @@
   };
 
   /* ---------- update ---------- */
-  J.update = function (dtg, dtReal) {
+  J.update = function (dtg, dtReal, silent) {
     let changed = false;
     WORKERS.forEach((w) => {
       const q = J.jobsOf(w);
@@ -120,7 +120,7 @@
       if (!head) return;
       if (head.state === 'queued') {
         if (!needsBench(head) || J.benchActive() < KG.benches()) {
-          head.state = w === 'mochi' ? 'working' : 'walking'; head.t = 0; head.cust.dirty = true; changed = true;
+          head.state = w === 'mochi' || silent ? 'working' : 'walking'; head.t = 0; head.cust.dirty = true; changed = true;
         }
       }
       if (head.state === 'walking') {
@@ -132,13 +132,14 @@
         head.prog += dtg / head.dur;
         head.sayAt -= dtg;
         const ch = J.app.chars[w];
-        if (ch && head.sayAt <= 0) {
-          head.sayAt = rnd(9, 15);
+        if (!silent && ch && head.sayAt <= 0) {
+          head.sayAt = rnd(45, 100);
           if (Math.random() < 0.7 && !(ch.sayUntil > performance.now())) J.app.say(ch, pick(D.WORK_LINES[w]), 2.6);
         }
-        if (head.prog >= 1) J.finishAuto(head);
+        if (head.prog >= 1) J.finishAuto(head, silent);
       }
     });
+    if (silent) return;
     // progress bars on characters
     J.app.order.forEach((k) => {
       const ch = J.app.chars[k];
@@ -153,7 +154,7 @@
     if (changed) J.app.refreshChars();
   };
 
-  J.finishAuto = function (job) {
+  J.finishAuto = function (job, silent) {
     const cust = job.cust, o = cust.order, w = job.who;
     J.list = J.list.filter((j) => j !== job);
     const lvl = KG.level(w);
@@ -167,7 +168,7 @@
       res = { stars };
       if (job.kind === 'accessory') res.pick = stars === 3 ? o.idx : stars === 2 ? Math.max(0, o.idx - 1) : (o.idx < 2 ? o.idx + 1 : 0);
     }
-    J.complete(cust, w, res);
+    J.complete(cust, w, res, silent);
   };
 
   /* ---------- payout ---------- */
@@ -186,7 +187,7 @@
   };
 
   /* ---------- completion ---------- */
-  J.complete = function (cust, who, res) {
+  J.complete = function (cust, who, res, silent) {
     const S = KG.S, o = cust.order, stars = clamp(res.stars, 1, 3), kind = kindOf(o);
     const T = S.today;
     let money = J.payout(o, stars, res);
@@ -217,6 +218,14 @@
       const act = VERB[kind] + ' ' + o.title.toLowerCase() + ' cho ' + cust.name + ' (' + (who === 'self' ? 'Onii-sama' : KG.workerName(who)) + ')';
       if (!T.best || money + tip > T.best.amount) T.best = { text: act, amount: money + tip };
     }
+    if (silent) {
+      KG.flow.awayLog.jobs.push({ who, title: o.title, name: cust.gname, stars, rating, money: money + tip });
+      KG.flow.awayLog.money += money + tip;
+      cust.state = 'leave'; cust.job = null; KG.cust.remove(cust);
+      KG.emit('job-done', { cust, who, stars, money: money + tip, res });
+      J.sig = null;
+      return;
+    }
     // feedback
     const A = J.app;
     cust.state = 'done'; cust.job = null; cust.say = pick(D.THANKS) + ' ' + '★'.repeat(rating); cust.dirty = true;
@@ -246,8 +255,9 @@
       return { state: 'working', rawState: 'working', zone: j.kind === 'accessory' ? 'sales' : 'repair', resting: false, stale: false, task: VERB[j.kind] + ': ' + o.title };
     }
     if (j && j.state === 'queued') return { state: 'thinking', rawState: 'thinking', zone: 'repair', resting: false, stale: false, task: 'Chờ bàn trống: ' + j.cust.order.title };
-    const closed = !F || F.phase === 'idle' || F.phase === 'summary';
-    return { state: 'idle', rawState: 'idle', zone: 'cafe', resting: true, stale: false, task: closed ? 'Chuẩn bị mở cửa' : 'Rảnh - chờ khách' };
+    const closed = !F || F.phase === 'closed';
+    if (closed) return { state: 'idle', rawState: 'idle', zone: 'cafe', resting: true, stale: true, task: F && F.beforeOpen ? 'Ngủ nướng chờ giờ mở cửa' : 'Nghỉ ngơi - cửa hàng đóng cửa' };
+    return { state: 'idle', rawState: 'idle', zone: 'cafe', resting: true, stale: false, task: 'Rảnh - chờ khách' };
   };
 
   J.openBench = function () {
@@ -258,7 +268,7 @@
       const c = h('div', 'qs-card', null, m.body);
       const t = h('div', 'qs-t', null, c);
       h('b', null, KG.workerName(j.who) + ' · ' + j.cust.order.title, t);
-      h('span', null, j.state === 'queued' ? 'Xếp hàng' : j.state === 'pending' ? 'Onii-sama đang làm' : j.state === 'walking' ? 'Đang đến bàn' : 'Đang làm ' + Math.round(j.prog * 100) + '%', t);
+      h('span', null, j.state === 'queued' ? 'Xếp hàng' : j.state === 'pending' ? 'Onii-sama đang làm' : j.state === 'walking' ? 'Đang đến bàn' : Math.round(j.prog * 100) + '% · còn ~' + KG.fmtDur((1 - j.prog) * j.dur), t);
       const pb = h('div', 'qs-bar', null, c); h('i', null, null, pb).style.width = Math.min(100, j.prog * 100) + '%';
     });
     btn('Đóng', 'gbtn', () => m.close(), m.foot);

@@ -19,7 +19,9 @@
     return b;
   };
   KG.h = h; KG.btn = btn;
-  const sfx = (n) => { if (AU && AU.sfx && AU.sfx.play) AU.sfx.play(n); };
+  let gesture = false;
+  ['pointerdown', 'keydown', 'touchstart'].forEach((e) => window.addEventListener(e, () => { gesture = true; }, { capture: true, passive: true }));
+  const sfx = (n) => { if (gesture && AU && AU.sfx && AU.sfx.play) AU.sfx.play(n); };
   KG.sfx = sfx;
 
   const UI = (KG.ui = { app: null, modals: [] });
@@ -179,42 +181,53 @@
     h('span', 'gb-lbl', 'Danh tiếng', rep);
     barEls.rep = h('b', 'gb-stars', '', rep);
     const btns = h('div', 'gb-row btns', null, bar);
-    barEls.pause = btn('Tạm dừng', 'gbtn sm', () => { UI.togglePause(); }, btns);
-    barEls.speed = btn('Tốc độ x1', 'gbtn sm', () => { KG.speed = KG.speed === 1 ? 2 : 1; sfx('click'); UI.updateBar(true); }, btns);
+    barEls.pause = btn('Tạm nghỉ', 'gbtn sm', () => { UI.togglePause(); }, btns);
+    UI.longPress(barEls.clock, () => UI.debugPanel());
     barEls.shop = btn('Cửa hàng', 'gbtn sm accent', () => { sfx('click'); UI.shop(); }, btns);
     barEls.quest = btn('Nhiệm vụ', 'gbtn sm', () => { sfx('click'); UI.quests(); }, btns);
     barEls.menu = btn('Menu', 'gbtn sm', () => { sfx('click'); UI.menu(); }, btns);
     barEls.buffs = h('div', 'gb-buffs', null, bar);
   };
   UI.togglePause = function () {
-    if (KG.flow && KG.flow.phase === 'idle') { sfx('click'); KG.flow.openDay(); return; }
     KG.userPaused = !KG.userPaused; sfx('click');
     UI.updateBar(true);
-    UI.toast(KG.userPaused ? 'Đã tạm dừng' : 'Tiếp tục', '');
+    UI.toast(KG.userPaused ? 'Tạm nghỉ: khách chưa vào và đồng hồ kiên nhẫn dừng (việc đang làm vẫn chạy theo giờ thật)' : 'Mở lại, đón khách tiếp', '');
+  };
+  UI.longPress = function (el, fn) {
+    let t = 0, moved = false;
+    const clear = () => { clearTimeout(t); t = 0; };
+    el.addEventListener('pointerdown', (e) => { moved = false; clear(); t = setTimeout(() => { t = 0; fn(); }, 700); });
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach((ev) => el.addEventListener(ev, clear));
+    el.addEventListener('contextmenu', (e) => e.preventDefault());
   };
   const BUFF_VN = { fast: 'Hăng hái +35%', slow: 'Chập chờn -30%', rush: 'Khách đổ về', rich: 'Tiền công +20%' };
   let lastBar = '';
   UI.updateBar = function (force) {
     if (!bar) return;
     const S = KG.S, f = KG.flow;
-    const clock = f ? KG.fmtClock(f.clock) : '08:00';
-    const prog = f && f.phase !== 'idle' ? Math.min(1, (f.clock - D.DAY.open) / (D.DAY.close - D.DAY.open)) : 0;
+    const barEl = bar;
+    const sg = KG.saigon();
+    const clock = KG.fmtClock(sg.min);
+    const open = f && f.phase !== 'closed';
+    const span = D.DAY.close - D.DAY.open;
+    const prog = sg.min < D.DAY.open ? 0 : Math.min(1, (sg.min - D.DAY.open) / span);
     const buffs = KG.buffList().map((b) => BUFF_VN[b] || b).join(' · ');
-    const phase = !f ? '' : f.phase === 'idle' ? 'Chưa mở cửa' : f.phase === 'open' ? 'Đang mở cửa' : f.phase === 'closing' ? 'Sắp đóng cửa' : 'Đã đóng cửa';
-    const key = [S.day, clock, Math.round(S.money), Math.round(S.rep * 10), KG.userPaused, KG.speed, phase, buffs, Math.round(prog * 200)].join('|');
+    const dbg = KG.debugTime ? ' · DEBUG x' + (KG.timeSpeed() % 1 ? KG.timeSpeed().toFixed(1) : KG.timeSpeed()) : '';
+    const phase = (!f ? '' : f.phase === 'open' ? 'Đang mở cửa' : f.phase === 'closing' ? 'Sắp đóng cửa' : sg.min < D.DAY.open ? 'Cửa hàng đóng cửa · mở ' + KG.fmtClock(D.DAY.open) : 'Cửa hàng đóng cửa · mở ' + KG.fmtClock(D.DAY.open) + ' mai') + dbg;
+    const key = [S.day, clock.slice(0, 5) + Math.floor(sg.s / 15), Math.round(S.money), Math.round(S.rep * 10), KG.userPaused, phase, buffs, Math.round(prog * 200)].join('|');
     if (!force && key === lastBar) return;
     lastBar = key;
-    barEls.dn.textContent = 'Ngày ' + S.day;
+    barEls.dn.textContent = 'Ngày ' + sg.d + '/' + sg.mo;
     barEls.clock.textContent = clock;
+    barEl.classList.toggle('closed', !open);
     barEls.phase.textContent = phase;
     barEls.prog.style.width = (prog * 100).toFixed(1) + '%';
     barEls.money.textContent = KG.fmt(S.money);
     barEls.rep.textContent = '';
     const st = KG.repStars();
     for (let i = 0; i < 5; i++) { const s = h('i', i + 1 <= Math.floor(st) ? 'on' : i < st ? 'half' : '', '★', barEls.rep); }
-    barEls.pause.textContent = f && f.phase === 'idle' ? 'Mở cửa' : KG.userPaused ? 'Tiếp tục' : 'Tạm dừng';
+    barEls.pause.textContent = KG.userPaused ? 'Tiếp tục' : 'Tạm nghỉ';
     barEls.pause.classList.toggle('on', KG.userPaused);
-    barEls.speed.textContent = 'Tốc độ x' + KG.speed;
     barEls.buffs.textContent = buffs;
     barEls.buffs.hidden = !buffs;
     const dq = KG.dailyList().filter((q) => q.done).length;
@@ -285,7 +298,7 @@
       [['daily', 'Hôm nay'], ['ach', 'Thành tựu'], ['staff', 'Nhân viên']].forEach(([id, l]) => btn(l, 'sh-tab' + (id === cur ? ' on' : ''), () => { cur = id; sfx('click'); render(); }, tabs));
       list.textContent = '';
       if (cur === 'daily') {
-        h('p', 'gm-p small', 'Nhiệm vụ làm mới mỗi ngày. Hoàn thành sẽ tự nhận thưởng.', list);
+        h('p', 'gm-p small', 'Nhiệm vụ làm mới lúc 00:00 giờ Việt Nam. Hoàn thành sẽ tự nhận thưởng.', list);
         KG.dailyList().forEach((q) => {
           const c = h('div', 'qs-card' + (q.done ? ' done' : ''), null, list);
           const t = h('div', 'qs-t', null, c);
@@ -342,6 +355,7 @@
     const mute = btn('', 'gbtn', () => { AU.setMuted(!AU.isMuted()); sfx('click'); refresh(); }, grid);
     const refresh = () => { mute.textContent = AU.isMuted() ? 'Âm thanh: TẮT' : 'Âm thanh: BẬT'; };
     refresh();
+    btn('Luyện tập', 'gbtn', () => { m.close(); UI.practice(); }, grid);
     btn('Hướng dẫn', 'gbtn', () => { m.close(); KG.flow.tutorial(true); }, grid);
     btn('Cách chơi', 'gbtn', () => { UI.howto(); }, grid);
     btn('Máy phát nhạc', 'gbtn', () => { m.close(); document.getElementById('musicBtn').click(); }, grid);
@@ -378,7 +392,8 @@
       ['Mini-game', 'Sửa máy: chọn phép thử để chẩn đoán rồi chọn cách sửa. Ráp PC: chọn linh kiện hợp socket, nguồn, case và ngân sách. Vệ sinh: chạm bụi / bấm đúng nhịp.'],
       ['Tiền & danh tiếng', 'Việc 3 sao trả nhiều hơn và có tiền boa. Khách bỏ về làm giảm danh tiếng.'],
       ['Nâng cấp', 'Dùng nút Cửa hàng: thêm bàn, dụng cụ, kho linh kiện, trang trí, nhân sự. Tiệm sẽ thay đổi thật.'],
-      ['Điều khiển', 'Kéo / chụm tay để di chuyển và thu phóng. Nút Tạm dừng, Tốc độ x2, và chuyển sang "Trạng thái thật" bất cứ lúc nào.']
+      ['Giờ thật', 'Tiệm chạy theo giờ Việt Nam: mở 08:00 - 21:30, đông khách buổi trưa và tối. Việc giao cho Kuro/Yuki mất vài phút thật và vẫn hoàn thành khi anh đóng trang; mở lại sẽ có bản tin "Trong lúc anh vắng mặt". Ban đêm tiệm đóng cửa: anh vẫn mua nâng cấp và luyện tập được.'],
+      ['Điều khiển', 'Kéo / chụm tay để di chuyển và thu phóng. Nút Tạm nghỉ dừng khách đến và đồng hồ kiên nhẫn; chuyển sang "Trạng thái thật" bất cứ lúc nào.']
     ];
     tips.forEach((t) => { const c = h('div', 'qs-card', null, m.body); const x = h('div', 'qs-t', null, c); h('b', null, t[0], x); h('span', null, t[1], x); });
     btn('Đã hiểu', 'gbtn primary', () => m.close(), m.foot);
@@ -387,9 +402,9 @@
   /* ---------- day summary ---------- */
   UI.summary = function (rep, next) {
     const S = KG.S;
-    const m = UI.modal({ title: 'Kết thúc ngày ' + rep.day, cls: 'summary', closable: false, accent: '#ff4da6' });
+    const m = UI.modal({ title: 'Tổng kết ngày ' + (rep.date || rep.day), cls: 'summary', closable: false, accent: '#ff4da6' });
     const big = h('div', 'su-big', null, m.body);
-    h('span', null, 'Doanh thu hôm nay', big); h('b', null, KG.fmt(rep.revenue), big);
+    h('span', null, rep.late ? 'Doanh thu (khi đóng cửa)' : 'Doanh thu hôm nay', big); h('b', null, KG.fmt(rep.revenue), big);
     const g = h('div', 'su-grid', null, m.body);
     const cell = (l, v) => { const c = h('div', 'su-cell', null, g); h('span', null, l, c); h('b', null, v, c); };
     cell('Khách phục vụ', String(rep.served));
@@ -398,6 +413,7 @@
     cell('Danh tiếng', (rep.repDelta >= 0 ? '+' : '') + rep.repDelta.toFixed(1) + ' (' + S.rep.toFixed(0) + '/100)');
     cell('Tổng tiền', KG.fmt(S.money));
     cell('Nhiệm vụ xong', rep.questsDone + '/3');
+    if (rep.streak) cell('Đăng nhập liên tiếp', rep.streak + ' ngày');
     if (rep.best) {
       const b = h('div', 'su-best', null, m.body);
       h('span', null, 'Khoảnh khắc tuyệt nhất', b); h('b', null, rep.best.text, b); h('em', null, '+' + KG.fmt(rep.best.amount), b);
@@ -420,8 +436,62 @@
       h('b', null, r.name + ' ' + KG.stars(r.rating), c); h('span', null, '"' + r.text + '"', c);
     });
     btn('Cửa hàng', 'gbtn', () => { UI.shop(); }, m.foot);
-    btn('Sang ngày ' + (rep.day + 1), 'gbtn primary', () => { m.close(); next(); }, m.foot);
+    btn('Tuyệt!', 'gbtn primary', () => { m.close(); next(); }, m.foot);
     return m;
+  };
+
+  /* ---------- away summary ---------- */
+  UI.awaySummary = function (log, next) {
+    const m = UI.modal({ title: 'Trong lúc anh vắng mặt...', cls: 'summary away', closable: false, accent: '#3de8ff' });
+    h('p', 'gm-p', 'Anh đã rời tiệm khoảng ' + KG.fmtDur((log.to - log.from) / 1000) + '. Kuro và Yuki vẫn làm việc theo giờ thật.', m.body);
+    const big = h('div', 'su-big', null, m.body);
+    h('span', null, 'Tiền kiếm được', big); h('b', null, '+' + KG.fmt(log.money), big);
+    const g = h('div', 'su-grid', null, m.body);
+    const cell = (l, v) => { const c = h('div', 'su-cell', null, g); h('span', null, l, c); h('b', null, v, c); };
+    cell('Việc hoàn thành', String(log.jobs.length));
+    cell('Khách ghé nhưng không ai tiếp', String(log.missed));
+    if (log.repLoss) cell('Danh tiếng', '-' + log.repLoss.toFixed(1));
+    if (log.levels.length) cell('Lên cấp', log.levels.join(', '));
+    if (log.jobs.length) {
+      h('h4', null, 'Việc đã xong', m.body);
+      const rv = h('div', 'su-reviews', null, m.body);
+      log.jobs.slice(0, 8).forEach((j) => {
+        const c = h('div', 'su-rv', null, rv);
+        h('b', null, (j.who === 'self' ? 'Onii-sama' : KG.workerName(j.who)) + ' · ' + j.title + ' ' + KG.stars(j.stars), c);
+        h('span', null, j.name + ' trả ' + KG.fmt(j.money) + ' · đánh giá ' + j.rating + '★', c);
+      });
+      if (log.jobs.length > 8) h('p', 'gm-p small', '... và ' + (log.jobs.length - 8) + ' việc khác.', rv);
+    } else h('p', 'gm-p small', 'Không có việc nào hoàn thành. Lần sau hãy giao việc trước khi đi nhé!', m.body);
+    btn('Cảm ơn Kuro, Yuki!', 'gbtn primary', () => { m.close(); if (next) next(); }, m.foot);
+    return m;
+  };
+
+  /* ---------- debug time panel (long-press the clock) ---------- */
+  UI.debugPanel = function () {
+    sfx('click');
+    const m = UI.modal({ title: 'Thời gian (chỉ để thử nghiệm)', cls: 'menu', accent: '#ff9d3d' });
+    h('p', 'gm-p small', 'Bật tăng tốc hoặc nhảy giờ sẽ lưu vào bản lưu riêng (kuro-game-v1-dbg), không ảnh hưởng tiến trình thật. Tải lại trang để về giờ thật. Cũng dùng được ?speed=60 và ?at=12:30 trên URL.', m.body);
+    h('h4', null, 'Tốc độ thời gian', m.body);
+    const g = h('div', 'mn-grid', null, m.body);
+    [1, 10, 60, 300, 1200].forEach((n) => btn('x' + n, 'gbtn' + (KG.timeSpeed() === n ? ' primary' : ''), () => { KG.setSpeed(n); UI.updateBar(true); m.close(); UI.toast('Tốc độ thời gian x' + n, ''); }, g));
+    h('h4', null, 'Nhảy thời gian (tính như vắng mặt)', m.body);
+    const g2 = h('div', 'mn-grid', null, m.body);
+    [['+10 phút', 10], ['+1 giờ', 60], ['+4 giờ', 240], ['Đến 21:25', -1], ['Đến 07:55', -2]].forEach(([l, v]) => btn(l, 'gbtn', () => {
+      let mins = v;
+      if (v < 0) { const cur = KG.saigon().min; const target = v === -1 ? 21 * 60 + 25 : 7 * 60 + 55; mins = target - cur; if (mins <= 0) mins += 1440; }
+      KG.debugTime = true; m.close(); KG.skipTime(mins);
+    }, g2));
+    btn('Đóng', 'gbtn', () => m.close(), m.foot);
+  };
+
+  /* ---------- practice mini-games (always available, no money) ---------- */
+  UI.practice = function () {
+    const m = UI.modal({ title: 'Luyện tập mini-game', cls: 'menu', accent: '#3de8ff' });
+    h('p', 'gm-p small', 'Luyện tay khi tiệm đóng cửa hoặc lúc rảnh. Không tốn thời gian của khách và không tính tiền; mỗi ngày nhận tối đa 6 điểm kinh nghiệm cho Onii-sama.', m.body);
+    const list = [['repair', 'Sửa máy'], ['clean', 'Vệ sinh máy'], ['accessory', 'Bán phụ kiện'], ['build', 'Ráp PC'], ['upgrade', 'Nâng cấp PC']];
+    const g = h('div', 'mn-grid', null, m.body);
+    list.forEach(([t, l]) => btn(l, 'gbtn', () => { m.close(); KG.flow.practiceRun(t); }, g));
+    btn('Đóng', 'gbtn', () => m.close(), m.foot);
   };
 
   /* ---------- init ---------- */

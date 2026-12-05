@@ -127,7 +127,7 @@
     o.title = use === 'itasha' ? 'Ráp PC itasha' : 'Ráp PC ' + D.USES[use].name.split(' /')[0];
     o.say = buildSay(use, o.budget);
     o.tag = 'RÁP PC';
-    o.time = 36 + Math.min(30, o.budget / 1.6e6);
+    o.time = Math.round((11 + Math.min(14, o.budget / 3e6)) * 60);
     return o;
   }
   function buildSay(use, budget) {
@@ -154,18 +154,21 @@
     });
     let r = Math.random() * ws.reduce((a, b) => a + b, 0), choice = allowed[0];
     for (let i = 0; i < allowed.length; i++) { r -= ws[i]; if (r <= 0) { choice = allowed[i]; break; } }
-    const t = choice.type;
+    return KG.genOrderOf(choice.type, persona);
+  };
+
+  KG.genOrderOf = function (t, persona) {
     if (t === 'repair') {
       const p = pick(D.PROBLEMS);
-      return { type: 'repair', problem: p, title: p.name, tag: p.tag, price: round(p.price * rnd(0.9, 1.2), 10000), diff: p.diff, say: pick(p.say), time: 24 * p.diff };
+      return { type: 'repair', problem: p, title: p.name, tag: p.tag, price: round(p.price * rnd(0.9, 1.2), 10000), diff: p.diff, say: pick(p.say), time: Math.round((3 + (p.diff - 0.8) * 54) * rnd(0.9, 1.1) * 60) };
     }
-    if (t === 'clean') return { type: 'clean', title: 'Vệ sinh máy', tag: 'Vệ sinh', price: round(rnd(160000, 240000), 10000), diff: 0.7, say: pick(['Máy mình nhiều bụi quá, vệ sinh giúp mình nhé!', 'Lâu rồi chưa lau chùi, nhờ tiệm làm sạch + đi lại dây giúp!']), time: 18 };
+    if (t === 'clean') return { type: 'clean', title: 'Vệ sinh máy', tag: 'Vệ sinh', price: round(rnd(160000, 240000), 10000), diff: 0.7, say: pick(['Máy mình nhiều bụi quá, vệ sinh giúp mình nhé!', 'Lâu rồi chưa lau chùi, nhờ tiệm làm sạch + đi lại dây giúp!']), time: 360 };
     if (t === 'accessory') {
       const A = pick(D.ACCESSORIES);
       let idx = Math.random() * 1.6 * persona.money;
       idx = idx < 0.55 ? 0 : idx < 1.15 ? 1 : 2;
       const budget = round(A.items[idx].p * rnd(1.02, 1.2), 10000);
-      return { type: 'accessory', cat: A.cat, title: 'Mua ' + A.name, tag: 'Mua ' + A.name, A, idx, budget, diff: 0.5, say: 'Mình muốn mua ' + A.name + ', khoảng ' + KG.fmt(budget) + ' thôi!', time: 7 };
+      return { type: 'accessory', cat: A.cat, title: 'Mua ' + A.name, tag: 'Mua ' + A.name, A, idx, budget, diff: 0.5, say: 'Mình muốn mua ' + A.name + ', khoảng ' + KG.fmt(budget) + ' thôi!', time: 150 };
     }
     if (t === 'upgrade') return genUpgrade(persona);
     if (t === 'build_itasha') return genBuild('itasha', persona);
@@ -186,7 +189,7 @@
       gpu: KG.partsAvail('gpu').filter((g) => g.price <= 3500000 && g.len <= b.case.gpuMax)[0] || partById('gpu', 'igpu'),
       ssd: partById('ssd', 'ssd256'), rgb: partById('rgb', 'rgb0')
     };
-    const o = { type: 'upgrade', use: base.use, locked, current: cur, diff: 1.0, title: 'Nâng cấp PC', tag: 'NÂNG CẤP', time: 30 };
+    const o = { type: 'upgrade', use: base.use, locked, current: cur, diff: 1.0, title: 'Nâng cấp PC', tag: 'NÂNG CẤP', time: 840 };
     const keep = {};
     ['ram', 'gpu', 'ssd', 'rgb'].forEach((k) => { keep[k] = Object.assign({}, cur[k], { price: 0, keepOf: cur[k].id, id: 'keep_' + k, name: cur[k].name + ' (giữ nguyên)' }); });
     o.keep = keep;

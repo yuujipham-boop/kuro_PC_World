@@ -518,3 +518,6 @@ body.mode-real .gtoasts { display: none; }
 .cbub.wait, .cbub.enter { padding: 3px 5px 4px; }
 .cbub.serve .cb-text { -webkit-line-clamp: 1; }
 @media (max-width: 920px) { .cbub { font-size: 9.5px; padding: 2px 5px 4px; } .cbub .cb-tag { font-size: 8px; } }
+.gb-clock { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: pointer; }
+#gbar.closed .gb-prog i { opacity: .35; }
+#gbar.closed .gb-phase { color: #9d8bff; }

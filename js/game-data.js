@@ -175,7 +175,7 @@
     { type: 'repair', w: 46, req: null },
     { type: 'clean', w: 10, req: null },
     { type: 'accessory', w: 24, req: null },
-    { type: 'build', w: 18, req: { day: 2 } },
+    { type: 'build', w: 18, req: { served: 3 } },
     { type: 'upgrade', w: 10, req: { upg: 'svc_upgrade' } },
     { type: 'build_itasha', w: 9, req: { upg: 'stock1' } },
     { type: 'build_stream', w: 8, req: { upg: 'yuki_mv' } }
@@ -204,31 +204,36 @@
   const PANTS = ['#2d3350', '#3b3f66', '#5a4a3a', '#2c5560', '#6a4a7a', '#44485c'];
 
   /* ================= economy / progression ================= */
-  const DAY = { open: 8 * 60, close: 21 * 60, lastSpawn: 19 * 60 + 30, seconds: 330 };
+  /* Real Asia/Saigon time. Minutes since midnight; arrive = mean minutes between customers; patience in real minutes. */
+  const DAY = {
+    open: 8 * 60, close: 21 * 60 + 30, lastSpawn: 21 * 60, leaveAfter: 5, summaryAfter: 10, summaryMax: 60,
+    arrive: 6.5, patience: [14, 22],
+    rush: [{ from: 8 * 60, to: 9 * 60 + 30, mul: 0.75 }, { from: 11 * 60 + 30, to: 13 * 60 + 30, mul: 1.5 }, { from: 14 * 60, to: 16 * 60, mul: 0.85 }, { from: 18 * 60, to: 20 * 60 + 30, mul: 1.7 }]
+  };
   const START = { money: 2000000, rep: 30 };
 
   /* effect keys: bench(+n), speed(+%, all repair-ish), star(+chance), tier(max part tier), charm(+spawn %), tip(+%), unlock(string), kuroSpeed, yukiBuild, mochi */
   const UPGRADES = [
-    { id: 'tools1', cat: 'Dụng cụ', name: 'Bộ tua vít & máy đo xịn', desc: 'Mọi công việc sửa/ráp nhanh hơn 15%.', cost: 1200000, fx: { speed: 0.15 }, icon: 'T' },
-    { id: 'tools2', cat: 'Dụng cụ', name: 'Kính hiển vi + máy hàn', desc: 'Nhanh hơn thêm 20%, tăng 5% cơ hội 3 sao.', cost: 3000000, req: ['tools1'], fx: { speed: 0.2, star: 0.05 }, icon: 'T' },
-    { id: 'tools3', cat: 'Dụng cụ', name: 'Trạm hàn khí nóng', desc: 'Nhanh hơn thêm 15%, thêm 5% cơ hội 3 sao.', cost: 7000000, req: ['tools2'], fx: { speed: 0.15, star: 0.05 }, icon: 'T' },
-    { id: 'bench2', cat: 'Bàn làm việc', name: 'Bàn làm việc thứ 2', desc: 'Làm được 2 việc cùng lúc.', cost: 2200000, fx: { bench: 1 }, icon: 'B' },
-    { id: 'bench3', cat: 'Bàn làm việc', name: 'Bàn làm việc thứ 3', desc: 'Làm được 3 việc cùng lúc.', cost: 5500000, req: ['bench2'], fx: { bench: 1 }, icon: 'B' },
-    { id: 'stock1', cat: 'Kho linh kiện', name: 'Kho linh kiện tầm trung', desc: 'Mở bán linh kiện bậc 3 (Ryzen 7600, RTX 4060 Ti...) và case Sakura itasha. Có khách ráp PC itasha.', cost: 1800000, fx: { tier: 3 }, icon: 'K' },
-    { id: 'stock2', cat: 'Kho linh kiện', name: 'Kho linh kiện cao cấp', desc: 'Mở bán linh kiện bậc 4 (RTX 4080/4090, 7800X3D...).', cost: 4500000, req: ['stock1'], fx: { tier: 4 }, icon: 'K' },
-    { id: 'decor_neon', cat: 'Trang trí', name: 'Biển neon "Where the dream come true"', desc: 'Khách đến nhiều hơn 8%, tiền boa tăng.', cost: 900000, fx: { charm: 0.08, tip: 0.04 }, icon: 'N' },
-    { id: 'decor_plants', cat: 'Trang trí', name: 'Cây xanh trong chậu', desc: 'Khách kiên nhẫn hơn 6%.', cost: 400000, fx: { patience: 0.06 }, icon: 'C' },
-    { id: 'decor_posters', cat: 'Trang trí', name: 'Poster anime & MV', desc: 'Khách đến nhiều hơn 5%.', cost: 600000, fx: { charm: 0.05 }, icon: 'P' },
-    { id: 'decor_figures', cat: 'Trang trí', name: 'Tủ figure anime', desc: 'Tiền boa tăng 8%, otaku thích lắm.', cost: 1500000, fx: { tip: 0.08, charm: 0.03 }, icon: 'F' },
-    { id: 'decor_cafe', cat: 'Trang trí', name: 'Góc bánh ngọt mở rộng', desc: 'Khách kiên nhẫn hơn 10% khi đang chờ.', cost: 1800000, fx: { patience: 0.1 }, icon: 'G' },
-    { id: 'decor_cat', cat: 'Trang trí', name: 'Cây leo mèo + bát cá', desc: 'Mèo vui vẻ - tăng 4% khách, khách thích vuốt mèo.', cost: 700000, fx: { charm: 0.04, patience: 0.03 }, icon: 'M' },
-    { id: 'kuro_tea', cat: 'Nhân sự', name: 'Trà sữa động lực cho Kuro', desc: 'Kuro làm nhanh hơn 10%.', cost: 1000000, fx: { kuroSpeed: 0.1 }, icon: 'K' },
-    { id: 'kuro_pro', cat: 'Nhân sự', name: 'Chứng chỉ kỹ thuật viên của Kuro', desc: 'Kuro thêm 10% cơ hội 3 sao khi sửa máy.', cost: 3500000, req: ['tools1'], fx: { kuroStar: 0.1 }, icon: 'K' },
-    { id: 'yuki_rgb', cat: 'Nhân sự', name: 'Bộ màu RGB của Yuki', desc: 'Yuki ráp PC đẹp hơn: thêm 10% cơ hội 3 sao, tiền công itasha cao hơn.', cost: 1500000, fx: { yukiStar: 0.1 }, icon: 'Y' },
-    { id: 'yuki_mv', cat: 'Kinh doanh', name: 'Studio MV mini + quảng cáo', desc: 'Khách đến nhiều hơn 12%, có khách streamer ráp PC.', cost: 3000000, fx: { charm: 0.12 }, unlock: 'build_stream', icon: 'Y' },
-    { id: 'hire_mochi', cat: 'Nhân sự', name: 'Thuê Mochi - nhân viên thu ngân', desc: 'Mochi tự bán phụ kiện ở quầy.', cost: 2500000, fx: { mochi: 1 }, icon: 'M' },
-    { id: 'svc_upgrade', cat: 'Kinh doanh', name: 'Dịch vụ nâng cấp tận tâm', desc: 'Mở khách hàng nâng cấp PC (RAM/SSD/card đồ họa).', cost: 1200000, fx: {}, unlock: 'upgrade', icon: 'D' },
-    { id: 'ad_fb', cat: 'Kinh doanh', name: 'Chạy quảng cáo mạng xã hội', desc: 'Khách đến nhiều hơn 15%.', cost: 2000000, fx: { charm: 0.15 }, icon: 'A' }
+    { id: 'tools1', cat: 'Dụng cụ', name: 'Bộ tua vít & máy đo xịn', desc: 'Mọi công việc sửa/ráp nhanh hơn 15%.', cost: 3600000, fx: { speed: 0.15 }, icon: 'T' },
+    { id: 'tools2', cat: 'Dụng cụ', name: 'Kính hiển vi + máy hàn', desc: 'Nhanh hơn thêm 20%, tăng 5% cơ hội 3 sao.', cost: 9000000, req: ['tools1'], fx: { speed: 0.2, star: 0.05 }, icon: 'T' },
+    { id: 'tools3', cat: 'Dụng cụ', name: 'Trạm hàn khí nóng', desc: 'Nhanh hơn thêm 15%, thêm 5% cơ hội 3 sao.', cost: 21000000, req: ['tools2'], fx: { speed: 0.15, star: 0.05 }, icon: 'T' },
+    { id: 'bench2', cat: 'Bàn làm việc', name: 'Bàn làm việc thứ 2', desc: 'Làm được 2 việc cùng lúc.', cost: 6600000, fx: { bench: 1 }, icon: 'B' },
+    { id: 'bench3', cat: 'Bàn làm việc', name: 'Bàn làm việc thứ 3', desc: 'Làm được 3 việc cùng lúc.', cost: 16500000, req: ['bench2'], fx: { bench: 1 }, icon: 'B' },
+    { id: 'stock1', cat: 'Kho linh kiện', name: 'Kho linh kiện tầm trung', desc: 'Mở bán linh kiện bậc 3 (Ryzen 7600, RTX 4060 Ti...) và case Sakura itasha. Có khách ráp PC itasha.', cost: 5400000, fx: { tier: 3 }, icon: 'K' },
+    { id: 'stock2', cat: 'Kho linh kiện', name: 'Kho linh kiện cao cấp', desc: 'Mở bán linh kiện bậc 4 (RTX 4080/4090, 7800X3D...).', cost: 13500000, req: ['stock1'], fx: { tier: 4 }, icon: 'K' },
+    { id: 'decor_neon', cat: 'Trang trí', name: 'Biển neon "Where the dream come true"', desc: 'Khách đến nhiều hơn 8%, tiền boa tăng.', cost: 2700000, fx: { charm: 0.08, tip: 0.04 }, icon: 'N' },
+    { id: 'decor_plants', cat: 'Trang trí', name: 'Cây xanh trong chậu', desc: 'Khách kiên nhẫn hơn 6%.', cost: 1200000, fx: { patience: 0.06 }, icon: 'C' },
+    { id: 'decor_posters', cat: 'Trang trí', name: 'Poster anime & MV', desc: 'Khách đến nhiều hơn 5%.', cost: 1800000, fx: { charm: 0.05 }, icon: 'P' },
+    { id: 'decor_figures', cat: 'Trang trí', name: 'Tủ figure anime', desc: 'Tiền boa tăng 8%, otaku thích lắm.', cost: 4500000, fx: { tip: 0.08, charm: 0.03 }, icon: 'F' },
+    { id: 'decor_cafe', cat: 'Trang trí', name: 'Góc bánh ngọt mở rộng', desc: 'Khách kiên nhẫn hơn 10% khi đang chờ.', cost: 5400000, fx: { patience: 0.1 }, icon: 'G' },
+    { id: 'decor_cat', cat: 'Trang trí', name: 'Cây leo mèo + bát cá', desc: 'Mèo vui vẻ - tăng 4% khách, khách thích vuốt mèo.', cost: 2100000, fx: { charm: 0.04, patience: 0.03 }, icon: 'M' },
+    { id: 'kuro_tea', cat: 'Nhân sự', name: 'Trà sữa động lực cho Kuro', desc: 'Kuro làm nhanh hơn 10%.', cost: 3000000, fx: { kuroSpeed: 0.1 }, icon: 'K' },
+    { id: 'kuro_pro', cat: 'Nhân sự', name: 'Chứng chỉ kỹ thuật viên của Kuro', desc: 'Kuro thêm 10% cơ hội 3 sao khi sửa máy.', cost: 10500000, req: ['tools1'], fx: { kuroStar: 0.1 }, icon: 'K' },
+    { id: 'yuki_rgb', cat: 'Nhân sự', name: 'Bộ màu RGB của Yuki', desc: 'Yuki ráp PC đẹp hơn: thêm 10% cơ hội 3 sao, tiền công itasha cao hơn.', cost: 4500000, fx: { yukiStar: 0.1 }, icon: 'Y' },
+    { id: 'yuki_mv', cat: 'Kinh doanh', name: 'Studio MV mini + quảng cáo', desc: 'Khách đến nhiều hơn 12%, có khách streamer ráp PC.', cost: 9000000, fx: { charm: 0.12 }, unlock: 'build_stream', icon: 'Y' },
+    { id: 'hire_mochi', cat: 'Nhân sự', name: 'Thuê Mochi - nhân viên thu ngân', desc: 'Mochi tự bán phụ kiện ở quầy.', cost: 7500000, fx: { mochi: 1 }, icon: 'M' },
+    { id: 'svc_upgrade', cat: 'Kinh doanh', name: 'Dịch vụ nâng cấp tận tâm', desc: 'Mở khách hàng nâng cấp PC (RAM/SSD/card đồ họa).', cost: 3600000, fx: {}, unlock: 'upgrade', icon: 'D' },
+    { id: 'ad_fb', cat: 'Kinh doanh', name: 'Chạy quảng cáo mạng xã hội', desc: 'Khách đến nhiều hơn 15%.', cost: 6000000, fx: { charm: 0.15 }, icon: 'A' }
   ];
 
   /* ================= quests / achievements ================= */
@@ -332,7 +337,7 @@
   /* random mid-day events: 1 choice dialog. effect keys: money, rep, xp{kuro,yuki,self}, buff{kind,secs}, vip */
   const EVENTS = [
     {
-      id: 'cat_fish', minDay: 2, title: 'Mèo ăn vụng', who: 'kuro',
+      id: 'cat_fish', minDay: 1, title: 'Mèo ăn vụng', who: 'kuro',
       text: 'Onii-sama! Con mèo lại lén ăn cá của khách rồi! Phải làm sao đây?',
       choices: [
         { label: 'Bắt mèo, xin lỗi khách', result: 'Kuro vừa chạy vừa cằn nhằn nhưng khách bật cười. +danh tiếng.', effect: { rep: 2, xp: { kuro: 8 } } },
@@ -340,39 +345,39 @@
       ]
     },
     {
-      id: 'power_flicker', minDay: 3, title: 'Chập chờn điện', who: 'yuki',
+      id: 'power_flicker', minDay: 1, title: 'Chập chờn điện', who: 'yuki',
       text: 'Đèn nhấp nháy rồi, Onii-sama. Có lẽ nên tắt bớt thiết bị một lúc để tránh hỏng máy khách.',
       choices: [
-        { label: 'Tắt nguồn tạm thời (làm chậm một chút)', result: 'Máy khách an toàn. Mọi người làm chậm lại 20 giây nhưng khách tin tưởng hơn.', effect: { rep: 3, buff: { kind: 'slow', secs: 20 } } },
-        { label: 'Cứ làm tiếp (nhanh nhưng rủi ro)', result: 'Tiệm chạy tốt, chỉ hơi hồi hộp. Mọi người làm nhanh hơn 40 giây!', effect: { buff: { kind: 'fast', secs: 40 } } }
+        { label: 'Tắt nguồn tạm thời (làm chậm một chút)', result: 'Máy khách an toàn. Mọi người làm chậm lại 5 phút nhưng khách tin tưởng hơn.', effect: { rep: 3, buff: { kind: 'slow', secs: 300 } } },
+        { label: 'Cứ làm tiếp (nhanh nhưng rủi ro)', result: 'Tiệm chạy tốt, chỉ hơi hồi hộp. Mọi người làm nhanh hơn 10 phút!', effect: { buff: { kind: 'fast', secs: 600 } } }
       ]
     },
     {
       id: 'milk_tea', minDay: 1, title: 'Trà sữa của Kuro', who: 'kuro',
       text: 'E-em mua dư một ly trà sữa... Onii-sama uống đi. Đ-đừng hiểu lầm, chỉ là dư thôi!',
       choices: [
-        { label: 'Cảm ơn Kuro, uống ngay!', result: 'Kuro đỏ mặt quay đi. Cả tiệm tràn đầy năng lượng: làm nhanh hơn 60 giây!', effect: { buff: { kind: 'fast', secs: 60 }, xp: { kuro: 6 } } },
+        { label: 'Cảm ơn Kuro, uống ngay!', result: 'Kuro đỏ mặt quay đi. Cả tiệm tràn đầy năng lượng: làm nhanh hơn 15 phút!', effect: { buff: { kind: 'fast', secs: 900 }, xp: { kuro: 6 } } },
         { label: 'Chia cho Kuro một nửa', result: 'Kuro hoảng hốt rồi bật cười. Tiệm vui vẻ, +danh tiếng nhẹ.', effect: { rep: 1.5, xp: { kuro: 10 } } }
       ]
     },
     {
-      id: 'yuki_viral', minDay: 4, title: 'MV bất ngờ nổi tiếng', who: 'yuki',
+      id: 'yuki_viral', minDay: 2, title: 'MV bất ngờ nổi tiếng', who: 'yuki',
       text: 'Onii-sama, MV tiệm mình đăng được chia sẻ nhiều lắm. Khách có thể kéo tới ngay bây giờ!',
       choices: [
-        { label: 'Tuyệt! Đón khách thôi', result: 'Khách ùa vào tiệm trong một phút tới!', effect: { buff: { kind: 'rush', secs: 60 } } },
+        { label: 'Tuyệt! Đón khách thôi', result: 'Khách ùa vào tiệm trong 10 phút tới!', effect: { buff: { kind: 'rush', secs: 600 } } },
         { label: 'Nhờ Yuki viết lời cảm ơn fan', result: 'Fan cảm động, tiệm được yêu mến hơn. +danh tiếng.', effect: { rep: 3, xp: { yuki: 10 } } }
       ]
     },
     {
-      id: 'supplier', minDay: 2, title: 'Nhà cung cấp giảm giá', who: 'yuki',
+      id: 'supplier', minDay: 1, title: 'Nhà cung cấp giảm giá', who: 'yuki',
       text: 'Nhà cung cấp gọi đến: lô linh kiện này giảm giá nếu mình lấy ngay. Mua 500.000đ nhé?',
       choices: [
-        { label: 'Mua (trả 500.000đ)', result: 'Lô hàng về kho - tiền công mọi việc tăng 20% trong phần còn lại của ngày.', effect: { money: -500000, buff: { kind: 'rich', secs: 999 } }, needMoney: 500000 },
+        { label: 'Mua (trả 500.000đ)', result: 'Lô hàng về kho - tiền công mọi việc tăng 20% trong 3 giờ tới.', effect: { money: -500000, buff: { kind: 'rich', secs: 10800 } }, needMoney: 500000 },
         { label: 'Từ chối lịch sự', result: 'Yuki gật đầu: "Cũng được, tiết kiệm cũng là cách làm ăn."', effect: { xp: { yuki: 5 } } }
       ]
     },
     {
-      id: 'vip_visit', minDay: 3, title: 'Khách VIP ghé thăm', who: 'kuro',
+      id: 'vip_visit', minDay: 2, title: 'Khách VIP ghé thăm', who: 'kuro',
       text: 'Onii-sama! Có một vị khách trông rất sang trọng đang đi tới tiệm mình kìa!',
       choices: [
         { label: 'Mời khách vào!', result: 'Khách VIP bước vào, trả gấp rưỡi nếu hài lòng.', effect: { vip: true } },
@@ -381,11 +386,11 @@
     }
   ];
   const TUTORIAL = [
-    { who: 'yuki', t: 'Chào Onii-sama! Đây là Kuro PC World, cửa hàng sửa chữa và ráp PC của Kuro và mình. Mỗi ngày mở cửa khoảng 5 phút thật.' },
+    { who: 'yuki', t: 'Chào Onii-sama! Đây là Kuro PC World, cửa hàng sửa chữa và ráp PC của Kuro và mình. Tiệm chạy theo giờ thật ở Việt Nam: mở cửa 08:00 - 21:30 mỗi ngày, ban đêm đóng cửa cho bọn mình nghỉ.' },
     { who: 'kuro', t: 'Khách bước vào sẽ có bóng thoại yêu cầu. Chạm vào khách để xem việc và chọn người làm: em, Yuki hoặc tự tay anh!' },
-    { who: 'yuki', t: 'Việc giao cho bọn mình sẽ tự làm với thanh tiến độ. Nếu anh tự làm sẽ có mini-game: chẩn đoán sửa máy, ráp PC, vệ sinh bụi.' },
+    { who: 'yuki', t: 'Việc giao cho bọn mình mất vài phút thật và vẫn chạy cả khi anh đóng trang này. Nếu anh tự làm sẽ có mini-game: chẩn đoán sửa máy, ráp PC, vệ sinh bụi.' },
     { who: 'kuro', t: 'Tiền kiếm được dùng ở nút "Cửa hàng" để nâng cấp: thêm bàn, dụng cụ, linh kiện, trang trí... H-hừ, đừng tiêu hoang đó!' },
-    { who: 'yuki', t: 'Trò chơi tự lưu. Anh có thể tạm dừng, đổi sang "Trạng thái thật" bất cứ lúc nào. Chúc anh một ngày vui vẻ!' }
+    { who: 'yuki', t: 'Trò chơi tự lưu. Anh có thể tạm nghỉ, đổi sang "Trạng thái thật" bất cứ lúc nào. Chúc anh một ngày vui vẻ!' }
   ];
 
   KG.data = {

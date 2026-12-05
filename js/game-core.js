@@ -3,7 +3,48 @@
   'use strict';
   const KG = window.KuroGame;
   const D = KG.data;
-  const SAVE_KEY = 'kuro-game-v1';
+  const qs = new URLSearchParams(location.search);
+
+  /* ---------- time: real Asia/Saigon clock (UTC+7). Debug: ?speed=N, ?at=HH:MM, long-press the clock ---------- */
+  const TZ_MS = 7 * 3600e3;
+  let tSpeed = Math.max(0.1, Math.min(3600, parseFloat(qs.get('speed') || qs.get('gspeed')) || 1));
+  let rBase = Date.now();
+  let vBase = rBase + (qs.get('now') ? Date.parse(qs.get('now')) - rBase : 0);
+  const atP = /^(\d{1,2}):(\d{2})$/.exec(qs.get('at') || '');
+  if (atP) {
+    const sh = new Date(vBase + TZ_MS);
+    vBase = Date.UTC(sh.getUTCFullYear(), sh.getUTCMonth(), sh.getUTCDate(), +atP[1], +atP[2]) - TZ_MS;
+  }
+  KG.debugTime = tSpeed !== 1 || !!atP || !!qs.get('now');
+  const SAVE_BASE = 'kuro-game-v1', LIVE_BASE = 'kuro-game-live-v1';
+  const saveKey = () => SAVE_BASE + (KG.debugTime ? '-dbg' : '');
+  const liveKey = () => LIVE_BASE + (KG.debugTime ? '-dbg' : '');
+  KG.nowMs = () => vBase + (Date.now() - rBase) * tSpeed;
+  KG.timeSpeed = () => tSpeed;
+  KG.setSpeed = (n) => {
+    vBase = KG.nowMs(); rBase = Date.now(); tSpeed = Math.max(0.1, Math.min(3600, n || 1));
+    if (tSpeed !== 1) KG.debugTime = true;
+    KG.emit('speed', tSpeed);
+  };
+  KG.skipTime = (minutes) => { vBase += minutes * 60000; KG.emit('skip', minutes); };
+  const pad2 = (n) => String(n).padStart(2, '0');
+  KG.saigon = function (ms) {
+    const d = new Date((ms == null ? KG.nowMs() : ms) + TZ_MS);
+    const h = d.getUTCHours(), mi = d.getUTCMinutes(), sec = d.getUTCSeconds();
+    return {
+      y: d.getUTCFullYear(), mo: d.getUTCMonth() + 1, d: d.getUTCDate(), dow: d.getUTCDay(), h, mi, s: sec,
+      min: h * 60 + mi + sec / 60, key: d.getUTCFullYear() + '-' + pad2(d.getUTCMonth() + 1) + '-' + pad2(d.getUTCDate())
+    };
+  };
+  KG.dayKey = (ms) => KG.saigon(ms).key;
+  KG.fmtDur = (sec) => {
+    sec = Math.max(0, Math.round(sec));
+    if (sec < 90) return sec + ' giây';
+    const m = Math.round(sec / 60);
+    if (m < 90) return m + ' phút';
+    const hh = Math.floor(m / 60), mm = m % 60;
+    return hh + ' giờ' + (mm ? ' ' + mm + ' phút' : '');
+  };
 
   const rnd = (a, b) => a + Math.random() * (b - a);
   const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
@@ -35,8 +76,8 @@
       upg: {},
       stats: { repairs: 0, builds: 0, itasha: 0, upgradeJobs: 0, sales: 0, cleans: 0, served: 0, star3: 0, earned: 0, days: 0, fiveStreak: 0, upgrades: 0, pets: 0, selfJobs: 0, vips: 0, bestDay: 0 },
       ach: {}, daily: null, login: { last: '', streak: 0 },
-      stories: {}, tutorialDone: false, mute: false,
-      today: null, phase: 'closed', reviews: [], created: Date.now()
+      stories: {}, tutorialDone: false, mute: false, dayKey: '', playedKey: '', pending: [], practice: { key: '', n: 0 },
+      today: null, reviews: [], created: Date.now(), savedAt: 0
     };
   }
   let S = fresh();
@@ -52,18 +93,26 @@
   }
   KG.load = function () {
     try {
-      const raw = localStorage.getItem(SAVE_KEY);
+      const raw = localStorage.getItem(saveKey());
       if (raw) { S = merge(fresh(), JSON.parse(raw)); KG.S = S; return true; }
     } catch (e) { /* ignore */ }
     return false;
   };
   let saveTimer = 0;
   KG.save = function () {
-    try { S.savedAt = Date.now(); localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) { /* ignore */ }
+    try {
+      S.savedAt = (KG.flow && KG.flow.lastTick) || KG.nowMs();
+      localStorage.setItem(saveKey(), JSON.stringify(S));
+      const live = KG.liveSnapshot ? KG.liveSnapshot() : null;
+      if (live) localStorage.setItem(liveKey(), JSON.stringify(live)); else localStorage.removeItem(liveKey());
+    } catch (e) { /* ignore */ }
+  };
+  KG.loadLive = function () {
+    try { const raw = localStorage.getItem(liveKey()); return raw ? JSON.parse(raw) : null; } catch (e) { return null; }
   };
   KG.saveSoon = function () { clearTimeout(saveTimer); saveTimer = setTimeout(KG.save, 400); };
   KG.reset = function () {
-    try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* ignore */ }
+    try { localStorage.removeItem(saveKey()); localStorage.removeItem(liveKey()); } catch (e) { /* ignore */ }
     S = fresh(); KG.S = S; KG.emit('reset');
   };
   function checksum(str) { let h = 5381; for (let i = 0; i < str.length; i++) h = ((h << 5) + h + str.charCodeAt(i)) | 0; return (h >>> 0).toString(36); }
@@ -78,7 +127,7 @@
     if (checksum(m[1]) !== m[2]) throw new Error('Mã bị lỗi (sai checksum)');
     const obj = JSON.parse(decodeURIComponent(escape(atob(m[1]))));
     if (!obj || obj.v !== 1 || typeof obj.money !== 'number') throw new Error('Dữ liệu không đúng định dạng');
-    S = merge(fresh(), obj); KG.S = S; KG.save(); KG.emit('reset');
+    S = merge(fresh(), obj); S.pending = []; KG.S = S; try { localStorage.removeItem(liveKey()); } catch (e) { /* ignore */ } KG.save(); KG.emit('reset');
   };
 
   /* ---------- upgrades / effects ---------- */
@@ -157,16 +206,21 @@
   KG.requestAllowed = function (r) {
     if (!r.req) return true;
     if (r.req.day && S.day < r.req.day) return false;
+    if (r.req.served && S.stats.served < r.req.served) return false;
     if (r.req.upg && !S.upg[r.req.upg]) return false;
     return true;
   };
 
   /* ---------- quests & achievements ---------- */
-  function newDaily() {
+  function newDaily(key) {
     const pool = D.DAILY_QUESTS.slice().sort(() => Math.random() - 0.5).slice(0, 3);
-    return { day: S.day, list: pool.map((q) => ({ id: q.id, n: 0, done: false })) };
+    return { key, list: pool.map((q) => ({ id: q.id, n: 0, done: false })) };
   }
-  KG.ensureDaily = function () { if (!S.daily || S.daily.day !== S.day) S.daily = newDaily(); };
+  KG.ensureDaily = function () {
+    const key = KG.dayKey();
+    if (!S.daily || S.daily.key !== key) { S.daily = newDaily(key); return true; }
+    return false;
+  };
   KG.dailyList = function () {
     KG.ensureDaily();
     return S.daily.list.map((q) => { const d = D.DAILY_QUESTS.find((x) => x.id === q.id); return Object.assign({}, d, q, { nTarget: d.n }); });
@@ -197,11 +251,9 @@
 
   /* ---------- login bonus ---------- */
   KG.loginBonus = function () {
-    const d = new Date();
-    const key = d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+    const key = KG.dayKey();
     if (S.login.last === key) return null;
-    const y = new Date(Date.now() - 86400000);
-    const yk = y.getFullYear() + '-' + (y.getMonth() + 1) + '-' + (y.getDate());
+    const yk = KG.dayKey(KG.nowMs() - 86400000);
     S.login.streak = S.login.last === yk ? S.login.streak + 1 : 1;
     S.login.last = key;
     const bonus = 50000 + 25000 * Math.min(S.login.streak, 8);
