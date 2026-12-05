@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-05T19:54:54+07:00",
+  "updated_at": "2026-12-05T19:55:01+07:00",
   "agents": {
     "kuro": {
       "name": "Kuro-chan",
@@ -12,8 +12,8 @@
       "name": "Yuki",
       "state": "idle",
       "zone": "cafe",
-      "task": "Đang uống trà",
-      "updated_at": "2026-12-05T18:40:00+07:00"
+      "task": "Đang uống trà, chờ việc MV mới",
+      "updated_at": "2026-12-05T19:55:01+07:00"
     }
   },
   "log": [
@@ -26,6 +26,11 @@
       "at": "2026-12-05T19:54:54+07:00",
       "agent": "kuro",
       "text": "Kuro bắt đầu nối trạng thái thật"
+    },
+    {
+      "at": "2026-12-05T19:55:01+07:00",
+      "agent": "yuki",
+      "text": "Yuki nghỉ ở quán cafe"
     }
   ]
 }
