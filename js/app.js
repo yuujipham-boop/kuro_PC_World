@@ -2,8 +2,8 @@
   'use strict';
 
   const CFG = window.KURO_CONFIG;
-  const S = window.KuroScene;
-  const NS = 'http://www.w3.org/2000/svg';
+  const R = window.KuroR, W = window.KuroWorld, SP = window.KuroSprites;
+  const G = R.G;
   const qs = new URLSearchParams(location.search);
 
   const clockOffset = qs.get('now') ? Date.parse(qs.get('now')) - Date.now() : 0;
@@ -16,12 +16,6 @@
   const ZONE_VN = { repair: 'Bàn sửa chữa', sales: 'Quầy bán hàng', studio: 'Studio MV', office: 'Văn phòng', cafe: 'Góc trà' };
 
   const $ = (id) => document.getElementById(id);
-  const svgEl = (tag, attrs, parent) => {
-    const n = document.createElementNS(NS, tag);
-    if (attrs) for (const k in attrs) n.setAttribute(k, attrs[k]);
-    if (parent) parent.appendChild(n);
-    return n;
-  };
   const h = (tag, cls, text, parent) => {
     const n = document.createElement(tag);
     if (cls) n.className = cls;
@@ -29,6 +23,13 @@
     if (parent) parent.appendChild(n);
     return n;
   };
+  function setIcon(img, key) {
+    const urls = SP.iconUrls(key).concat([CFG.characters[key].image]);
+    let i = 0;
+    img.onerror = () => { i++; if (i < urls.length) img.src = urls[i]; else img.onerror = null; };
+    img.decoding = 'async';
+    img.src = urls[0];
+  }
 
   /* ---------- time helpers (Asia/Saigon = UTC+7, no DST) ---------- */
   const pad = (n) => String(n).padStart(2, '0');
@@ -50,35 +51,45 @@
   }
   const dayPart = (hr) => (hr < 5 ? 'Đêm khuya' : hr < 11 ? 'Buổi sáng' : hr < 13 ? 'Buổi trưa' : hr < 18 ? 'Buổi chiều' : hr < 22 ? 'Buổi tối' : 'Đêm');
 
-  /* ---------- scene ---------- */
-  const world = $('world');
-  const scene = S.build(world);
-  const stage = $('stage');
+  /* ---------- world + camera ---------- */
+  const t0 = performance.now();
+  const dprNow = Math.min(2, window.devicePixelRatio || 1);
+  const wr0 = $('stageWrap').getBoundingClientRect();
+  const effScale = Math.max(wr0.width < 700 ? Math.max(wr0.width / G.W * 2.0, wr0.height / G.H) : Math.min(wr0.width / G.W, wr0.height / G.H), 0.3) * dprNow;
+  const bake = Math.max(1.25, Math.min(2, Math.round(effScale * 1.5 * 4) / 4));
+  W.build(bake);
+  const buildMs = Math.round(performance.now() - t0);
+
+  const canvas = $('world');
+  const cx = canvas.getContext('2d', { alpha: false });
   const wrap = $('stageWrap');
   const bubblesEl = $('bubbles');
-  let scale = 1, baseScale = 1, zoomOn = true, narrow = false;
-  let camX = S.W / 2, camY = S.H / 2, wrapW = 0, wrapH = 0;
-  const ZOOM = 1.55;
+  let baseScale = 1, scale = 1, zoomOn = true, narrow = false, dpr = 1;
+  let camX = G.W / 2, camY = G.H / 2, wrapW = 0, wrapH = 0, camTx = 0, camTy = 0;
+  const ZOOM = 2.3;
 
-  function applyCamera() {
-    const half = [wrapW / (2 * scale), wrapH / (2 * scale)];
+  function clampCam() {
+    const hw = wrapW / (2 * scale), hh = wrapH / (2 * scale);
     const lim = (v, hv, full) => (hv * 2 >= full ? full / 2 : Math.max(hv, Math.min(full - hv, v)));
-    const cx = lim(camX, half[0], S.W), cy = lim(camY, half[1], S.H);
-    camTx = -(cx - S.W / 2) * scale;
-    camTy = -(cy - S.H / 2) * scale;
-    stage.style.transform = 'translate(-50%,-50%) translate(' + camTx.toFixed(1) + 'px,' + camTy.toFixed(1) + 'px) scale(' + scale + ')';
+    const x = lim(camX, hw, G.W), y = lim(camY, hh, G.H);
+    camTx = wrapW / 2 - x * scale;
+    camTy = wrapH / 2 - y * scale;
   }
-  let camTx = 0, camTy = 0;
 
   function fit() {
     const r = wrap.getBoundingClientRect();
     wrapW = r.width; wrapH = r.height;
-    baseScale = Math.min(r.width / S.W, r.height / S.H);
     narrow = r.width < 700;
     wrap.classList.toggle('narrow', narrow);
-    scale = baseScale * (narrow && zoomOn ? ZOOM : 1);
-    if (!(narrow && zoomOn)) { camX = S.W / 2; camY = S.H / 2; }
-    applyCamera();
+    const base = Math.min(r.width / G.W, r.height / G.H);
+    const zoomed = narrow && zoomOn;
+    baseScale = base;
+    scale = zoomed ? Math.max(base * 1.6, scale || 0, r.height / G.H * 0.98) : base;
+    if (!zoomed) { camX = G.W / 2; camY = G.H / 2; }
+    dpr = Math.min(2, window.devicePixelRatio || 1);
+    const pw = Math.max(1, Math.round(r.width * dpr)), ph = Math.max(1, Math.round(r.height * dpr));
+    if (canvas.width !== pw || canvas.height !== ph) { canvas.width = pw; canvas.height = ph; }
+    clampCam();
   }
   fit();
   if (window.ResizeObserver) new ResizeObserver(fit).observe(wrap);
@@ -95,19 +106,24 @@
     if (!(narrow && zoomOn)) return;
     const ps = order.map((k) => chars[k]).filter((c) => c.px);
     if (!ps.length) return;
-    const tx = ps.reduce((a, c) => a + c.px[0], 0) / ps.length;
-    const ty = ps.reduce((a, c) => a + c.px[1], 0) / ps.length - 40;
-    const f = 1 - Math.pow(0.001, dt);
-    camX += (tx - camX) * f;
-    camY += (ty - camY) * f;
-    applyCamera();
+    const xs = ps.map((c) => c.px[0]), ys = ps.map((c) => c.px[1]);
+    const x0 = Math.min(...xs) - 70, x1 = Math.max(...xs) + 70, y0 = Math.min(...ys) - 150, y1 = Math.max(...ys) + 40;
+    const fitS = Math.min(wrapW / (x1 - x0), wrapH / (y1 - y0));
+    const minS = Math.max(baseScale * 1.15, wrapH / G.H * 0.98);
+    const target = Math.max(minS, Math.min(baseScale * ZOOM, fitS));
+    const f = 1 - Math.pow(0.002, dt);
+    scale += (target - scale) * f;
+    camX += ((x0 + x1) / 2 - camX) * f;
+    camY += ((y0 + y1) / 2 - camY) * f;
+    clampCam();
   }
 
   /* ---------- pathfinding ---------- */
   function findPath(from, to) {
-    const bl = scene.blocked;
-    const free = (x, y) => x >= 0 && y >= 0 && x < S.COLS && y < S.ROWS && (!bl[y][x] || (x === to[0] && y === to[1]));
-    const key = (x, y) => y * S.COLS + x;
+    const bl = W.blocked;
+    const free = (x, y) => x >= 0 && y >= 0 && x < G.COLS && y < G.ROWS && (!bl[y][x] || (x === to[0] && y === to[1]));
+    const link = (ax, ay, bx, by) => !((W.cellType(ax, ay) === 'P' && W.cellType(bx, by) === 'F') || (W.cellType(ax, ay) === 'F' && W.cellType(bx, by) === 'P'));
+    const key = (x, y) => y * G.COLS + x;
     const open = [{ x: from[0], y: from[1], g: 0, f: 0 }];
     const best = new Map([[key(from[0], from[1]), 0]]);
     const prev = new Map();
@@ -126,8 +142,8 @@
         for (let dx = -1; dx <= 1; dx++) {
           if (!dx && !dy) continue;
           const nx = cur.x + dx, ny = cur.y + dy;
-          if (!free(nx, ny)) continue;
-          if (dx && dy && (!free(cur.x + dx, cur.y) || !free(cur.x, cur.y + dy))) continue;
+          if (!free(nx, ny) || !link(cur.x, cur.y, nx, ny)) continue;
+          if (dx && dy && (!free(cur.x + dx, cur.y) || !free(cur.x, cur.y + dy) || !link(cur.x, cur.y, cur.x + dx, cur.y) || !link(cur.x, cur.y, cur.x, cur.y + dy) || !link(cur.x + dx, cur.y, nx, ny) || !link(cur.x, cur.y + dy, nx, ny))) continue;
           const g = cur.g + (dx && dy ? Math.SQRT2 : 1);
           const nk = key(nx, ny);
           if (best.has(nk) && best.get(nk) <= g) continue;
@@ -144,62 +160,27 @@
   const chars = {};
   const order = Object.keys(CFG.characters);
 
-  function loadAsset(c, holder, hit) {
-    const [w, hgt] = c.size;
-    const x = -w * c.anchor[0], y = -hgt * c.anchor[1];
-    const fallback = () => svgEl('image', { href: c.image, x, y, width: w, height: hgt, preserveAspectRatio: 'xMidYMax meet' }, holder);
-    if (!/\.svg(\?|#|$)/i.test(c.image)) { fallback(); return; }
-    fetch(c.image).then((r) => { if (!r.ok) throw new Error(r.status); return r.text(); }).then((txt) => {
-      const root = new DOMParser().parseFromString(txt, 'image/svg+xml').documentElement;
-      if (!root || root.nodeName.toLowerCase() !== 'svg' || root.querySelector('parsererror')) throw new Error('bad svg');
-      const vb = root.getAttribute('viewBox') || ('0 0 ' + (parseFloat(root.getAttribute('width')) || 120) + ' ' + (parseFloat(root.getAttribute('height')) || 160));
-      const inner = svgEl('svg', { x, y, width: w, height: hgt, viewBox: vb, overflow: 'visible' });
-      Array.from(root.childNodes).forEach((n) => { if (n.nodeName !== 'title') inner.appendChild(document.importNode(n, true)); });
-      holder.appendChild(inner);
-    }).catch(fallback);
-  }
-
   function makeChar(key) {
     const c = CFG.characters[key];
-    const [w, hgt] = c.size;
-    const g = svgEl('g', { class: 'char', 'data-key': key, tabindex: 0, role: 'button', 'aria-label': 'Xem chi tiết ' + c.name });
-    svgEl('ellipse', { class: 'shadow', cx: 0, cy: 1, rx: 17, ry: 6 }, g);
-    const pose = svgEl('g', { class: 'pose' }, g);
-    const bobber = svgEl('g', { class: 'bobber' }, pose);
-    loadAsset(c, bobber);
-    const cup = svgEl('g', { class: 'cup' }, pose);
-    const cx = 16, cy = -25;
-    svgEl('path', { d: 'M' + (cx - 5) + ' ' + (cy - 6) + ' L' + (cx - 4) + ' ' + (cy - 1) + ' Q' + cx + ' ' + (cy + 2.5) + ' ' + (cx + 4) + ' ' + (cy - 1) + ' L' + (cx + 5) + ' ' + (cy - 6) + 'Z', fill: '#fff', stroke: 'rgba(28,14,50,.7)', 'stroke-width': 1 }, cup);
-    svgEl('ellipse', { cx, cy: cy - 6, rx: 5, ry: 2.2, fill: '#c7782f', stroke: 'rgba(28,14,50,.7)', 'stroke-width': 1 }, cup);
-    svgEl('path', { d: 'M' + (cx - 2) + ' ' + (cy - 9) + ' q-3 -4 0 -7 q3 -3 0 -6', fill: 'none', stroke: '#fff', 'stroke-width': 1.6, 'stroke-linecap': 'round', class: 'steam s1', opacity: 0.8 }, cup);
-    const zzz = svgEl('g', { class: 'zzz' }, pose);
-    [['z', 22, -76, 11], ['Z', 30, -86, 14], ['z', 40, -96, 11]].forEach((q) => {
-      svgEl('text', { x: q[1] + 6, y: q[2], 'font-size': q[3] }, zzz).textContent = q[0];
-    });
-    svgEl('rect', { class: 'hit', x: -w * 0.4, y: -hgt, width: w * 0.8, height: hgt + 4 }, g);
-
+    const actor = new SP.Actor(key, c);
     const bubble = h('div', 'bubble');
     bubble.style.setProperty('--c', c.color);
     bubble.dataset.key = key;
     const bState = h('span', 'b-state', '', bubble);
     const bText = h('span', 'b-text', '', bubble);
     bubblesEl.appendChild(bubble);
-
-    const open = () => openModal(key);
-    g.addEventListener('click', open);
-    bubble.addEventListener('click', open);
-    g.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
-
-    const ch = {
-      key, cfg: c, g, bubble, bState, bText,
-      x: S.SPAWN[0] + order.indexOf(key) * 0.4, y: S.SPAWN[1],
-      path: [], walking: false, sitting: false, target: null, eff: null, bw: 0, bh: 0, sig: ''
-    };
-    scene.things.appendChild(g);
+    bubble.addEventListener('click', () => openModal(key));
+    const i = order.indexOf(key);
+    actor.x = W.SPAWN[0] + i * 0.5; actor.y = W.SPAWN[1] + i * 0.2;
+    actor.z = 0;
+    const ch = Object.assign(actor, { bubble, bState, bText, path: [], target: null, eff: null, bw: 0, bh: 0, sig: '' });
     chars[key] = ch;
     return ch;
   }
   order.forEach(makeChar);
+
+  const cat = new SP.Cat();
+  const WANDER = [[8.4, 12.9], [10.8, 12.4], [12.2, 12.9], [9.2, 9.0], [11.6, 9.6], [12.8, 10.4], [11.2, 5.4], [8.8, 6.0]];
 
   /* ---------- state model ---------- */
   let data = null;
@@ -229,9 +210,11 @@
     const mode = eff.resting ? 'sit' : 'stand';
     const k = eff.zone + ':' + mode;
     const slot = slots[k] = (slots[k] == null ? 0 : slots[k] + 1);
-    const list = S.SPOTS[eff.zone][mode] || S.SPOTS[eff.zone].stand;
-    const spot = list[Math.min(slot, list.length - 1)];
-    const sig = k + ':' + slot;
+    const sp = W.SPOTS[eff.zone];
+    let spot;
+    if (mode === 'sit') spot = sp.sitBy[ch.key] || sp.sit[Math.min(slot, sp.sit.length - 1)];
+    else spot = sp.stand[Math.min(slot, sp.stand.length - 1)];
+    const sig = k + ':' + spot.join(',');
     if (ch.sig === sig) return;
     ch.sig = sig;
     ch.sitting = false;
@@ -244,18 +227,18 @@
     ch.walking = true;
   }
 
+  const labelOcc = {};
   function applyAgents() {
     if (!data) return;
     const slots = {};
-    const occupied = {};
+    ZONES.forEach((z) => { labelOcc[z] = false; });
     order.forEach((key) => {
       const ch = chars[key];
       const eff = effective(key, (data.agents || {})[key], data.updated_at);
       ch.eff = eff;
+      ch.state = eff.state; ch.resting = eff.resting;
       retarget(ch, eff, slots);
-      occupied[eff.zone] = true;
-      ch.g.classList.toggle('resting', eff.resting);
-      ch.g.classList.toggle('working', eff.state === 'working' && !ch.walking);
+      labelOcc[eff.zone] = true;
       ch.bubble.className = 'bubble ' + eff.state;
       ch.bState.textContent = eff.stale && eff.rawState !== 'idle' ? 'Ngủ gật' : STATE_SHORT[eff.state];
       let text = eff.task || '…';
@@ -263,73 +246,109 @@
       ch.bText.textContent = text;
       ch.bw = 0;
     });
-    Object.keys(scene.labelEls).forEach((z) => scene.labelEls[z].classList.toggle('occupied', !!occupied[z]));
     renderHud();
     updateModal();
   }
 
   /* ---------- movement + rendering loop ---------- */
-  const SPEED = 2.5;
+  const SPEED = 2.4;
   let lastT = performance.now();
-  let orderSig = '';
+  let lowFx = qs.get('low') === '1', frameEma = 0, slowFrames = 0;
+  const TARGET_DT = 1000 / 58;
+  const fps = { n: 0, t: performance.now(), v: 0 };
+  const env = { t: 0, k: 0.3, tint: [255, 255, 255, 0], sec: 0, view: null, rain: false, low: lowFx };
+  let tclock = 0;
 
-  function frame(t) {
-    const dt = Math.min(0.1, (t - lastT) / 1000);
-    lastT = t;
-    order.forEach((key) => {
-      const ch = chars[key];
-      if (ch.path.length) {
-        let step = SPEED * dt;
-        while (step > 0 && ch.path.length) {
-          const [tx, ty] = ch.path[0];
-          const dx = tx - ch.x, dy = ty - ch.y;
-          const dist = Math.hypot(dx, dy);
-          if (dist <= step) { ch.x = tx; ch.y = ty; ch.path.shift(); step -= dist; }
-          else { ch.x += (dx / dist) * step; ch.y += (dy / dist) * step; step = 0; }
-        }
-        if (!ch.path.length) {
-          ch.walking = false;
-          ch.sitting = ch.target && ch.target.mode === 'sit';
-          ch.g.classList.toggle('working', !!ch.eff && ch.eff.state === 'working');
-        }
+  function stepChar(ch, dt) {
+    let vx = 0, vy = 0;
+    if (ch.path.length) {
+      let step = SPEED * dt;
+      while (step > 0 && ch.path.length) {
+        const [tx, ty] = ch.path[0];
+        const dx = tx - ch.x, dy = ty - ch.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist <= step) { ch.x = tx; ch.y = ty; ch.path.shift(); step -= dist; vx = dx; vy = dy; }
+        else { ch.x += (dx / dist) * step; ch.y += (dy / dist) * step; step = 0; vx = dx; vy = dy; }
       }
-      const p = S.P(ch.x, ch.y, 0);
-      ch.g.setAttribute('transform', 'translate(' + p[0].toFixed(1) + ' ' + p[1].toFixed(1) + ')');
-      ch.g.classList.toggle('walking', ch.walking);
-      ch.g.classList.toggle('sitting', ch.sitting);
-      if (ch.walking) ch.g.classList.remove('working');
-      ch.px = p;
-    });
-    sortChars();
-    followCamera(dt);
-    placeBubbles();
-    requestAnimationFrame(frame);
+      if (!ch.path.length) {
+        ch.walking = false;
+        ch.sitting = !!ch.target && ch.target.mode === 'sit';
+        ch.walkT = 0;
+      }
+    }
+    ch.z = W.zAt(ch.x, ch.y);
+    ch.update(dt, vx, vy);
   }
 
-  function sortChars() {
-    const list = order.map((k) => chars[k]).map((ch) => ({ ch, idx: S.charOrderKey(scene.items, ch.x, ch.y), depth: ch.x + ch.y }));
-    list.sort((a, b) => a.idx - b.idx || a.depth - b.depth);
-    const sig = list.map((o) => o.ch.key + o.idx).join('|');
-    if (sig === orderSig) return;
-    orderSig = sig;
-    list.forEach((o) => {
-      const ref = o.idx < scene.items.length ? scene.items[o.idx].g : null;
-      scene.things.insertBefore(o.ch.g, ref);
+  function drawLabels(ctx) {
+    const fs = Math.max(9, Math.min(15, 11 / scale));
+    ctx.save();
+    ctx.font = '800 ' + fs + 'px "Trebuchet MS", "Segoe UI", Arial, sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ZONES.forEach((z) => {
+      const L = W.ZONE_LABELS[z]; if (!L) return;
+      const p = R.P(L.at[0], L.at[1], W.zAt(L.at[0], L.at[1]));
+      const label = ZONE_VN[z], tw = ctx.measureText(label).width + fs * 1.2, th = fs * 1.6;
+      const on = labelOcc[z];
+      ctx.globalAlpha = on ? 1 : 0.78;
+      ctx.fillStyle = on ? 'rgba(255,77,166,.9)' : 'rgba(26,14,56,.72)';
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(p[0] - tw / 2, p[1] - th / 2, tw, th, th / 2); else ctx.rect(p[0] - tw / 2, p[1] - th / 2, tw, th);
+      ctx.fill();
+      ctx.strokeStyle = on ? '#ffd0ea' : 'rgba(255,255,255,.35)'; ctx.lineWidth = 1 / scale * 1.2; ctx.stroke();
+      ctx.fillStyle = '#fff'; ctx.fillText(label, p[0], p[1] + 0.5);
     });
+    ctx.restore();
+  }
+
+  function frame(t) {
+    requestAnimationFrame(frame);
+    const sinceLast = t - lastT;
+    if (lowFx && sinceLast < 1000 / 31) return;
+    const dt = Math.min(0.1, sinceLast / 1000);
+    lastT = t;
+    tclock += dt;
+    const w0 = performance.now();
+
+    order.forEach((key) => stepChar(chars[key], dt));
+    cat.update(dt, env, { findPath, wander: WANDER });
+    followCamera(dt);
+
+    env.t = tclock;
+    env.low = lowFx;
+    const s = saigon(nowMs());
+    env.sec = s.h * 3600 + s.mi * 60 + s.s;
+    updateEnv();
+    const sx = scale * dpr;
+    env.view = { x0: -camTx / scale - 20, y0: -camTy / scale - 20, x1: (wrapW - camTx) / scale + 20, y1: (wrapH - camTy) / scale + 20 };
+    cx.setTransform(1, 0, 0, 1, 0, 0);
+    cx.fillStyle = '#120a2a'; cx.fillRect(0, 0, canvas.width, canvas.height);
+    cx.setTransform(sx, 0, 0, sx, camTx * dpr, camTy * dpr);
+    cx.imageSmoothingEnabled = true; cx.imageSmoothingQuality = 'high';
+    W.render(cx, env, order.map((k) => chars[k]).concat([cat]), dt);
+    drawLabels(cx);
+    placeBubbles();
+
+    const cost = performance.now() - w0;
+    frameEma = frameEma ? frameEma * 0.92 + cost * 0.08 : cost;
+    if (!lowFx) {
+      if (frameEma > 20) slowFrames++; else slowFrames = Math.max(0, slowFrames - 1);
+      if (slowFrames > 120) { lowFx = true; }
+    }
+    fps.n++;
+    if (t - fps.t > 1000) { fps.v = fps.n * 1000 / (t - fps.t); fps.n = 0; fps.t = t; }
   }
 
   function placeBubbles() {
-    const r = wrap.getBoundingClientRect();
-    const cw = r.width, chh = r.height;
+    const cw = wrapW, chh = wrapH;
     const rects = [];
     order.forEach((key) => {
       const ch = chars[key];
       if (!ch.px) return;
       const b = ch.bubble;
       if (!ch.bw) { ch.bw = b.offsetWidth; ch.bh = b.offsetHeight; }
-      const headY = ch.px[1] - ch.cfg.size[1] * ch.cfg.anchor[1] - 6 + (ch.sitting ? 13 : 0);
-      const ax = cw / 2 + (ch.px[0] - S.W / 2) * scale + camTx;
-      const ay = chh / 2 + (headY - S.H / 2) * scale + camTy;
+      const ax = ch.px[0] * scale + camTx;
+      const ay = ch.headTop() * scale + camTy;
       let left = Math.max(ch.bw / 2 + 4, Math.min(cw - ch.bw / 2 - 4, ax));
       let top = Math.max(ch.bh + 6, ay - 8);
       rects.push({ ch, left, top, ax });
@@ -352,6 +371,20 @@
     });
   }
 
+  /* ---------- click / hover on the canvas ---------- */
+  function worldAt(e) {
+    const r = canvas.getBoundingClientRect();
+    return [(e.clientX - r.left - camTx) / scale, (e.clientY - r.top - camTy) / scale];
+  }
+  function pick(e) {
+    const [wx, wy] = worldAt(e);
+    const list = order.map((k) => chars[k]).sort((a, b) => b.px[1] - a.px[1]);
+    for (const ch of list) if (ch.hit(wx, wy)) return ch;
+    return null;
+  }
+  canvas.addEventListener('click', (e) => { const ch = pick(e); if (ch) openModal(ch.key); });
+  canvas.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') canvas.style.cursor = pick(e) ? 'pointer' : 'default'; });
+
   /* ---------- HUD, feed ---------- */
   const hudCards = {};
   function buildHud() {
@@ -364,7 +397,7 @@
       card.setAttribute('role', 'button');
       const av = h('div', 'avatar', null, card);
       const img = h('img', null, null, av);
-      img.src = c.image; img.alt = c.name;
+      setIcon(img, key); img.alt = c.name;
       const main = h('div', 'a-main', null, card);
       const nm = h('div', 'a-name', null, main);
       const nameEl = h('span', null, c.name, nm);
@@ -442,7 +475,7 @@
     if (!av.firstChild || av.dataset.key !== modalKey) {
       av.textContent = ''; av.dataset.key = modalKey;
       av.style.setProperty('--c', c.color);
-      const img = h('img', null, null, av); img.src = c.image; img.alt = c.name;
+      const img = h('img', null, null, av); setIcon(img, modalKey); img.alt = c.name;
     }
     const dl = $('mList');
     dl.textContent = '';
@@ -450,7 +483,7 @@
     if (e) {
       row('Trạng thái', e.stale && e.rawState !== 'idle' ? 'Ngủ gật (quá ' + CFG.staleHours + ' giờ không cập nhật)' : STATE_VN[e.state]);
       row('Công việc', e.task || '—');
-      row('Khu vực', ZONE_VN[e.zone] + (e.zone !== e.rawZone && !e.resting ? '' : ''));
+      row('Khu vực', ZONE_VN[e.zone]);
       row('Cập nhật', e.updated ? ago(e.updated) + ' (' + fmtFull(e.updated) + ' giờ Sài Gòn)' : 'chưa rõ');
     }
     const lg = $('mLog');
@@ -531,93 +564,44 @@
   const SKY_NIGHT = [[10, 7, 34], [48, 24, 86]];
   const hourOverride = qs.has('hour') ? parseFloat(qs.get('hour')) : null;
   let rainOn = false;
+  let lastSky = 0;
 
-  function updateSky() {
+  function updateEnv() {
+    env.rain = rainOn;
     const t = saigon(nowMs());
     const hr = hourOverride != null && isFinite(hourOverride) ? hourOverride : t.h + t.mi / 60 + t.s / 3600;
     const c = tintAt(hr);
-    const rainBoost = rainOn ? 0.12 : 0;
-    const a = Math.min(0.75, c[3] + rainBoost);
-    const col = rainOn ? mix(c.slice(0, 3), [90, 100, 150], 0.35) : c.slice(0, 3).map(Math.round);
-    scene.tint.setAttribute('fill', 'rgb(' + col.join(',') + ')');
-    scene.tint.setAttribute('fill-opacity', a.toFixed(3));
-    const night = Math.min(1, c[3] / 0.5 + (rainOn ? 0.2 : 0));
+    const a = Math.min(0.75, c[3] + (rainOn ? 0.1 : 0));
+    const col = rainOn ? mix(c.slice(0, 3), [90, 100, 150], 0.3) : c.slice(0, 3).map(Math.round);
+    env.tint = [col[0], col[1], col[2], a];
+    const night = Math.min(1, c[3] / 0.5 + (rainOn ? 0.15 : 0));
+    env.k = Math.max(0.12, Math.min(1, night * 1.05));
+    env.hr = hr;
+    if (performance.now() - lastSky > 1000) { lastSky = performance.now(); updateSky(night); }
+  }
+  function updateSky(night) {
     const dark = Math.min(1, night);
+    document.querySelector('meta[name="theme-color"]').setAttribute('content', 'rgb(' + mix(SKY_DAY[0], SKY_NIGHT[0], dark).join(',') + ')');
     const r = document.documentElement.style;
-    r.setProperty('--glow', Math.max(0.12, Math.min(1, night * 1.05)).toFixed(2));
     r.setProperty('--sky1', 'rgb(' + mix(SKY_DAY[0], SKY_NIGHT[0], dark).join(',') + ')');
     r.setProperty('--sky2', 'rgb(' + mix(SKY_DAY[1], SKY_NIGHT[1], dark).join(',') + ')');
-    document.querySelector('meta[name="theme-color"]').setAttribute('content', 'rgb(' + mix(SKY_DAY[0], SKY_NIGHT[0], dark).join(',') + ')');
   }
 
   function updateClock() {
     const t = saigon(nowMs());
     const ck = $('clock');
     ck.textContent = '';
-    const b = h('b', null, pad(t.h) + ':' + pad(t.mi), ck);
+    h('b', null, pad(t.h) + ':' + pad(t.mi), ck);
     ck.append(' ');
     h('span', 'd', dayPart(t.h), ck);
     ck.append(document.createElement('br'));
     ck.append('Sài Gòn · ' + pad(t.d) + '/' + pad(t.mo));
-    const mm = t.mi + t.s / 60;
-    scene.clockHands.hh.setAttribute('transform', 'rotate(' + (((t.h % 12) + mm / 60) * 30).toFixed(1) + ')');
-    scene.clockHands.mm.setAttribute('transform', 'rotate(' + (mm * 6).toFixed(1) + ')');
   }
-  function slowTick() {
-    updateClock();
-    updateSky();
-    applyAgents();
-  }
-  setInterval(slowTick, 20000);
+  setInterval(() => { updateClock(); applyAgents(); }, 20000);
   setInterval(updateClock, 1000);
   updateClock();
 
-  /* ---------- rain ---------- */
-  const rainCv = $('rain');
-  const ctx = rainCv.getContext('2d');
-  let drops = [];
-  let ripples = [];
-  function sizeRain() {
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
-    rainCv.width = Math.floor(innerWidth * dpr);
-    rainCv.height = Math.floor(innerHeight * dpr);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const n = Math.min(260, Math.floor(innerWidth * innerHeight / 5200));
-    drops = [];
-    for (let i = 0; i < n; i++) drops.push(newDrop(true));
-  }
-  function newDrop(initial) {
-    return { x: Math.random() * (innerWidth + 120) - 60, y: initial ? Math.random() * innerHeight : -20, l: 10 + Math.random() * 16, v: 520 + Math.random() * 380, a: 0.18 + Math.random() * 0.3 };
-  }
-  let rainLast = performance.now();
-  function rainFrame(t) {
-    if (!rainOn) return;
-    const dt = Math.min(0.05, (t - rainLast) / 1000);
-    rainLast = t;
-    ctx.clearRect(0, 0, innerWidth, innerHeight);
-    ctx.lineWidth = 1.2;
-    ctx.lineCap = 'round';
-    for (const d of drops) {
-      d.y += d.v * dt; d.x -= d.v * dt * 0.18;
-      if (d.y > innerHeight) {
-        if (Math.random() < 0.12 && ripples.length < 24) ripples.push({ x: d.x, y: innerHeight - Math.random() * 40, r: 1, a: 0.35 });
-        Object.assign(d, newDrop(false));
-      }
-      ctx.strokeStyle = 'rgba(190,220,255,' + (d.a * 0.8).toFixed(2) + ')';
-      ctx.beginPath();
-      ctx.moveTo(d.x, d.y);
-      ctx.lineTo(d.x + d.l * 0.18, d.y - d.l);
-      ctx.stroke();
-    }
-    ripples = ripples.filter((r) => { r.r += dt * 26; r.a -= dt * 0.5; return r.a > 0; });
-    ripples.forEach((r) => {
-      ctx.strokeStyle = 'rgba(190,220,255,' + r.a + ')';
-      ctx.beginPath();
-      ctx.ellipse(r.x, r.y, r.r, r.r * 0.35, 0, 0, Math.PI * 2);
-      ctx.stroke();
-    });
-    requestAnimationFrame(rainFrame);
-  }
+  /* ---------- rain toggle (street + windows) ---------- */
   function setRain(on, persist) {
     rainOn = on;
     document.body.classList.toggle('rain', on);
@@ -625,11 +609,7 @@
     btn.setAttribute('aria-pressed', String(on));
     btn.textContent = 'Mưa: ' + (on ? 'bật' : 'tắt');
     if (persist) { try { localStorage.setItem('kuro-rain', on ? '1' : '0'); } catch (e) { /* ignore */ } }
-    if (on) { sizeRain(); rainLast = performance.now(); requestAnimationFrame(rainFrame); }
-    else ctx.clearRect(0, 0, innerWidth, innerHeight);
-    updateSky();
   }
-  window.addEventListener('resize', () => { if (rainOn) sizeRain(); });
   $('rainBtn').addEventListener('click', () => setRain(!rainOn, true));
   let rainPref = null;
   try { rainPref = localStorage.getItem('kuro-rain'); } catch (e) { /* ignore */ }
@@ -638,7 +618,6 @@
   const startRain = rainQs != null ? rainQs === '1' : rainPref != null ? rainPref === '1' : !reduce;
   setRain(startRain, false);
 
-  updateSky();
   requestAnimationFrame(frame);
-  window.__kuro = { chars, get data() { return data; }, poll };
+  window.__kuro = { bake, chars, cat, env, W, buildMs, get data() { return data; }, get fps() { return fps.v; }, get lowFx() { return lowFx; }, get cost() { return frameEma; }, poll, setZoom(v) { zoomOn = v; fit(); }, get cam() { return { scale, camX, camY, camTx, camTy }; }, setCam(x, y, s) { camX = x; camY = y; if (s) scale = s; clampCam(); } };
 })();

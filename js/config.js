@@ -3,6 +3,7 @@ window.KURO_CONFIG = {
   pollMs: 15000,
   staleHours: 6,
   logLimit: 20,
+  spriteDir: 'assets/sprites/',
   characters: {
     kuro: {
       name: 'Kuro-chan',
@@ -11,8 +12,7 @@ window.KURO_CONFIG = {
       about: 'Bề ngoài lúc nào cũng càu nhàu "đ-đâu phải làm vì cậu đâu!", nhưng sửa máy, tư vấn khách và dựng cả cửa hàng thì không ai chăm bằng.',
       color: '#ff4da6',
       image: 'assets/kuro.svg',
-      size: [80, 107],
-      anchor: [0.5, 0.97]
+      displayH: 100
     },
     yuki: {
       name: 'Yuki',
@@ -21,8 +21,7 @@ window.KURO_CONFIG = {
       about: 'Đạo diễn MV nhẹ nhàng, thích ánh sáng xanh lam nhạt và trà nóng. Hễ rảnh là ôm tách trà ngủ gật ở góc quán.',
       color: '#7cc8ff',
       image: 'assets/yuki.svg',
-      size: [80, 107],
-      anchor: [0.5, 0.97]
+      displayH: 100
     }
   }
 };

@@ -124,27 +124,30 @@ Tham số URL dùng để thử:
 
 ## Tính năng
 
-- Cảnh isometric vẽ bằng SVG, đổi màu sáng/tối theo giờ Sài Gòn (bình minh – ban ngày – hoàng hôn – đêm) kèm đèn neon, đèn string-light, đồng hồ treo tường chạy đúng giờ Sài Gòn.
-- Nút **Mưa** (mưa rơi + gợn nước, cửa sổ cũng mưa); lựa chọn được nhớ trong `localStorage`.
-- Nhân vật: chớp mắt, nhún nhẹ, đi bộ có vung tay chân, ngồi uống trà + `zzz`.
-- Bảng HUD (trạng thái, công việc, khu vực, "cập nhật X phút trước"), nhật ký cuộn tối đa 20 dòng.
+- Thế giới isometric vẽ bằng **Canvas 2D** (đổ bóng/AO, đèn neon phát sáng, ánh sáng đổi theo giờ Sài Gòn: bình minh – ban ngày – hoàng hôn – đêm; ban đêm đèn trần, neon, màn hình bật sáng).
+- Cửa hàng 2 tầng thấp (sàn Studio MV nâng cao, có cầu thang + lan can), mặt tiền kính nhìn ra phố mưa: biển neon **KURO PC** nhấp nháy, đèn đường, vũng nước phản chiếu, người đi đường cầm ô.
+- 5 khu vực chi tiết: Bàn sửa chữa, Quầy bán hàng (tủ kính linh kiện, kệ laptop, PC RGB, PC showcase anime, quầy thu ngân), Studio MV (3 màn hình timeline/waveform, mic, tai nghe, LED cube), Văn phòng (bảng kanban Sắp/Đang/Xong, đồng hồ treo tường chạy giờ Sài Gòn thật), Góc trà (bàn tròn, ấm trà, tủ bánh, mèo đen đi dạo và ngủ).
+- Nút **Mưa** (mưa phố, kính cửa sổ, gợn nước); lựa chọn được nhớ trong `localStorage`.
+- Nhân vật là sprite PNG/WebP chibi (xem bên dưới): làm việc, suy nghĩ, ngồi uống trà (+ `zzz`), đi bộ nhún bước và lật theo hướng đi.
+- Bảng HUD (trạng thái, công việc, khu vực, "cập nhật X phút trước"), nhật ký cuộn tối đa 20 dòng; bấm nhân vật (trên cảnh hoặc HUD) để xem chi tiết.
+- Hiệu năng: lớp tĩnh (sàn, tường, đồ đạc) được "nướng" sẵn vào canvas, mỗi khung hình chỉ vẽ lại phần chuyển động; tự giảm xuống 30 fps nếu máy yếu.
 - Responsive: desktop 2 cột; iPhone dọc xếp 1 cột, cảnh tự phóng to bám theo nhân vật (nút *Toàn cảnh* / *Phóng to*).
 
-## Thay ảnh nhân vật
+## Sprite nhân vật
 
-Ảnh nhân vật nằm trong thư mục [`assets/`](assets/) (`kuro.svg`, `yuki.svg` – tranh gốc vẽ bằng SVG). Để dùng ảnh riêng:
+Mỗi nhân vật có 4 tư thế + 1 icon trong [`assets/sprites/`](assets/sprites/) (WebP là bản chính, PNG là bản dự phòng):
 
-1. Chép ảnh vào `assets/` (ví dụ `assets/kuro-custom.png`). Nên dùng nền trong suốt, nhân vật đứng thẳng, **chân chạm đáy ảnh**, tỉ lệ khoảng 3:4.
-2. Mở `js/config.js` và sửa đường dẫn `image` của nhân vật:
+| Trạng thái trong `status.json` | Sprite |
+|---|---|
+| `working` | `{kuro,yuki}-work` |
+| `thinking` | `{kuro,yuki}-think` |
+| `idle` hoặc quá 6 giờ không cập nhật (ngồi ở góc trà) | `{kuro,yuki}-tea` (Kuro có sẵn ghế đẩu trong ảnh; Yuki ngồi trên ghế đệm hồng đặt trong cảnh) |
+| `done` | `{kuro,yuki}-idle` |
+| đang đi | `*-idle` + nhún/bước và lật ngang theo hướng đi |
 
-   ```js
-   kuro: { ..., image: 'assets/kuro-custom.png', size: [80, 107], anchor: [0.5, 0.97] }
-   ```
+`{kuro,yuki}-icon` dùng cho thẻ HUD và cửa sổ chi tiết. Ảnh cao 256 px (≈ 2,5 lần kích thước hiển thị), mỗi file ~11–14 KB.
 
-   - `size`: `[rộng, cao]` của nhân vật trong cảnh (đơn vị điểm ảnh của cảnh 864×600).
-   - `anchor`: điểm bàn chân trong ảnh, tính theo tỉ lệ `[x, y]` (0.5 = giữa, 0.97 = sát đáy).
-   - `color`: màu viền bong bóng/HUD.
-3. Chỉ cần thay file hoặc đường dẫn, không cần sửa code khác. PNG/JPG/WebP/GIF đều dùng được; riêng SVG sẽ được nhúng trực tiếp nên hiệu ứng chớp mắt và vung tay chân vẫn chạy nếu SVG giữ các class `.eye`, `.leg-l`, `.leg-r`, `.arm-l`, `.arm-r` như file gốc (ảnh khác thì chỉ nhún/đi bộ).
+Để thay sprite: ghi đè các file cùng tên trong `assets/sprites/` (nền trong suốt, cắt sát nhân vật, chân chạm đáy ảnh, cùng tỉ lệ vẽ giữa các tư thế). Chiều cao hiển thị chỉnh bằng `displayH` trong `js/config.js` (mặc định 100 px ≈ 1,5 ô sàn). Nếu không tải được sprite, trang tự dùng tranh SVG dự phòng `assets/kuro.svg` / `assets/yuki.svg`.
 
 Xem thêm [`assets/README.md`](assets/README.md).
 
@@ -152,11 +155,17 @@ Xem thêm [`assets/README.md`](assets/README.md).
 
 ```
 index.html            trang chính
-css/style.css         giao diện + hoạt ảnh
-js/config.js          cấu hình (nhân vật, chu kỳ polling, ngưỡng 6 giờ)
-js/scene.js           vẽ cảnh isometric (sàn, tường, đồ đạc, đèn)
-js/app.js             logic: đọc status.json, tìm đường, bong bóng, HUD, ngày/đêm, mưa
-assets/               ảnh nhân vật (thay được)
+css/style.css         giao diện (bảng HUD, bong bóng, modal)
+js/config.js          cấu hình (nhân vật, chu kỳ polling, ngưỡng 6 giờ, sprite)
+js/render.js          công cụ vẽ isometric (chiếu, hộp, mặt phẳng, bóng, ánh sáng)
+js/parts.js           linh kiện dùng chung (màn hình động, PC RGB, cây, hơi nước...)
+js/world.js           bố cục, sàn, tường, mặt tiền + phố mưa, trần, đồng hồ, bake + render
+js/items-a.js         đồ đạc: văn phòng, quầy bán hàng, biển neon
+js/items-b.js         đồ đạc: studio, sửa chữa, góc trà
+js/sprites.js         nhân vật (sprite, hoạt ảnh, dự phòng SVG) và mèo NPC
+js/app.js             logic: đọc status.json, tìm đường, camera, bong bóng, HUD, ngày/đêm
+assets/sprites/       sprite nhân vật (webp + png)
+assets/               tranh SVG dự phòng, favicon
 status.json           trạng thái realtime (agent ghi file này)
 scripts/set-status.mjs  cập nhật status.json qua GitHub API
 .github/workflows/pages.yml  deploy Pages
