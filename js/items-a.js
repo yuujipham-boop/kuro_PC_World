@@ -293,9 +293,9 @@
     }
   });
   W.add({
-    id: 'umbrella-stand', minx: 12.1, miny: 0.15, maxx: 12.65, maxy: 0.7, h: 50, solid: true,
+    id: 'umbrella-stand', minx: 14.58, miny: 0.15, maxx: 15.08, maxy: 0.7, h: 50, solid: true,
     draw() {
-      const p = P(12.4, 0.45, 0);
+      const p = P(14.83, 0.45, 0);
       R.ctx.save(); R.ctx.translate(p[0], p[1]);
       ['#ff7ab8', '#58d0ff', '#ffd36b'].forEach((c, i) => { line([-6 + i * 6, -14], [-9 + i * 8, -44 + i * 2], '#333', 2); poly([[-12 + i * 8, -44 + i * 2], [-6 + i * 8, -44 + i * 2], [-8 + i * 8, -26]], c, R.OUT, 1); });
       poly([[-9, 0], [9, 0], [8, -18], [-8, -18]], '#3a3d58', R.OUT, 1); ell(0, -18, 8, 3, '#2a2d44', R.OUT, 1); ell(0, 0, 9, 3, '#2a2d44');
