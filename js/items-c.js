@@ -67,9 +67,9 @@
 
   /* ---------- product TV on a stand (sales floor) ---------- */
   W.add({
-    id: 'tv-stand', minx: 12.85, miny: 0.9, maxx: 14.55, maxy: 1.45, h: 68, solid: true,
+    id: 'tv-stand', minx: 7.2, miny: 6.5, maxx: 8.9, maxy: 7.05, h: 68, solid: true,
     draw() {
-      const x = 12.85, y = 0.9;
+      const x = 7.2, y = 6.5;
       box({ x: x + 0.45, y: y + 0.05, w: 0.8, d: 0.45, h: 3, c: '#2c3048', top: '#3d4260' });
       box({ x: x + 0.77, y: y + 0.22, w: 0.16, d: 0.1, h: 24, z: 3, c: '#3b3f55' });
       box({ x: x + 0.02, y: y + 0.2, w: 1.66, d: 0.12, h: 35, z: 27, c: '#1c1e36' });

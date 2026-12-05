@@ -18,7 +18,7 @@
   /* ================= devices (add more here) ================= */
   const DEVICES = [
     { id: 'jukebox', label: 'Máy phát nhạc', box: { minx: 8.3, miny: 12.7, maxx: 9.15, maxy: 13.4, h: 82 }, open: openMusic },
-    { id: 'tv', label: 'TV sản phẩm', box: { minx: 12.85, miny: 0.9, maxx: 14.55, maxy: 1.45, h: 68 }, open: openTv },
+    { id: 'tv', label: 'TV sản phẩm', box: { minx: 7.2, miny: 6.5, maxx: 8.9, maxy: 7.05, h: 68 }, open: openTv },
     { id: 'bench', label: 'Bàn sửa chữa', box: { minx: 13.7, miny: 8.9, maxx: 17.6, maxy: 10.3, h: 80 }, open: openTickets },
     { id: 'counter', label: 'Quầy thu ngân', box: { minx: 10.1, miny: 3.3, maxx: 14.3, maxy: 4.5, h: 74 }, open: openPromos },
     { id: 'sale', label: 'Biển khuyến mãi', box: { minx: 8.9, miny: 5.5, maxx: 9.5, maxy: 6.0, h: 100 }, open: openPromos },
@@ -58,8 +58,10 @@
 
   /* ---------- target picking ---------- */
   function pickTarget(wx, wy) {
-    const acts = app.order.map((k) => app.chars[k]).filter((c) => c.px).sort((a, b) => b.px[1] - a.px[1]);
-    for (const c of acts) if (c.hit(wx, wy)) return { type: 'actor', obj: c };
+    const cand = [];
+    app.order.map((k) => app.chars[k]).filter((c) => c.px).forEach((c) => { if (c.hit(wx, wy)) cand.push({ type: 'actor', obj: c, y: c.px[1] }); });
+    if (app.extraTargets) app.extraTargets(wx, wy).forEach((t) => cand.push(t));
+    if (cand.length) { cand.sort((a, b) => b.y - a.y); return cand[0]; }
     if (app.cat.hit(wx, wy)) return { type: 'cat', obj: app.cat };
     let best = null;
     DEVICES.forEach((d) => { if (inside(d.hull, wx, wy) && (!best || d.area < best.area)) best = d; });
@@ -309,6 +311,10 @@
       const b = h('button', 'ppb act', label, grid); b.type = 'button';
       b.addEventListener('click', () => { closePopup(); doAction(ch, k); });
     });
+    if (app.gameOn && app.gameOn() && app.gameActions) app.gameActions(ch).forEach(([label, fn]) => {
+      const gb = h('button', 'ppb act', label, grid); gb.type = 'button';
+      gb.addEventListener('click', () => { closePopup(); fn(); });
+    });
     const p = h('button', 'ppb act ghost', 'Hồ sơ', grid); p.type = 'button';
     p.addEventListener('click', () => { closePopup(); app.openModal(ch.key); });
     resetIdle();
@@ -320,6 +326,7 @@
 
   /* ================= public API ================= */
   function openDevice(d) {
+    if (app.deviceHook && app.deviceHook(d.id)) return;
     if (d.act) { d.act(d); return; }
     d.open(d);
   }
@@ -346,6 +353,8 @@
       const t = pickTarget(wx, wy);
       if (!t) return false;
       if (t.type === 'actor') { openActor(t.obj); hoverActor = ptype === 'mouse' ? t.obj : null; }
+      else if (t.type === 'customer') { closePopup(); app.customerTap(t.obj); }
+      else if (t.type === 'staff') { app.staffTap(t.obj); }
       else if (t.type === 'cat') { t.obj.pet(); AU.sfx.meow(); }
       else { openDevice(t.obj); }
       return true;
@@ -373,7 +382,7 @@
         ctx.beginPath(); ctx.arc(0, 0, 21 + Math.sin(t * 5) * 1.5, 0, 7); ctx.stroke();
         ctx.restore();
         if (a.cfg) label(ctx, a.cfg.name, a.px[0], a.headTop() - 14 / scale, scale, true);
-        else label(ctx, 'Mèo', a.px[0], a.px[1] - 30, scale);
+        else label(ctx, a.gname || 'Mèo', a.px[0], a.px[1] - (a.gname ? 78 : 30), scale);
       }
     },
     openActor,

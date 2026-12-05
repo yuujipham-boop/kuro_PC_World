@@ -23,6 +23,12 @@
   </header>
 
   <main class="layout">
+    <div class="stage-col">
+    <div class="modebar" role="group" aria-label="Chế độ">
+      <button id="modeGame" class="mode-btn" type="button" aria-pressed="true">Chơi game</button>
+      <button id="modeReal" class="mode-btn" type="button" aria-pressed="false">Trạng thái thật</button>
+    </div>
+    <div id="gbar" class="gbar" hidden></div>
     <section class="stage-wrap" id="stageWrap" aria-label="Cửa hàng Kuro PC">
       <canvas id="world" role="img" aria-label="Cửa hàng máy tính Kuro PC nhìn isometric"></canvas>
       <div class="bubbles" id="bubbles"></div>
@@ -36,7 +42,9 @@
       </div>
       <div class="hint" id="hint">Chạm nhân vật, đàn mèo hoặc đồ trong tiệm để tương tác</div>
       <div id="popup" class="popup" hidden></div>
+      <div id="gtoasts" class="gtoasts" hidden aria-live="polite"></div>
     </section>
+    </div>
 
     <aside class="side">
       <section class="panel">
@@ -68,6 +76,8 @@
     </div>
   </div>
 
+  <div id="gmodal" class="gmodal" hidden></div>
+
   <noscript><p style="padding:20px;color:#fff">Trang này cần JavaScript để hiển thị cửa hàng.</p></noscript>
   <script src="js/config.js"></script>
   <script src="js/render.js"></script>
@@ -77,9 +87,18 @@
   <script src="js/items-b.js"></script>
   <script src="js/data.js"></script>
   <script src="js/items-c.js"></script>
+  <script src="js/game-data.js"></script>
+  <script src="js/game-core.js"></script>
+  <script src="js/game-eval.js"></script>
+  <script src="js/items-d.js"></script>
   <script src="js/sprites.js"></script>
   <script src="js/audio.js"></script>
   <script src="js/interact.js"></script>
+  <script src="js/game-ui.js"></script>
+  <script src="js/game-customers.js"></script>
+  <script src="js/game-minigames.js"></script>
+  <script src="js/game-jobs.js"></script>
+  <script src="js/game-flow.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

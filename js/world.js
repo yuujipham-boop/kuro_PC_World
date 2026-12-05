@@ -680,6 +680,7 @@
       if (i === o.length) break;
       const it = o[i];
       if (view && (it.bx > view.x1 || it.bx + it.bw < view.x0 || it.by > view.y1 || it.by + it.bh < view.y0)) continue;
+      if (it.show && !it.show()) continue;
       ctx.drawImage(it.cv, it.bx, it.by, it.bw, it.bh);
       for (let k = 0; k < it.dyns.length; k++) { ctx.save(); it.dyns[k](env.t, env); ctx.restore(); }
     }
@@ -706,6 +707,7 @@
     for (let i = 0; i < o.length; i++) {
       const it = o[i];
       if (view && (it.bx > view.x1 || it.bx + it.bw < view.x0 || it.by > view.y1 || it.by + it.bh < view.y0)) continue;
+      if (it.show && !it.show()) continue;
       for (let k = 0; k < it.emits.length; k++) { ctx.save(); it.emits[k](env.t, env); ctx.restore(); }
     }
     ceilingEmit(env.t, env);

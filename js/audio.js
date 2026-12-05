@@ -63,7 +63,10 @@
   } catch (e) { /* ignore */ }
   function save() { try { localStorage.setItem(LS, JSON.stringify({ track: TRACKS[st.track].id, vol: st.vol })); } catch (e) { /* ignore */ } }
   const emit = () => listeners.forEach((f) => f(KuroAudio.state()));
-  const gainOf = (v) => v * v * 0.7;
+  let muted = false;
+  try { muted = localStorage.getItem('kuro-mute') === '1'; } catch (e) { /* ignore */ }
+  const gainOf = (v) => (muted ? 0 : v * v * 0.7);
+  const sfxVol = () => (muted ? 0 : gainOf(Math.max(0.35, st.vol)));
 
   function silentWav() {
     const n = 800, b = new ArrayBuffer(44 + n * 2), v = new DataView(b);
@@ -222,6 +225,20 @@
     if (play) KuroAudio.play(keepGoing); else emit();
   }
 
+  /* [freq, startOffset, dur, wave, gain, opts] - short procedural cues for the shop game */
+  const GAME_SFX = {
+    coin: [[988, 0, 0.07, 'square', 0.34], [1319, 0.07, 0.22, 'square', 0.34]],
+    success: [[523, 0, 0.1, 'pulse25', 0.34], [659, 0.09, 0.1, 'pulse25', 0.34], [784, 0.18, 0.1, 'pulse25', 0.34], [1047, 0.27, 0.3, 'pulse25', 0.38]],
+    fail: [[330, 0, 0.14, 'sawtooth', 0.25], [247, 0.13, 0.16, 'sawtooth', 0.25], [196, 0.27, 0.3, 'sawtooth', 0.25]],
+    bell: [[1568, 0, 0.5, 'sine', 0.4], [2093, 0.01, 0.4, 'sine', 0.22], [1568, 0.28, 0.5, 'sine', 0.3]],
+    click: [[880, 0, 0.04, 'square', 0.22]],
+    tick: [[1200, 0, 0.03, 'square', 0.14]],
+    error: [[200, 0, 0.12, 'square', 0.3], [160, 0.1, 0.16, 'square', 0.3]],
+    levelup: [[523, 0, 0.08, 'pulse50', 0.36], [659, 0.08, 0.08, 'pulse50', 0.36], [784, 0.16, 0.08, 'pulse50', 0.36], [1047, 0.24, 0.08, 'pulse50', 0.36], [1319, 0.32, 0.36, 'pulse50', 0.4]],
+    buy: [[659, 0, 0.07, 'square', 0.3], [880, 0.07, 0.07, 'square', 0.3], [1318, 0.14, 0.2, 'square', 0.3]],
+    warn: [[440, 0, 0.1, 'triangle', 0.4], [440, 0.16, 0.1, 'triangle', 0.4]],
+    wipe: [[700, 0, 0.05, 'triangle', 0.3, { slide: 1100 }]]
+  };
   const KuroAudio = {
     tracks: TRACKS.map((t) => ({ id: t.id, name: t.name, vibe: t.vibe })),
     state() { return { track: st.track, playing: st.playing, volume: st.vol, name: TRACKS[st.track].name, vibe: TRACKS[st.track].vibe }; },
@@ -265,10 +282,25 @@
       }
       return smooth;
     },
+    isMuted() { return muted; },
+    setMuted(m) {
+      muted = !!m;
+      try { localStorage.setItem('kuro-mute', muted ? '1' : '0'); } catch (e) { /* ignore */ }
+      if (master) master.gain.setTargetAtTime(gainOf(st.vol), ctx.currentTime, 0.03);
+      emit();
+    },
     sfx: {
+      play(name) {
+        const seq = GAME_SFX[name];
+        if (!seq || !ensure()) return;
+        const vol = sfxVol() * 0.55; if (!vol) return;
+        const t = ctx.currentTime;
+        seq.forEach((n) => tone(n[0], t + n[1], n[2], n[3] || 'square', vol * (n[4] || 0.3), Object.assign({ dest: comp }, n[5] || {})));
+        if (name === 'bell' || name === 'coin') noise(t, 0.04, vol * 0.04, 6000, 0, comp);
+      },
       meow() {
         if (!ensure()) return;
-        const t = ctx.currentTime, vol = gainOf(Math.max(0.35, st.vol)) * 0.9;
+        const t = ctx.currentTime, vol = sfxVol() * 0.9; if (!vol) return;
         const osc = ctx.createOscillator(), g = ctx.createGain(), f = ctx.createBiquadFilter();
         osc.type = 'sawtooth'; osc.frequency.setValueAtTime(520, t); osc.frequency.linearRampToValueAtTime(880, t + 0.12); osc.frequency.exponentialRampToValueAtTime(380, t + 0.45);
         f.type = 'bandpass'; f.Q.value = 3; f.frequency.setValueAtTime(900, t); f.frequency.linearRampToValueAtTime(1800, t + 0.15); f.frequency.linearRampToValueAtTime(800, t + 0.45);
@@ -277,7 +309,7 @@
       },
       blip(kind) {
         if (!ensure()) return;
-        const t = ctx.currentTime, vol = gainOf(Math.max(0.35, st.vol)) * 0.5;
+        const t = ctx.currentTime, vol = sfxVol() * 0.5; if (!vol) return;
         const seqs = { happy: [660, 880, 1100], shy: [880, 740], pout: [330, 260], surprise: [440, 990], tap: [760] };
         (seqs[kind] || seqs.tap).forEach((f, i) => tone(f, t + i * 0.07, 0.1, 'square', vol * 0.3, { dest: comp }));
       }

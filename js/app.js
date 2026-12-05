@@ -2,7 +2,7 @@
   'use strict';
 
   const CFG = window.KURO_CONFIG;
-  const R = window.KuroR, W = window.KuroWorld, SP = window.KuroSprites;
+  const R = window.KuroR, W = window.KuroWorld, SP = window.KuroSprites, KG = window.KuroGame;
   const G = R.G;
   const qs = new URLSearchParams(location.search);
 
@@ -146,7 +146,8 @@
     if (!(narrow && zoomOn) || manual) return;
     const ps = order.map((k) => chars[k]).filter((c) => c.px);
     if (!ps.length) return;
-    const xs = ps.map((c) => c.px[0]), ys = ps.map((c) => c.px[1]);
+    const pp = ps.map((c) => c.px).concat(KG.flow.focusPoints());
+    const xs = pp.map((c) => c[0]), ys = pp.map((c) => c[1]);
     const x0 = Math.min(...xs) - 80, x1 = Math.max(...xs) + 80, y0 = Math.min(...ys) - 175, y1 = Math.max(...ys) + 40;
     const fitS = Math.min(wrapW / (x1 - x0), wrapH / (y1 - y0));
     const minS = Math.max(baseScale * 1.15, wrapH / G.H * 0.98);
@@ -226,12 +227,14 @@
     bubble.dataset.key = key;
     const bState = h('span', 'b-state', '', bubble);
     const bText = h('span', 'b-text', '', bubble);
+    const bProg = h('span', 'b-prog', null, bubble);
+    const bBar = h('i', null, null, bProg);
     bubblesEl.appendChild(bubble);
     bubble.addEventListener('click', () => { if (INT) INT.openActor(chars[key]); });
     const i = order.indexOf(key);
     actor.x = W.SPAWN[0] + i * 0.5; actor.y = W.SPAWN[1] + i * 0.2;
     actor.z = 0;
-    const ch = Object.assign(actor, { bubble, bState, bText, path: [], target: null, eff: null, bw: 0, bh: 0, sig: '' });
+    const ch = Object.assign(actor, { bubble, bState, bText, bBar, gprog: null, path: [], target: null, eff: null, realEff: null, bw: 0, bh: 0, sig: '' });
     chars[key] = ch;
     return ch;
   }
@@ -285,20 +288,24 @@
 
   const labelOcc = {};
   function applyAgents() {
-    if (!data) return;
+    const gameOn = KG && KG.active;
+    if (!data && !gameOn) return;
     const slots = {};
     ZONES.forEach((z) => { labelOcc[z] = false; });
     order.forEach((key) => {
       const ch = chars[key];
-      const eff = effective(key, (data.agents || {})[key], data.updated_at);
+      const real = effective(key, data ? (data.agents || {})[key] : null, data && data.updated_at);
+      ch.realEff = real;
+      const eff = gameOn ? Object.assign({}, real, KG.charEff(key), { name: real.name, updated: real.updated }) : real;
       ch.eff = eff;
       ch.state = eff.state; ch.resting = eff.resting; ch.stale = eff.stale;
       retarget(ch, eff, slots);
       labelOcc[eff.zone] = true;
       ch.statusText = eff.stale ? 'Zzz… lâu rồi chưa có việc mới' : eff.task || '…';
       ch.statusLabel = eff.stale && eff.rawState !== 'idle' ? 'Ngủ gật' : STATE_SHORT[eff.state];
-      if (ch.sayUntil > performance.now()) { ch.bubble.className = 'bubble say ' + eff.state; return; }
-      ch.bubble.className = 'bubble ' + eff.state;
+      const pc = ch.gprog != null ? ' prog' : '';
+      if (ch.sayUntil > performance.now()) { ch.bubble.className = 'bubble say ' + eff.state + pc; return; }
+      ch.bubble.className = 'bubble ' + eff.state + pc;
       ch.bState.textContent = ch.statusLabel;
       if (ch.bText.textContent !== ch.statusText) ch.speak(3.4);
       ch.bText.textContent = ch.statusText;
@@ -310,7 +317,7 @@
 
   function say(ch, text, sec) {
     ch.sayUntil = performance.now() + sec * 1000;
-    ch.bubble.className = 'bubble say ' + (ch.eff ? ch.eff.state : 'idle');
+    ch.bubble.className = 'bubble say ' + (ch.eff ? ch.eff.state : 'idle') + (ch.gprog != null ? ' prog' : '');
     ch.bState.textContent = ch.cfg.name;
     ch.bText.textContent = text;
     ch.speak(Math.min(sec, 3.2));
@@ -319,7 +326,7 @@
   }
   function endSay(ch) {
     ch.sayUntil = 0;
-    ch.bubble.className = 'bubble ' + (ch.eff ? ch.eff.state : 'idle');
+    ch.bubble.className = 'bubble ' + (ch.eff ? ch.eff.state : 'idle') + (ch.gprog != null ? ' prog' : '');
     ch.bState.textContent = ch.statusLabel || '';
     ch.bText.textContent = ch.statusText || '…';
     ch.bw = 0;
@@ -394,8 +401,10 @@
     tclock += dt;
     const w0 = performance.now();
 
-    order.forEach((key) => stepChar(chars[key], dt));
-    cat.update(dt, env, { findPath, wander: WANDER });
+    const gts = KG.active ? KG.timeScale() : 1;
+    order.forEach((key) => stepChar(chars[key], dt * gts));
+    cat.update(dt * gts, env, { findPath, wander: WANDER });
+    KG.update(dt);
     followCamera(dt);
     revealStep(dt);
 
@@ -403,7 +412,8 @@
     env.px = scale * dpr;
     env.low = lowFx;
     const s = saigon(nowMs());
-    env.sec = s.h * 3600 + s.mi * 60 + s.s;
+    const gHour = KG.hour();
+    env.sec = gHour != null ? gHour * 3600 : s.h * 3600 + s.mi * 60 + s.s;
     updateEnv();
     const sx = scale * dpr;
     env.view = { x0: -camTx / scale - 20, y0: -camTy / scale - 20, x1: (wrapW - camTx) / scale + 20, y1: (wrapH - camTy) / scale + 20 };
@@ -411,10 +421,11 @@
     cx.fillStyle = '#120a2a'; cx.fillRect(0, 0, canvas.width, canvas.height);
     cx.setTransform(sx, 0, 0, sx, camTx * dpr, camTy * dpr);
     cx.imageSmoothingEnabled = true; cx.imageSmoothingQuality = 'high';
-    W.render(cx, env, order.map((k) => chars[k]).concat([cat]), dt);
+    W.render(cx, env, order.map((k) => chars[k]).concat([cat]).concat(KG.flow.drawables()), dt);
     drawLabels(cx);
     INT.draw(cx, tclock, scale);
     placeBubbles();
+    KG.flow.placeOverlays();
     INT.update();
     order.forEach((k) => { const c = chars[k]; if (c.sayUntil && performance.now() > c.sayUntil) endSay(c); });
     if (zoomLabel && (frameNo++ & 15) === 0) zoomLabel.textContent = Math.round(scale / homeS * 100) + '%';
@@ -594,7 +605,7 @@
 
   function renderHud() {
     order.forEach((key) => {
-      const ch = chars[key], e = ch.eff, hc = hudCards[key];
+      const ch = chars[key], e = ch.realEff || ch.eff, hc = hudCards[key];
       if (!e) return;
       hc.nameEl.textContent = e.name;
       hc.pill.className = 'pill ' + e.state;
@@ -647,7 +658,7 @@
   function closeModal() { modal.hidden = true; modalKey = null; }
   function updateModal() {
     if (!modalKey) return;
-    const c = CFG.characters[modalKey], ch = chars[modalKey], e = ch.eff;
+    const c = CFG.characters[modalKey], ch = chars[modalKey], e = ch.realEff || ch.eff;
     modal.querySelector('.modal-card').style.setProperty('--c', c.color);
     $('mTitle').textContent = c.name + (c.ja ? '  ·  ' + c.ja : '');
     $('mRole').textContent = c.role;
@@ -797,7 +808,8 @@
   function updateEnv() {
     env.rain = rainOn;
     const t = saigon(nowMs());
-    const hr = hourOverride != null && isFinite(hourOverride) ? hourOverride : t.h + t.mi / 60 + t.s / 3600;
+    const gh = KG.hour();
+    const hr = gh != null ? gh : hourOverride != null && isFinite(hourOverride) ? hourOverride : t.h + t.mi / 60 + t.s / 3600;
     const c = tintAt(hr);
     const a = Math.min(0.75, c[3] + (rainOn ? 0.1 : 0));
     const col = rainOn ? mix(c.slice(0, 3), [90, 100, 150], 0.3) : c.slice(0, 3).map(Math.round);
@@ -849,11 +861,25 @@
 
   INT.init({
     chars, order, cat, env, bubblesEl, say, reveal, openModal, toggleRain,
+    extraTargets: (wx, wy) => KG.flow.pickExtra(wx, wy),
+    customerTap: (c) => KG.flow.onCustomerTap(c),
+    staffTap: (n) => KG.flow.staffTap(n),
+    deviceHook: (id) => KG.flow.deviceHook(id),
+    gameOn: () => KG.active,
+    gameActions: (ch) => [['Kỹ năng', () => KG.ui.quests('staff')]],
+    narrow: () => narrow,
+    scale: () => scale,
+    wrapSize: () => ({ w: wrapW, h: wrapH }),
+    toScreen: (wx, wy) => [wx * scale + camTx, wy * scale + camTy]
+  });
+  KG.attach({
+    chars, order, cat, W, env, bubblesEl, findPath, say, reveal, openModal, setRain,
+    refreshChars: applyAgents, fit,
     narrow: () => narrow,
     scale: () => scale,
     wrapSize: () => ({ w: wrapW, h: wrapH }),
     toScreen: (wx, wy) => [wx * scale + camTx, wy * scale + camTy]
   });
   requestAnimationFrame(frame);
-  window.__kuro = { bake, chars, cat, env, W, buildMs, get data() { return data; }, get fps() { return fps.v; }, get lowFx() { return lowFx; }, get cost() { return frameEma; }, poll, setZoom(v) { zoomOn = v; fit(); }, zoomAt, panBy, resetView, get manual() { return manual; }, get homeS() { return homeS; }, say, get cam() { return { scale, camX, camY, camTx, camTy }; }, setCam(x, y, s) { camX = x; camY = y; if (s) scale = s; clampCam(); } };
+  window.__kuro = { KG, bake, chars, cat, env, W, buildMs, get data() { return data; }, get fps() { return fps.v; }, get lowFx() { return lowFx; }, get cost() { return frameEma; }, poll, setZoom(v) { zoomOn = v; fit(); }, zoomAt, panBy, resetView, get manual() { return manual; }, get homeS() { return homeS; }, say, get cam() { return { scale, camX, camY, camTx, camTy }; }, setCam(x, y, s) { camX = x; camY = y; if (s) scale = s; clampCam(); } };
 })();
