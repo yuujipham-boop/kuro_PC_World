@@ -158,6 +158,24 @@
     clampCam();
   }
 
+  let revealCh = null, revealUntil = 0;
+  function reveal(ch) { revealCh = ch; revealUntil = performance.now() + 2500; }
+  function revealStep(dt) {
+    if (!revealCh || performance.now() > revealUntil || !revealCh.px) { revealCh = null; return; }
+    const c = revealCh, bubbleRoom = Math.min(90, wrapH * 0.2);
+    const topW = c.headTop();
+    const sx = c.px[0] * scale + camTx, topY = topW * scale + camTy - bubbleRoom, botY = c.px[1] * scale + camTy + 14;
+    const mx = Math.min(70, wrapW * 0.2);
+    let dx = 0, dy = 0;
+    if (sx < mx) dx = mx - sx; else if (sx > wrapW - mx) dx = wrapW - mx - sx;
+    if (topY < 6) dy = 6 - topY; else if (botY > wrapH - 6) dy = wrapH - 6 - botY;
+    if (dy && topY + dy < 6) dy = 6 - topY;
+    if (!dx && !dy) return;
+    const f = 1 - Math.pow(0.01, dt);
+    camX -= dx * f / scale; camY -= dy * f / scale;
+    clampCam();
+  }
+
   /* ---------- pathfinding ---------- */
   function findPath(from, to) {
     const bl = W.blocked;
@@ -379,6 +397,7 @@
     order.forEach((key) => stepChar(chars[key], dt));
     cat.update(dt, env, { findPath, wander: WANDER });
     followCamera(dt);
+    revealStep(dt);
 
     env.t = tclock;
     env.px = scale * dpr;
@@ -660,21 +679,67 @@
 
   /* ---------- polling ---------- */
   const statusUrl = qs.get('status') || CFG.statusUrl;
-  let polling = false;
+  const REMOTE = !qs.get('status') && CFG.remoteStatus && (/\.github\.io$/.test(location.hostname) || qs.get('live') === '1') ? CFG.remoteStatus : null;
+  let polling = false, dataStamp = 0, dataSrc = '';
+  const apiSt = { next: 0 }, rawSt = { next: 0 };
+
+  function stamp(j) {
+    let m = Date.parse(j && j.updated_at) || 0;
+    Object.values((j && j.agents) || {}).forEach((a) => { m = Math.max(m, Date.parse(a && a.updated_at) || 0); });
+    ((j && j.log) || []).forEach((l) => { m = Math.max(m, Date.parse(l && l.at) || 0); });
+    return m;
+  }
+  function accept(json, src) {
+    if (!json || typeof json !== 'object' || !json.agents) return false;
+    const st = stamp(json);
+    if (data && st < dataStamp) return true;
+    const first = !data;
+    data = json; dataStamp = st; dataSrc = src;
+    lastFetchOk = Date.now();
+    setConn(true);
+    applyAgents();
+    renderFeed(first);
+    return true;
+  }
+  async function getPages() {
+    const sep = statusUrl.indexOf('?') >= 0 ? '&' : '?';
+    const r = await fetch(statusUrl + sep + 't=' + Date.now(), { cache: 'no-store' });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return accept(await r.json(), 'pages');
+  }
+  async function getRaw() {
+    if (Date.now() < rawSt.next) return false;
+    rawSt.next = Date.now() + 30000;
+    const r = await fetch(REMOTE.raw + '?t=' + Math.floor(Date.now() / 1000), { cache: 'no-store' });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return accept(await r.json(), 'raw');
+  }
+  /* GitHub REST contents API: always current, but unauthenticated callers get 60 req/h per IP.
+     'no-cache' makes the browser revalidate with If-None-Match (ETag); the interval backs off as the quota shrinks. */
+  async function getApi() {
+    if (Date.now() < apiSt.next || document.hidden) return false;
+    apiSt.next = Date.now() + (REMOTE.apiMs || 60000);
+    const r = await fetch(REMOTE.api, { cache: 'no-cache', headers: { Accept: 'application/vnd.github.raw+json' } });
+    const rem = parseInt(r.headers.get('x-ratelimit-remaining'), 10);
+    const reset = parseInt(r.headers.get('x-ratelimit-reset'), 10) * 1000;
+    if (r.status === 403 || r.status === 429) { apiSt.next = Math.max(Date.now() + 600000, reset || 0); throw new Error('rate limited'); }
+    if (!isNaN(rem)) {
+      if (rem <= 6) apiSt.next = Math.max(apiSt.next, (reset || Date.now() + 3600000) + 5000);
+      else if (rem <= 20) apiSt.next = Date.now() + 180000;
+    }
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return accept(await r.json(), 'api');
+  }
   async function poll() {
     if (polling) return;
     polling = true;
     try {
-      const sep = statusUrl.indexOf('?') >= 0 ? '&' : '?';
-      const r = await fetch(statusUrl + sep + 't=' + Date.now(), { cache: 'no-store' });
-      if (!r.ok) throw new Error('HTTP ' + r.status);
-      const json = await r.json();
-      const first = !data;
-      data = json;
-      lastFetchOk = Date.now();
-      setConn(true);
-      applyAgents();
-      renderFeed(first);
+      const jobs = [getPages()];
+      if (REMOTE) { jobs.push(getApi()); jobs.push(getRaw()); }
+      const res = await Promise.allSettled(jobs);
+      const ok = res.some((x) => x.status === 'fulfilled');
+      if (!ok) setConn(false, res[0].reason);
+      else if (data) setConn(true);
     } catch (err) {
       setConn(false, err);
     } finally {
@@ -687,6 +752,7 @@
     if (ok) {
       const t = saigon(Date.now());
       c.textContent = 'Đồng bộ lúc ' + pad(t.h) + ':' + pad(t.mi) + ':' + pad(t.s);
+      c.title = 'Nguồn: ' + (dataSrc || 'pages');
       $('foot').textContent = 'Tự làm mới mỗi ' + Math.round(CFG.pollMs / 1000) + ' giây · Giờ hiển thị: Asia/Saigon (UTC+7)';
     } else {
       c.textContent = data ? 'Mất kết nối - đang hiển thị dữ liệu cũ' : 'Không tải được status.json';
@@ -782,7 +848,7 @@
   setRain(startRain, false);
 
   INT.init({
-    chars, order, cat, env, bubblesEl, say, openModal, toggleRain,
+    chars, order, cat, env, bubblesEl, say, reveal, openModal, toggleRain,
     narrow: () => narrow,
     scale: () => scale,
     wrapSize: () => ({ w: wrapW, h: wrapH }),

@@ -79,7 +79,7 @@
   }
   function openShell(title, cls) {
     closePopup();
-    popup.hidden = false; popup.className = 'popup ' + (cls || '') + (app.narrow() && cls !== 'actor' ? ' sheet' : '');
+    popup.hidden = false; popup.className = 'popup ' + (cls || '') + (app.narrow() ? ' sheet' : '');
     const head = h('div', 'pp-head', null, popup);
     h('div', 'pp-title', title, head);
     const x = h('button', 'pp-x', '×', head); x.type = 'button'; x.setAttribute('aria-label', 'Đóng');
@@ -297,6 +297,7 @@
     const sec = Math.min(8, 3.4 + L.t.length * 0.045);
     ch.react(L.e, sec, L.fx);
     app.say(ch, L.t, sec);
+    app.reveal(ch);
     AU.sfx.blip(L.s);
   }
   function openActor(ch) {
@@ -306,11 +307,12 @@
     const grid = h('div', 'act-grid', null, body);
     ACTIONS.forEach(([k, label]) => {
       const b = h('button', 'ppb act', label, grid); b.type = 'button';
-      b.addEventListener('click', () => { doAction(ch, k); resetIdle(); });
+      b.addEventListener('click', () => { closePopup(); doAction(ch, k); });
     });
     const p = h('button', 'ppb act ghost', 'Hồ sơ', grid); p.type = 'button';
     p.addEventListener('click', () => { closePopup(); app.openModal(ch.key); });
     resetIdle();
+    app.reveal(ch);
     ch.react(ch.state === 'idle' ? 'happy' : 'surprised', 1.6, []);
     AU.sfx.blip('tap');
   }

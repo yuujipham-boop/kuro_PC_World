@@ -1,5 +1,12 @@
 window.KURO_CONFIG = {
   statusUrl: 'status.json',
+  // Only used on *.github.io: Pages copy can lag behind commits, so also read the repo file directly.
+  // The newest updated_at across sources wins.
+  remoteStatus: {
+    raw: 'https://raw.githubusercontent.com/yuujipham-boop/kuro_PC_World/main/status.json',
+    api: 'https://api.github.com/repos/yuujipham-boop/kuro_PC_World/contents/status.json?ref=main',
+    apiMs: 60000
+  },
   pollMs: 15000,
   staleHours: 6,
   logLimit: 20,

@@ -122,6 +122,18 @@ Tham số URL dùng để thử:
 | `now`   | `?now=2026-12-06T09:00:00%2B07:00` | Giả lập "bây giờ" (để thử trạng thái quá 6 giờ). |
 | `status`| `?status=test.json` | Đọc file trạng thái khác. |
 
+### Trạng thái "tươi" trên trang Pages
+
+Deploy Pages có thể chậm / bị huỷ, nên trên `*.github.io` trang đọc `status.json` từ **3 nguồn** và dùng bản có `updated_at` mới nhất (không bao giờ lùi về bản cũ hơn):
+
+| Nguồn | Độ trễ | Ghi chú |
+|---|---|---|
+| Bản Pages (`status.json` cùng origin), 15 s/lần | bằng độ trễ deploy | luôn dùng được, kể cả khi hai nguồn kia lỗi |
+| `raw.githubusercontent.com/.../main/status.json`, 30 s/lần | tối đa ~5 phút (CDN `max-age=300`, bỏ qua query cache-busting) | không giới hạn tốc độ |
+| GitHub REST contents API, 60 s/lần | ≲ 1 phút | giới hạn 60 req/giờ/IP khi chưa đăng nhập: trình duyệt gửi `If-None-Match` (ETag), tự giãn lên 3 phút khi còn ≤ 20 lượt và dừng tới giờ reset khi còn ≤ 6 hoặc bị 403/429; chỉ gọi khi tab đang hiện |
+
+Workflow Pages có `paths-ignore: status.json` nên commit chỉ đổi trạng thái không còn kích hoạt deploy. Ở `localhost` (hoặc khi có `?status=`) chỉ đọc file cục bộ; thêm `?live=1` để thử các nguồn từ xa.
+
 ## Tính năng
 
 - Thế giới isometric vẽ bằng **Canvas 2D** (đổ bóng/AO, đèn neon phát sáng, ánh sáng đổi theo giờ Sài Gòn: bình minh – ban ngày – hoàng hôn – đêm; ban đêm đèn trần, neon, màn hình bật sáng).

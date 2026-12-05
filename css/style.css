@@ -237,3 +237,7 @@ body {
   .zoom { min-height: 36px; }
   .hint { max-width: calc(100% - 64px); font-size: 11px; }
 }
+
+.popup.sheet.actor { max-height: none; width: auto; max-width: none; }
+.popup.sheet.actor .act-grid { grid-template-columns: repeat(3, 1fr); }
+.popup.sheet.actor .pp-body { padding: 8px 10px 12px; }
