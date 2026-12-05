@@ -179,7 +179,7 @@
       const it = order.A.items[res.pick != null ? res.pick : order.idx];
       base = it.p * D.ACC_MARGIN;
     } else if (order.type === 'upgrade') base = (res.spent || 0) * 0.12 + 350000;
-    else base = (res.spent || 0) * 0.1 + (order.use === 'itasha' ? 1200000 : 700000);
+    else base = (res.spent || 0) * 0.08 + (order.use === 'itasha' ? 1000000 : 600000);
     let total = base * STAR_MULT[stars];
     if (KG.buff('rich')) total *= 1.2;
     return Math.round(total / 1000) * 1000;
