@@ -157,10 +157,20 @@
     return KG.genOrderOf(choice.type, persona);
   };
 
+  const recentCases = [];
+  KG.pickCase = function (fam) {
+    const all = D.REPAIR.CASES.filter((c) => !fam || c.fam === fam);
+    const pool = all.filter((c) => recentCases.indexOf(c.id) < 0);
+    const cs = pick(pool.length ? pool : all);
+    recentCases.push(cs.id);
+    if (recentCases.length > 8) recentCases.shift();
+    return cs;
+  };
+
   KG.genOrderOf = function (t, persona) {
     if (t === 'repair') {
-      const p = pick(D.PROBLEMS);
-      return { type: 'repair', problem: p, title: p.name, tag: p.tag, price: round(p.price * rnd(0.9, 1.2), 10000), diff: p.diff, say: pick(p.say), time: Math.round((3 + (p.diff - 0.8) * 54) * rnd(0.9, 1.1) * 60) };
+      const cs = KG.pickCase();
+      return { type: 'repair', caseId: cs.id, problem: cs, dev: cs.dev, title: cs.name, tag: cs.tag, price: round(cs.price * rnd(0.9, 1.2), 10000), diff: cs.diff, say: pick(cs.say), time: Math.round((3 + (cs.diff - 0.6) * 33.75) * rnd(0.9, 1.1) * 60) };
     }
     if (t === 'clean') return { type: 'clean', title: 'Vệ sinh máy', tag: 'Vệ sinh', price: round(rnd(160000, 240000), 10000), diff: 0.7, say: pick(['Máy mình nhiều bụi quá, vệ sinh giúp mình nhé!', 'Lâu rồi chưa lau chùi, nhờ tiệm làm sạch + đi lại dây giúp!']), time: 360 };
     if (t === 'accessory') {

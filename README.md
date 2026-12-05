@@ -164,7 +164,7 @@ Kuro PC World có hai chế độ, chuyển bằng hai nút dưới tiêu đề 
 2. **Khách** (học sinh, game thủ, streamer, otaku, bác bảo vệ... màu sắc ngẫu nhiên) vào tiệm, đứng chờ với bong bóng yêu cầu và thanh **kiên nhẫn**. Hết kiên nhẫn là họ bỏ về và để lại đánh giá xấu.
 3. **Chạm khách** để xem yêu cầu rồi chọn ai làm: **Kuro** (chuyên sửa chữa), **Yuki** (chuyên ráp PC, RGB, itasha, nâng cấp), **Mochi** (bán phụ kiện, sau khi thuê) hoặc **Onii-sama tự làm** (mini game, thời gian game dừng khi bạn làm). Nhân vật được giao việc tự đi tới bàn, có thanh tiến độ, đổi biểu cảm và lên cấp nhờ XP. Số việc làm đồng thời bị giới hạn bởi số **bàn làm việc**.
 4. Các loại yêu cầu:
-   - **Sửa máy** (không lên nguồn, màn hình xanh, quá nhiệt, quạt ồn, mất dữ liệu, chậm, virus): *chẩn đoán* bằng cách chọn phép thử (đo PSU, tháo cắm RAM, xem nhiệt độ, SMART, kiểm tra quạt, quét virus) rồi chọn cách sửa. Thử nhiều quá hoặc sửa sai sẽ bị trừ sao; một số cách sửa có thêm mini game thao tác nhanh.
+   - **Sửa máy** - chẩn đoán theo quy trình thật của thợ sửa máy tính (xem mục *Mini-game sửa máy* bên dưới).
    - **Ráp PC** (văn phòng, gaming, streaming, itasha anime) và **nâng cấp**: chọn linh kiện cho từng ô (case, mainboard, CPU, tản nhiệt, RAM, card đồ họa, SSD, nguồn, RGB) theo ngân sách và nhu cầu. Có luật tương thích: **socket CPU, loại RAM (DDR4/DDR5), cỡ mainboard so với case, chiều dài card, công suất nguồn, TDP tản nhiệt**. Điểm "độ phù hợp" quyết định số sao.
    - **Mua phụ kiện** (chuột, bàn phím, tai nghe, màn hình...): chọn món vừa túi tiền khách.
    - **Vệ sinh máy**: mini game chạm bụi + căn nhịp bấm "DỪNG" để đi dây gọn.
@@ -176,6 +176,15 @@ Kuro PC World có hai chế độ, chuyển bằng hai nút dưới tiêu đề 
 
 **Chế độ thử nghiệm giờ (chỉ để test).** Ẩn khỏi giao diện thường: nhấn giữ đồng hồ trên thanh trên cùng ~0,7 giây để mở bảng *Thời gian* (tốc độ x1/x10/x60/x300/x1200, nhảy +10 phút/+1 giờ/+4 giờ hoặc tới 21:25 / 07:55; nhảy được xử lý như thời gian vắng mặt), hoặc dùng tham số URL: `?speed=60` (tăng tốc, 0,1-3600), `?at=12:30` (đặt giờ Sài Gòn bắt đầu), `?now=2026-12-07T09:00:00+07:00` (đặt thời điểm). Khi bật bất kỳ tuỳ chọn nào, game dùng khóa lưu **riêng** (`kuro-game-v1-dbg`, `kuro-game-live-v1-dbg`) nên không làm hỏng bản lưu thật; thanh trên cùng hiện nhãn "DEBUG". Tải lại trang không kèm tham số để quay về giờ thật.
 
+### Mini-game sửa máy (giáo dục)
+
+50 ca (máy bàn và laptop) viết theo chuỗi thật **triệu chứng → phép thử → nguyên nhân → cách sửa**: không lên nguồn (ổ điện, công tắc PSU, cáp 24-pin/8-pin, kẹp giấy / PSU tester, chân PWR_SW, LED standby; laptop thử sạc khác, xả điện dư, giắc DC), bật máy không hình (input/cáp, iGPU, cắm lại RAM từng thanh, đèn debug/beep, xóa CMOS, BIOS không hỗ trợ CPU, chân socket cong), màn hình xanh (đọc Stop code, MemTest86, minidump, rollback driver, sfc/DISM, tắt XMP/ép xung), quá nhiệt (HWiNFO, RPM quạt, bụi, keo khô, bơm AIO, luồng gió), quạt kêu (xác định quạt nào), máy chậm (Task Manager, SMART/CrystalDiskInfo, startup, mã độc), không vào Windows (boot order, ổ có được nhận không, Startup Repair, bootrec), mất dữ liệu (xóa logic vs hỏng cơ học, clone trước khi phục hồi), mạng, âm thanh, USB, pin laptop (`powercfg /batteryreport`), bàn phím, màn hình nhấp nháy, virus/ransomware.
+
+- Quy trình 3 bước: **1. Chẩn đoán** (chọn phép thử theo nhóm *Hỏi & quan sát*, *Điện & ngoại vi*, *Phần cứng*, *Phần mềm*, *Ổ đĩa & dữ liệu*, *Kết nối*; mỗi phép thử cho kết quả đo thật như `CPU 98°C`, `Reallocated Sectors: 412`, `Stop code: MEMORY_MANAGEMENT`, `LED DRAM sáng đỏ`), **2. Kết luận nguyên nhân**, **3. Chọn cách sửa**.
+- Mỗi phép thử **tốn thời gian** (và đôi khi tiền, ví dụ clone ổ); tổng thời gian, chi phí và số phép thử hợp lý hiện ngay trên đầu.
+- **Điểm quy trình** (0-100) quyết định số sao: thưởng khi hỏi khách trước, đi từ kiểm tra đơn giản đến phức tạp, đủ bằng chứng then chốt, đúng an toàn **ESD** (rút nguồn/xả tĩnh điện trước khi chạm linh kiện), **sao lưu dữ liệu trước** khi can thiệp. Trừ điểm khi đoán mò, làm thừa phép thử, kết luận sai, **thay linh kiện thừa** (mất tiền và uy tín), cài lại / thay ổ khi chưa sao lưu (mất dữ liệu khách, tối đa 1 sao), chạy phần mềm phục hồi trên ổ gốc thay vì bản clone, cấp điện nhiều lần cho HDD đang click.
+- Sau mỗi ca hiện bảng **"Giải thích của Kuro"**: các điểm cộng/trừ, chi phí phát sinh, chuỗi chẩn đoán chuẩn và lời giải thích bằng tiếng Việt. Khi Kuro tự sửa, một dòng giải thích ngắn hiện lên và ca được ghi vào **Sổ tay sửa máy** (Menu → *Sổ tay sửa máy*) để đọc lại đầy đủ.
+
 ### Thêm nội dung mới
 
 Mọi nội dung là dữ liệu trong `js/game-data.js` (đối tượng `KuroGame.data`), không cần sửa logic:
@@ -183,7 +192,7 @@ Mọi nội dung là dữ liệu trong `js/game-data.js` (đối tượng `KuroG
 | Muốn thêm | Sửa mảng | Ghi chú |
 |---|---|---|
 | Linh kiện | `PARTS.<cpu\|board\|ram\|gpu\|ssd\|psu\|case\|cooler\|rgb>` | cần `id`, `name`, `price`, `tier` (bậc kho) và thuộc tính tương thích của loại đó (`socket`, `ddr`, `size`, `len`, `watts`...) |
-| Lỗi máy | `PROBLEMS` | `fix` trỏ tới một id trong `FIXES`; `clues` là lời gợi ý cho từng phép thử trong `TESTS` |
+| Ca sửa máy | `js/game-repair-data.js`: `CASES`, `TESTS`, `FIXES`, `FAMILIES` | thêm một object vào `CASES` (`fam`, `dev`, `say`, `find` = kết quả đo riêng, `key` = chuỗi bằng chứng chuẩn, `cause`, `fix`, `alt`, `why` = lời giải thích của Kuro, `backup`, `clk`); cú pháp đầy đủ ở đầu file. Kết quả có dấu `!` ở đầu là phát hiện bất thường; phép thử không khai báo dùng kết quả "bình thường" mặc định. Nhắc sai id sẽ báo trong console |
 | Phụ kiện | `ACCESSORIES` | 3 bậc giá: cơ bản, tầm trung, cao cấp |
 | Loại khách | `PERSONAS`, `REQUESTS` | `like` tăng xác suất loại yêu cầu; `req` mở khóa theo ngày hoặc nâng cấp |
 | Nâng cấp | `UPGRADES` | `cost`, `req` (điều kiện), `fx` (`speed`, `star`, `patience`, `charm` = lượng khách, `tip`, `bench`...); hiển thị trong cảnh bằng cách thêm vật vẽ có `show: () => KuroGame.has('id')` trong `js/items-d.js` |
@@ -192,7 +201,7 @@ Mọi nội dung là dữ liệu trong `js/game-data.js` (đối tượng `KuroG
 | Truyện, sự kiện | `STORIES` (theo số ngày đã chơi), `EVENTS` (ngẫu nhiên giữa ngày, có lựa chọn và `effect`) | `effect`: `money`, `rep`, `xp`, `buff`, `vip` |
 | Cân bằng | `DAY`, `START`, `ACC_MARGIN` | giờ mở/đóng cửa (phút trong ngày), nhịp khách (`arrive`, `rush` theo khung giờ), độ kiên nhẫn (phút thật), vốn ban đầu, lợi nhuận phụ kiện |
 
-Các module game (tất cả gắn vào `window.KuroGame`): `game-data.js` (nội dung), `game-core.js` (trạng thái, lưu/tải, tiền, XP, nhiệm vụ), `game-eval.js` (luật tương thích, chấm điểm, sinh đơn), `game-ui.js` (thanh trên, modal, toast), `game-customers.js` (khách, bong bóng), `game-minigames.js` (sửa máy, ráp PC, bụi, căn nhịp), `game-jobs.js` (giao việc, tiến độ, thanh toán), `game-flow.js` (ngày, sự kiện, mưa, tổng kết, chuyển chế độ), `items-d.js` (vật thể hiện theo nâng cấp).
+Các module game (tất cả gắn vào `window.KuroGame`): `game-data.js` (nội dung), `game-core.js` (trạng thái, lưu/tải, tiền, XP, nhiệm vụ), `game-eval.js` (luật tương thích, chấm điểm, sinh đơn), `game-ui.js` (thanh trên, modal, toast), `game-customers.js` (khách, bong bóng), `game-minigames.js` (ráp PC, bụi, căn nhịp), `game-repair.js` + `game-repair-data.js` (chẩn đoán sửa máy, sổ tay), `game-jobs.js` (giao việc, tiến độ, thanh toán), `game-flow.js` (ngày, sự kiện, mưa, tổng kết, chuyển chế độ), `items-d.js` (vật thể hiện theo nâng cấp).
 
 ## Sprite nhân vật (v2)
 

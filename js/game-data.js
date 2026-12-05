@@ -102,61 +102,7 @@
     itasha: { name: 'PC itasha anime', w: { gpu: 0.28, cpu: 0.14, ram: 0.1, looks: 0.48 }, budget: [22e6, 60e6], looks: 1 }
   };
 
-  /* ================= repair ================= */
-  const TESTS = [
-    { id: 'psu', name: 'Đo điện áp nguồn (PSU)' },
-    { id: 'ram', name: 'Tháo cắm lại RAM / MemTest' },
-    { id: 'temp', name: 'Xem nhiệt độ CPU/GPU' },
-    { id: 'smart', name: 'Kiểm tra ổ cứng (SMART)' },
-    { id: 'fan', name: 'Kiểm tra quạt tản nhiệt' },
-    { id: 'scan', name: 'Quét virus / phần mềm' }
-  ];
-  const FIXES = [
-    { id: 'replace_psu', name: 'Thay nguồn mới', theme: null },
-    { id: 'reseat_ram', name: 'Thay / cắm lại thanh RAM lỗi', theme: null },
-    { id: 'repaste', name: 'Tra keo tản nhiệt + vệ sinh', theme: 'paste' },
-    { id: 'clean_fan', name: 'Vệ sinh bụi + tra dầu quạt', theme: 'dust' },
-    { id: 'replace_ssd', name: 'Thay ổ cứng + khôi phục dữ liệu', theme: null },
-    { id: 'remove_virus', name: 'Diệt virus + dọn máy', theme: null },
-    { id: 'upgrade_ssd', name: 'Nâng cấp SSD + cài lại Windows', theme: null }
-  ];
-  const PROBLEMS = [
-    {
-      id: 'no_power', name: 'Máy không lên nguồn', tag: 'Không lên nguồn', fix: 'replace_psu', price: 450000, diff: 1.0,
-      say: ['Máy mình bấm nút nguồn mà không có đèn gì hết!', 'Sáng nay còn chạy, tối bấm nguồn thì im luôn...'],
-      clues: { psu: 'Điện áp 12V = 0V. Nguồn không cấp điện!', ram: 'RAM cắm chặt, không thấy bất thường.', temp: 'Không đọc được nhiệt độ (máy chưa khởi động).', smart: 'Ổ cứng tốt, 100%.', fan: 'Quạt sạch, chưa quay vì không có điện.', scan: 'Không thể quét - máy chưa lên.' }
-    },
-    {
-      id: 'blue_screen', name: 'Màn hình xanh liên tục', tag: 'Màn hình xanh', fix: 'reseat_ram', price: 380000, diff: 1.0,
-      say: ['Máy hay hiện màn hình xanh rồi tự khởi động lại!', 'Đang làm việc thì xanh lè, mất hết file chưa lưu...'],
-      clues: { psu: 'Điện áp ổn định 12V / 5V / 3.3V.', ram: 'MemTest báo lỗi ở thanh RAM số 2!', temp: 'Nhiệt độ bình thường 45°C.', smart: 'Ổ cứng tốt, 98%.', fan: 'Quạt chạy êm.', scan: 'Không có phần mềm độc hại.' }
-    },
-    {
-      id: 'overheat', name: 'Máy nóng, tự tắt khi chơi game', tag: 'Quá nhiệt', fix: 'repaste', price: 420000, diff: 1.1,
-      say: ['Chơi game 10 phút là máy nóng ran rồi tắt ngúm!', 'Quạt quay rất mạnh mà máy vẫn nóng, sợ cháy luôn...'],
-      clues: { psu: 'Điện áp bình thường.', ram: 'RAM ổn.', temp: 'CPU chạm 96°C! Keo tản nhiệt đã khô cứng.', smart: 'Ổ cứng tốt.', fan: 'Quạt quay tốt, chỉ hơi bụi.', scan: 'Sạch.' }
-    },
-    {
-      id: 'noisy_fan', name: 'Quạt kêu như máy bay', tag: 'Quạt ồn', fix: 'clean_fan', price: 260000, diff: 0.8,
-      say: ['Quạt kêu ầm ầm như máy bay cất cánh ấy!', 'Đêm nào máy cũng rít, hàng xóm sang phàn nàn...'],
-      clues: { psu: 'Điện áp ổn.', ram: 'RAM ổn.', temp: 'Nhiệt độ hơi cao (78°C) do bụi.', smart: 'Ổ cứng tốt.', fan: 'Bụi dày đặc, bạc đạn quạt khô dầu!', scan: 'Sạch.' }
-    },
-    {
-      id: 'lost_data', name: 'Mất dữ liệu / không nhận ổ', tag: 'Mất dữ liệu', fix: 'replace_ssd', price: 780000, diff: 1.3,
-      say: ['Ổ cứng không nhận, trong đó có ảnh cưới của mình!', 'Máy báo "No boot device", cứu dữ liệu giúp mình với!'],
-      clues: { psu: 'Điện áp ổn.', ram: 'RAM ổn.', temp: 'Nhiệt độ bình thường.', smart: 'SMART: 87% sector hỏng. Ổ sắp chết!', fan: 'Quạt tốt.', scan: 'Không có virus.' }
-    },
-    {
-      id: 'slow_pc', name: 'Máy chạy chậm như rùa', tag: 'Máy chậm', fix: 'upgrade_ssd', price: 520000, diff: 0.9,
-      say: ['Bật máy mất năm phút, mở Chrome thì đứng hình...', 'Máy mình chậm như rùa, mà mình đã dọn rác rồi!'],
-      clues: { psu: 'Điện áp ổn.', ram: 'RAM ổn, còn trống nhiều.', temp: 'Nhiệt độ bình thường.', smart: 'Ổ HDD 5400rpm, đọc 38MB/s, sức khỏe 70%.', fan: 'Quạt tốt.', scan: 'Sạch virus, nhưng khởi động có 60 ứng dụng!' }
-    },
-    {
-      id: 'virus', name: 'Máy dính virus quảng cáo', tag: 'Dính virus', fix: 'remove_virus', price: 330000, diff: 0.9,
-      say: ['Máy cứ hiện quảng cáo lạ, trình duyệt tự mở trang web!', 'Hình như máy mình bị virus, nó chậm lắm...'],
-      clues: { psu: 'Điện áp ổn.', ram: 'RAM ổn.', temp: 'CPU hơi cao (70°C) vì chạy ngầm.', smart: 'Ổ cứng tốt.', fan: 'Quạt tốt.', scan: 'Phát hiện 14 mối đe dọa (adware, miner)!' }
-    }
-  ];
+  /* repair content (tests, fixes, cases) lives in game-repair-data.js */
 
   /* ================= accessories ================= */
   const ACCESSORIES = [
@@ -394,7 +340,7 @@
   ];
 
   KG.data = {
-    SLOTS, SIZE, PARTS, USES, TESTS, FIXES, PROBLEMS, ACCESSORIES, ACC_MARGIN, REQUESTS, TYPE_INFO, PERSONAS, NAMES, SKIN, HAIR, SHIRT, PANTS,
+    SLOTS, SIZE, PARTS, USES, ACCESSORIES, ACC_MARGIN, REQUESTS, TYPE_INFO, PERSONAS, NAMES, SKIN, HAIR, SHIRT, PANTS,
     DAY, START, UPGRADES, DAILY_QUESTS, ACHIEVEMENTS, REVIEWS, LEAVE_LINES, THANKS, WORK_LINES, DONE_LINES, STORIES, EVENTS, TUTORIAL
   };
 })();

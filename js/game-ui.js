@@ -98,13 +98,14 @@
   };
 
   /* ---------- toasts and floaters ---------- */
-  UI.toast = function (text, kind) {
+  UI.toast = function (text, kind, ms) {
     const host = document.getElementById('gtoasts');
     if (!host) return;
     const t = h('div', 'gtoast ' + (kind || ''), text, host);
     while (host.children.length > 3) host.firstChild.remove();
-    setTimeout(() => t.classList.add('out'), 2600);
-    setTimeout(() => t.remove(), 3200);
+    const life = ms || 2600;
+    setTimeout(() => t.classList.add('out'), life);
+    setTimeout(() => t.remove(), life + 600);
   };
   UI.floater = function (text, wx, wy, cls) {
     const a = UI.app; if (!a) return;
@@ -355,6 +356,7 @@
     const mute = btn('', 'gbtn', () => { AU.setMuted(!AU.isMuted()); sfx('click'); refresh(); }, grid);
     const refresh = () => { mute.textContent = AU.isMuted() ? 'Âm thanh: TẮT' : 'Âm thanh: BẬT'; };
     refresh();
+    btn('Sổ tay sửa máy', 'gbtn', () => { m.close(); KG.mg.casebook(); }, grid);
     btn('Luyện tập', 'gbtn', () => { m.close(); UI.practice(); }, grid);
     btn('Hướng dẫn', 'gbtn', () => { m.close(); KG.flow.tutorial(true); }, grid);
     btn('Cách chơi', 'gbtn', () => { UI.howto(); }, grid);

@@ -204,7 +204,7 @@
       const j = c.job && c.job.state !== 'pending' ? c.job : null;
       const wait = c.state !== 'serve' || !j;
       return {
-        persona: D.PERSONAS.indexOf(c.persona), order: c.order, vip: c.vip, name: c.name, look: c.look,
+        persona: D.PERSONAS.indexOf(c.persona), order: c.order.problem ? Object.assign({}, c.order, { problem: undefined }) : c.order, vip: c.vip, name: c.name, look: c.look,
         patience: c.patience, maxPatience: c.maxPatience, slot: c.slot, wait,
         job: wait ? null : { who: j.who, kind: j.kind, dur: j.dur, prog: j.prog, sayAt: j.sayAt }
       };
@@ -214,6 +214,10 @@
     const jobs = [];
     (list || []).forEach((r) => {
       const persona = D.PERSONAS[r.persona] || D.PERSONAS[0];
+      if (r.order && r.order.type === 'repair') {
+        const cs = D.REPAIR.get(r.order.caseId);
+        if (cs) r.order.problem = cs; else r.order = KG.genOrderOf('repair', persona);
+      }
       const c = new Customer(persona, r.order, r.vip);
       c.name = r.name; c.look = r.look; c.gname = persona.label.charAt(0).toUpperCase() + persona.label.slice(1) + ' ' + r.name;
       c.patience = r.patience; c.maxPatience = r.maxPatience;

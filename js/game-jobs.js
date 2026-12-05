@@ -57,6 +57,7 @@
     else if (o.type === 'accessory') cell('Ngân sách', KG.fmt(o.budget));
     else cell('Ngân sách', KG.fmt(o.budget));
     if (D.USES[o.use]) cell('Nhu cầu', D.USES[o.use].name);
+    if (o.type === 'repair' && o.dev) cell('Thiết bị', o.dev === 'lap' ? 'Laptop' : 'Máy bàn');
     cell('Độ khó', o.diffLabel || (o.diff >= 1.2 ? 'khó' : o.diff >= 0.9 ? 'vừa' : 'dễ'));
     const pat = h('div', 'od-pat', null, m.body);
     h('span', null, 'Kiên nhẫn của khách', pat);
@@ -169,6 +170,7 @@
       if (job.kind === 'accessory') res.pick = stars === 3 ? o.idx : stars === 2 ? Math.max(0, o.idx - 1) : (o.idx < 2 ? o.idx + 1 : 0);
     }
     J.complete(cust, w, res, silent);
+    if (!silent && job.kind === 'repair' && o.problem) UI.toast('Kuro giải thích: ' + KG.mg.caseTip(o.problem), 'good', 7000);
   };
 
   /* ---------- payout ---------- */
@@ -182,6 +184,7 @@
     } else if (order.type === 'upgrade') base = (res.spent || 0) * 0.12 + 350000;
     else base = (res.spent || 0) * 0.08 + (order.use === 'itasha' ? 1000000 : 600000);
     let total = base * STAR_MULT[stars];
+    if (res && res.expense) total = Math.max(base * 0.25, total - res.expense);
     if (KG.buff('rich')) total *= 1.2;
     return Math.round(total / 1000) * 1000;
   };
@@ -203,7 +206,8 @@
     if (stars === 3) { st.star3++; KG.count('star3'); }
     KG.count(kind === 'accessory' ? 'sale' : kind === 'build' ? 'build' : kind);
     KG.count('served');
-    KG.addRep((stars === 3 ? 1.3 : stars === 2 ? 0.45 : -0.9) * (cust.vip ? 2 : 1));
+    KG.addRep((stars === 3 ? 1.3 : stars === 2 ? 0.45 : -0.9) * (cust.vip ? 2 : 1) + (res.rep || 0));
+    if (kind === 'repair' && o.caseId) KG.noteCase(o.caseId, stars);
     const xpAmt = Math.round(8 + o.diff * 6 + stars * 5);
     const wk = who === 'self' ? 'self' : who;
     const up = KG.addXp(wk, xpAmt);
