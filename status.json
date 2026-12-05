@@ -1,12 +1,12 @@
 {
-  "updated_at": "2026-12-05T18:40:00+07:00",
+  "updated_at": "2026-12-05T19:54:54+07:00",
   "agents": {
     "kuro": {
       "name": "Kuro-chan",
       "state": "working",
       "zone": "office",
-      "task": "Dựng Kuro PC World",
-      "updated_at": "2026-12-05T18:40:00+07:00"
+      "task": "Nối trạng thái thật cho Kuro PC World",
+      "updated_at": "2026-12-05T19:54:54+07:00"
     },
     "yuki": {
       "name": "Yuki",
@@ -17,6 +17,15 @@
     }
   },
   "log": [
-    { "at": "2026-12-05T18:40:00+07:00", "agent": "kuro", "text": "Mở cửa Kuro PC World" }
+    {
+      "at": "2026-12-05T18:40:00+07:00",
+      "agent": "kuro",
+      "text": "Mở cửa Kuro PC World"
+    },
+    {
+      "at": "2026-12-05T19:54:54+07:00",
+      "agent": "kuro",
+      "text": "Kuro bắt đầu nối trạng thái thật"
+    }
   ]
 }
