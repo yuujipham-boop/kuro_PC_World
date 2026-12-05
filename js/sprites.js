@@ -45,6 +45,11 @@
     }
     return atlases[key];
   }
+  const atlasesHi = {};
+  function atlasHi(key) {
+    if (!atlasesHi[key]) atlasesHi[key] = loadImg([V2.dir + key + '@2x.webp']);
+    return atlasesHi[key];
+  }
   const IDX = {};
   V2.names.forEach((n, i) => { IDX[n] = i; });
   const BREATH = [1, 2, 3, 4, 3, 2].map((n) => 'breath' + n);
@@ -67,7 +72,7 @@
     this.flip = false; this.phase = Math.random() * 6; this.walkT = 0; this.cycle = 0; this.wasWalking = false;
     this.box = [0, 0, 0, 0];
     this.pose = 'idle';
-    this.moodKey = ''; this.mood = { n: 'idle', until: 0 };
+    this.moodKey = ''; this.mood = { n: 'idle', until: 0 }; this.override = null; this.fx = []; this.bounceAt = -9;
     this.blinkAt = this.phase + rnd(2, 5); this.nextSpeak = this.phase + rnd(5, 10); this.blinkEnd = 0; this.talkUntil = 0;
     this.frameName = 'idle';
     atlas(key);
@@ -75,6 +80,12 @@
     fallbackImg(key);
   }
   Actor.prototype.speak = function (sec) { this.talkUntil = this.phase + sec; };
+    Actor.prototype.react = function (expr, sec, fx) {
+      this.override = { n: expr, until: this.phase + sec };
+      this.bounceAt = this.phase;
+      this.blinkAt = this.phase + sec;
+      (fx || []).forEach((k, i) => this.fx.push({ k, t0: this.phase + i * 0.18, x: (i - (fx.length - 1) / 2) * 12 + rnd(-4, 4) }));
+    };
   Actor.prototype.v2 = function () {
     const a = atlas(this.key);
     return a.ok ? a.img : null;
@@ -106,7 +117,7 @@
   Actor.prototype.chooseFrame = function () {
     const t = this.phase;
     if (this.walking) return 'walk' + (Math.floor((this.cycle % 1 + 1) % 1 * V2.walkFrames) + 1);
-    const e = this.mood.n;
+    const e = this.override && t < this.override.until ? this.override.n : this.mood.n;
     if (t >= this.blinkAt) { this.blinkEnd = t + 0.14; this.blinkAt = t + rnd(3, 6); }
     const closed = e === 'sleepy' || e === 'laugh';
     if (t < this.blinkEnd && !closed) return 'blink';
@@ -135,18 +146,23 @@
   Actor.prototype.draw = function (ctx, env) {
     const p = P(this.x, this.y, this.z || 0);
     this.px = p;
-    const img = this.v2();
+    let img = this.v2();
     if (!img) return this.drawLegacy(ctx, env, p);
     const S = V2.scale, t = this.phase;
+    let cw = V2.cell[0], ch = V2.cell[1];
+    if (env && env.px * S > 0.5) {
+      const hi = atlasHi(this.key);
+      if (hi.ok) { img = hi.img; cw = V2.frame[0]; ch = V2.frame[1]; }
+    }
     const name = this.chooseFrame();
     this.frameName = name;
     const i = IDX[name];
-    const cw = V2.cell[0], ch = V2.cell[1];
     const sx = (i % V2.cols) * cw, sy = Math.floor(i / V2.cols) * ch;
     this.shadow(ctx, p, this.walking ? 17 : 19);
     const fw = V2.frame[0] * S, fh = V2.frame[1] * S;
     const ax = V2.anchor[0] * S, ay = V2.anchor[1] * S;
-    const breath = this.walking ? 1 : 1 + Math.sin(t * 2.1) * 0.006;
+    const bt = t - this.bounceAt;
+    const breath = (this.walking ? 1 : 1 + Math.sin(t * 2.1) * 0.006) * (bt >= 0 && bt < 0.5 ? 1 + Math.sin(bt / 0.5 * Math.PI) * Math.exp(-bt * 3) * 0.06 : 1);
     ctx.save();
     ctx.translate(p[0], p[1]);
     ctx.scale(this.flip && this.walking ? -1 : 1, breath);
@@ -154,7 +170,30 @@
     ctx.restore();
     const hw = fw * 0.3, top = V2.headTop * S;
     this.box = [p[0] - hw, p[1] - top, hw * 2, top + 4];
-    if (!this.walking && (this.mood.n === 'sleepy')) this.zzz(ctx, p, top * 0.9, t);
+    if (!this.walking && this.frameName === 'sleepy') this.zzz(ctx, p, top * 0.9, t);
+    if (this.fx.length) this.drawFx(ctx, p, top, t);
+  };
+  Actor.prototype.drawFx = function (ctx, p, top, t) {
+    this.fx = this.fx.filter((f) => t - f.t0 < 1.5);
+    this.fx.forEach((f) => {
+      const a = t - f.t0; if (a < 0) return;
+      const k = a / 1.5, x = p[0] + f.x + Math.sin(a * 5 + f.x) * 2.5, y = p[1] - top * 0.92 - a * 20;
+      ctx.save(); ctx.globalAlpha = Math.min(1, (1 - k) * 2.2); ctx.translate(x, y);
+      ctx.lineWidth = 1.4; ctx.strokeStyle = 'rgba(60,20,70,.9)'; ctx.lineJoin = 'round';
+      if (f.k === 'heart') {
+        const s = 0.9 + Math.sin(a * 8) * 0.08; ctx.scale(s, s);
+        ctx.fillStyle = '#ff4d8d'; ctx.beginPath(); ctx.moveTo(0, 3.5); ctx.bezierCurveTo(-8, -2, -4, -8, 0, -3.5); ctx.bezierCurveTo(4, -8, 8, -2, 0, 3.5); ctx.fill(); ctx.stroke();
+      } else if (f.k === 'sweat') {
+        ctx.fillStyle = '#8fd8ff'; ctx.beginPath(); ctx.moveTo(0, -5); ctx.quadraticCurveTo(5, 1, 0, 4); ctx.quadraticCurveTo(-5, 1, 0, -5); ctx.fill(); ctx.stroke();
+      } else if (f.k === 'anger') {
+        ctx.strokeStyle = '#e8243c'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-4, -4); ctx.lineTo(-1, -1); ctx.moveTo(4, -4); ctx.lineTo(1, -1); ctx.moveTo(-4, 4); ctx.lineTo(-1, 1); ctx.moveTo(4, 4); ctx.lineTo(1, 1); ctx.stroke();
+      } else if (f.k === 'spark') {
+        ctx.fillStyle = '#ffe36b'; ctx.beginPath(); for (let i = 0; i < 8; i++) { const r = i % 2 ? 2 : 5, q = i * Math.PI / 4; ctx.lineTo(Math.cos(q) * r, Math.sin(q) * r); } ctx.closePath(); ctx.fill(); ctx.stroke();
+      } else {
+        ctx.font = '900 13px "Trebuchet MS",Arial,sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#ff5a7a'; ctx.lineWidth = 3; ctx.strokeStyle = '#fff'; ctx.strokeText('!', 0, 4); ctx.fillText('!', 0, 4);
+      }
+      ctx.restore();
+    });
   };
   Actor.prototype.poseName = function () {
     if (this.walking) return 'idle';
@@ -213,7 +252,22 @@
     this.mode = 'nap'; this.timer = 25; this.path = []; this.flip = false; this.phase = 0; this.walkT = 0;
     this.sleep = 1;
   }
+  Cat.prototype.pet = function () {
+    this.petAt = this.phase; this.petUntil = this.phase + 2;
+    if (this.mode === 'nap') { this.mode = 'sit'; this.timer = 5 + Math.random() * 4; }
+    else if (this.mode === 'sit') this.timer = Math.max(this.timer, 4);
+  };
   Cat.prototype.draw = function (ctx, env) {
+    this.drawBody(ctx, env);
+    if (this.petUntil && this.phase < this.petUntil) {
+      const p = this.px, a = this.phase - this.petAt, k = a / 2;
+      ctx.save(); ctx.globalAlpha = Math.min(1, (1 - k) * 2.5); ctx.translate(p[0], p[1] - 38 - Math.sin(Math.min(a, 0.4) / 0.4 * Math.PI) * 3);
+      ctx.font = '800 12px "Trebuchet MS", Arial, sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 3.4; ctx.lineJoin = 'round';
+      ctx.strokeStyle = '#fff'; ctx.fillStyle = '#e0457a'; ctx.strokeText('Meo~', 0, 0); ctx.fillText('Meo~', 0, 0);
+      ctx.restore();
+    }
+  };
+  Cat.prototype.drawBody = function (ctx, env) {
     const p = P(this.x, this.y, 0), t = this.phase;
     this.px = p;
     const C = ctx, fl = this.flip ? -1 : 1;
