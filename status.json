@@ -1,12 +1,12 @@
 {
-  "updated_at": "2026-12-05T19:55:12+07:00",
+  "updated_at": "2026-12-05T19:56:59+07:00",
   "agents": {
     "kuro": {
       "name": "Kuro-chan",
-      "state": "idle",
-      "zone": "cafe",
-      "task": "Nghỉ chút, chờ Onii-sama giao việc",
-      "updated_at": "2026-12-05T19:55:12+07:00"
+      "state": "working",
+      "zone": "studio",
+      "task": "Vẽ biểu cảm và dáng đi mới cho Kuro và Yuki",
+      "updated_at": "2026-12-05T19:56:59+07:00"
     },
     "yuki": {
       "name": "Yuki",
@@ -36,6 +36,11 @@
       "at": "2026-12-05T19:55:12+07:00",
       "agent": "kuro",
       "text": "Nối trạng thái thật xong"
+    },
+    {
+      "at": "2026-12-05T19:56:59+07:00",
+      "agent": "kuro",
+      "text": "Kuro bắt đầu vẽ biểu cảm mới"
     }
   ]
 }
