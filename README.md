@@ -147,6 +147,49 @@ Workflow Pages có `paths-ignore: status.json` nên commit chỉ đổi trạng 
 - Thu phóng / kéo cảnh (pinch, cuộn chuột, nút +/−), nhân vật và đồ vật bấm được, máy phát nhạc, TV, phiếu sửa chữa, khuyến mãi (xem các mục bên dưới).
 - Responsive: desktop 2 cột; iPhone dọc xếp 1 cột, cảnh tự phóng to bám theo nhân vật (nút *Toàn cảnh* / *Phóng to*).
 
+## Chế độ Chơi game (quản lý tiệm)
+
+Kuro PC World có hai chế độ, chuyển bằng hai nút dưới tiêu đề (nhớ trong `localStorage` khóa `kuro-mode`, mặc định *Chơi game*; thêm `?mode=real` hoặc `?mode=game` vào URL để ép):
+
+- **Chơi game** - mini game quản lý tiệm. Kuro và Yuki do game điều khiển.
+- **Trạng thái thật** - như cũ: nhân vật phản ánh `status.json`. Bảng "Trạng thái nhân viên" và nhật ký luôn hiển thị ở cả hai chế độ.
+
+### Cách chơi
+
+1. Mỗi **ngày** kéo dài khoảng 5,5 phút thật (giờ trong game 08:00 - 21:00, ánh sáng đổi theo giờ, thi thoảng có mưa và sự kiện nhỏ). Bấm **Mở cửa!** để bắt đầu; bấm **Tạm dừng** hoặc **Tốc độ** (x1/x2/x3) trên thanh trên cùng.
+2. **Khách** (học sinh, game thủ, streamer, otaku, bác bảo vệ... màu sắc ngẫu nhiên) vào tiệm, đứng chờ với bong bóng yêu cầu và thanh **kiên nhẫn**. Hết kiên nhẫn là họ bỏ về và để lại đánh giá xấu.
+3. **Chạm khách** để xem yêu cầu rồi chọn ai làm: **Kuro** (chuyên sửa chữa), **Yuki** (chuyên ráp PC, RGB, itasha, nâng cấp), **Mochi** (bán phụ kiện, sau khi thuê) hoặc **Onii-sama tự làm** (mini game, thời gian game dừng khi bạn làm). Nhân vật được giao việc tự đi tới bàn, có thanh tiến độ, đổi biểu cảm và lên cấp nhờ XP. Số việc làm đồng thời bị giới hạn bởi số **bàn làm việc**.
+4. Các loại yêu cầu:
+   - **Sửa máy** (không lên nguồn, màn hình xanh, quá nhiệt, quạt ồn, mất dữ liệu, chậm, virus): *chẩn đoán* bằng cách chọn phép thử (đo PSU, tháo cắm RAM, xem nhiệt độ, SMART, kiểm tra quạt, quét virus) rồi chọn cách sửa. Thử nhiều quá hoặc sửa sai sẽ bị trừ sao; một số cách sửa có thêm mini game thao tác nhanh.
+   - **Ráp PC** (văn phòng, gaming, streaming, itasha anime) và **nâng cấp**: chọn linh kiện cho từng ô (case, mainboard, CPU, tản nhiệt, RAM, card đồ họa, SSD, nguồn, RGB) theo ngân sách và nhu cầu. Có luật tương thích: **socket CPU, loại RAM (DDR4/DDR5), cỡ mainboard so với case, chiều dài card, công suất nguồn, TDP tản nhiệt**. Điểm "độ phù hợp" quyết định số sao.
+   - **Mua phụ kiện** (chuột, bàn phím, tai nghe, màn hình...): chọn món vừa túi tiền khách.
+   - **Vệ sinh máy**: mini game chạm bụi + căn nhịp bấm "DỪNG" để đi dây gọn.
+5. **Kinh tế**: tiền VND, danh tiếng (sao). Tiền công tăng theo số sao (1/2/3), khách VIP trả hơn, 3 sao có tiền boa. Cuối ngày có **tổng kết** (doanh thu, số khách, đánh giá của khách, khoảnh khắc đẹp nhất, lên cấp, nhiệm vụ).
+6. **Nâng cấp** (nút *Cửa hàng*): thêm bàn làm việc, dụng cụ tốt hơn, kho linh kiện bậc cao, đồ trang trí (biển neon, cây, poster, tủ figure, góc bánh, đồ cho mèo), quảng cáo, thuê Mochi, đào tạo Kuro/Yuki, mở loại khách mới. Nhiều thứ đổi hẳn cảnh isometric của tiệm.
+7. **Nhiệm vụ** hằng ngày, **thành tựu**, thưởng đăng nhập mỗi ngày và các **đoạn truyện** ngắn của Kuro/Yuki (nội dung trong sáng).
+8. **Lưu game**: tự lưu trong `localStorage` (khóa `kuro-game-v1`). Menu có *Xuất mã lưu* / *Nhập mã lưu* (`KURO1.<base64>.<checksum>`) để chuyển thiết bị và *Xoá dữ liệu & chơi lại* (có xác nhận). Menu cũng có nút tắt tiếng, xem lại hướng dẫn và máy phát nhạc.
+9. Âm thanh (xu, chuông cửa, thành công, thất bại, tiếng mèo) tạo bằng WebAudio, chỉ phát sau khi người chơi chạm lần đầu, theo âm lượng máy phát nhạc và nút tắt tiếng. Không dùng tài nguyên bên thứ ba nào cho game: toàn bộ hình vẽ là canvas/CSS, âm thanh là tổng hợp, nên không có giấy phép bên ngoài cần ghi nhận (mã và nội dung game phát hành theo CC0 như phần nhạc).
+
+Thử nghiệm nhanh: thêm `?gspeed=10` vào URL để chạy game nhanh gấp 10 lần (1-40).
+
+### Thêm nội dung mới
+
+Mọi nội dung là dữ liệu trong `js/game-data.js` (đối tượng `KuroGame.data`), không cần sửa logic:
+
+| Muốn thêm | Sửa mảng | Ghi chú |
+|---|---|---|
+| Linh kiện | `PARTS.<cpu\|board\|ram\|gpu\|ssd\|psu\|case\|cooler\|rgb>` | cần `id`, `name`, `price`, `tier` (bậc kho) và thuộc tính tương thích của loại đó (`socket`, `ddr`, `size`, `len`, `watts`...) |
+| Lỗi máy | `PROBLEMS` | `fix` trỏ tới một id trong `FIXES`; `clues` là lời gợi ý cho từng phép thử trong `TESTS` |
+| Phụ kiện | `ACCESSORIES` | 3 bậc giá: cơ bản, tầm trung, cao cấp |
+| Loại khách | `PERSONAS`, `REQUESTS` | `like` tăng xác suất loại yêu cầu; `req` mở khóa theo ngày hoặc nâng cấp |
+| Nâng cấp | `UPGRADES` | `cost`, `req` (điều kiện), `fx` (`speed`, `star`, `patience`, `charm` = lượng khách, `tip`, `bench`...); hiển thị trong cảnh bằng cách thêm vật vẽ có `show: () => KuroGame.has('id')` trong `js/items-d.js` |
+| Nhiệm vụ / thành tựu | `DAILY_QUESTS`, `ACHIEVEMENTS` | `evt`/`stat` là tên chỉ số đếm bằng `KG.count(...)` |
+| Đánh giá, lời thoại | `REVIEWS`, `THANKS`, `WORK_LINES`, `DONE_LINES`, `LEAVE_LINES` | chỉ là mảng câu |
+| Truyện, sự kiện | `STORIES` (theo ngày), `EVENTS` (ngẫu nhiên giữa ngày, có lựa chọn và `effect`) | `effect`: `money`, `rep`, `xp`, `buff`, `vip` |
+| Cân bằng | `DAY`, `START`, `ACC_MARGIN` | độ dài ngày, vốn ban đầu, lợi nhuận phụ kiện |
+
+Các module game (tất cả gắn vào `window.KuroGame`): `game-data.js` (nội dung), `game-core.js` (trạng thái, lưu/tải, tiền, XP, nhiệm vụ), `game-eval.js` (luật tương thích, chấm điểm, sinh đơn), `game-ui.js` (thanh trên, modal, toast), `game-customers.js` (khách, bong bóng), `game-minigames.js` (sửa máy, ráp PC, bụi, căn nhịp), `game-jobs.js` (giao việc, tiến độ, thanh toán), `game-flow.js` (ngày, sự kiện, mưa, tổng kết, chuyển chế độ), `items-d.js` (vật thể hiện theo nâng cấp).
+
 ## Sprite nhân vật (v2)
 
 Nguồn: [`assets/sprites-v2/`](assets/sprites-v2/) - khung 360×512, mỏ neo (180, 496) = điểm chạm đất, nhân vật quay sang phải (lật ngang khi đi sang trái). Bản chạy trên web là atlas nửa kích thước `assets/sprites-v2/atlas/{kuro,yuki}.webp` (+ `.png` dự phòng) và atlas đủ kích thước `{kuro,yuki}@2x.webp` nạp khi phóng to, tạo bằng `python3 tools/pack-sprites.py`.
@@ -234,6 +277,8 @@ js/items-b.js         đồ đạc: studio, sửa chữa, góc trà
 js/items-c.js         jukebox và TV sản phẩm
 js/data.js            dữ liệu mẫu (phiếu sửa chữa, khuyến mãi, slide) + vẽ slideshow
 js/audio.js           nhạc chiptune tạo bằng WebAudio + hiệu ứng âm thanh
+js/game-*.js          mini game quản lý tiệm (xem mục Chế độ Chơi game)
+js/items-d.js         đồ vật hiện theo nâng cấp của game
 js/interact.js        danh sách đồ vật tương tác (DEVICES), popup, menu nhân vật
 js/sprites.js         nhân vật (atlas v2, biểu cảm, dáng đi, dự phòng) và mèo NPC
 js/app.js             logic: đọc status.json, tìm đường, camera, bong bóng, HUD, ngày/đêm
