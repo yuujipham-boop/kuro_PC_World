@@ -1,0 +1,212 @@
+/* Kuro PC World - game state, save/load, economy helpers, quests, XP */
+(function () {
+  'use strict';
+  const KG = window.KuroGame;
+  const D = KG.data;
+  const SAVE_KEY = 'kuro-game-v1';
+
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  KG.rnd = rnd; KG.pick = pick; KG.clamp = clamp;
+
+  /* ---------- formatting ---------- */
+  KG.fmt = (n) => Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.') + 'đ';
+  KG.fmtShort = (n) => {
+    const a = Math.abs(n);
+    if (a >= 1e9) return (n / 1e9).toFixed(1).replace(/\.0$/, '') + ' tỷ';
+    if (a >= 1e6) return (n / 1e6).toFixed(a >= 1e7 ? 1 : 2).replace(/\.?0+$/, '') + ' tr';
+    if (a >= 1e3) return Math.round(n / 1e3) + 'k';
+    return String(Math.round(n));
+  };
+  KG.fmtClock = (min) => { const m = Math.floor(min); return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
+  KG.stars = (n) => '★★★★★'.slice(0, Math.round(n)) + '☆☆☆☆☆'.slice(0, 5 - Math.round(n));
+
+  /* ---------- event bus ---------- */
+  const handlers = {};
+  KG.on = (e, f) => { (handlers[e] = handlers[e] || []).push(f); };
+  KG.emit = (e, p) => { (handlers[e] || []).forEach((f) => { try { f(p); } catch (err) { console.error(err); } }); };
+
+  /* ---------- state ---------- */
+  function fresh() {
+    return {
+      v: 1, day: 1, money: D.START.money, rep: D.START.rep,
+      xp: { kuro: { lvl: 1, xp: 0 }, yuki: { lvl: 1, xp: 0 }, mochi: { lvl: 1, xp: 0 }, self: { lvl: 1, xp: 0 } },
+      upg: {},
+      stats: { repairs: 0, builds: 0, itasha: 0, upgradeJobs: 0, sales: 0, cleans: 0, served: 0, star3: 0, earned: 0, days: 0, fiveStreak: 0, upgrades: 0, pets: 0, selfJobs: 0, vips: 0, bestDay: 0 },
+      ach: {}, daily: null, login: { last: '', streak: 0 },
+      stories: {}, tutorialDone: false, mute: false,
+      today: null, phase: 'closed', reviews: [], created: Date.now()
+    };
+  }
+  let S = fresh();
+  KG.S = S;
+  KG.fresh = fresh;
+
+  function merge(dst, src) {
+    Object.keys(src).forEach((k) => {
+      if (src[k] && typeof src[k] === 'object' && !Array.isArray(src[k]) && dst[k] && typeof dst[k] === 'object') merge(dst[k], src[k]);
+      else dst[k] = src[k];
+    });
+    return dst;
+  }
+  KG.load = function () {
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (raw) { S = merge(fresh(), JSON.parse(raw)); KG.S = S; return true; }
+    } catch (e) { /* ignore */ }
+    return false;
+  };
+  let saveTimer = 0;
+  KG.save = function () {
+    try { S.savedAt = Date.now(); localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) { /* ignore */ }
+  };
+  KG.saveSoon = function () { clearTimeout(saveTimer); saveTimer = setTimeout(KG.save, 400); };
+  KG.reset = function () {
+    try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* ignore */ }
+    S = fresh(); KG.S = S; KG.emit('reset');
+  };
+  function checksum(str) { let h = 5381; for (let i = 0; i < str.length; i++) h = ((h << 5) + h + str.charCodeAt(i)) | 0; return (h >>> 0).toString(36); }
+  KG.exportCode = function () {
+    KG.save();
+    const body = btoa(unescape(encodeURIComponent(JSON.stringify(S))));
+    return 'KURO1.' + body + '.' + checksum(body);
+  };
+  KG.importCode = function (code) {
+    const m = /^KURO1\.([A-Za-z0-9+/=]+)\.([a-z0-9]+)$/.exec((code || '').trim());
+    if (!m) throw new Error('Mã không hợp lệ');
+    if (checksum(m[1]) !== m[2]) throw new Error('Mã bị lỗi (sai checksum)');
+    const obj = JSON.parse(decodeURIComponent(escape(atob(m[1]))));
+    if (!obj || obj.v !== 1 || typeof obj.money !== 'number') throw new Error('Dữ liệu không đúng định dạng');
+    S = merge(fresh(), obj); KG.S = S; KG.save(); KG.emit('reset');
+  };
+
+  /* ---------- upgrades / effects ---------- */
+  KG.has = (id) => !!S.upg[id];
+  KG.fx = (key) => D.UPGRADES.reduce((s, u) => s + (S.upg[u.id] && u.fx && u.fx[key] ? u.fx[key] : 0), 0);
+  KG.benches = () => 1 + KG.fx('bench');
+  KG.tierMax = () => Math.max(2, ...D.UPGRADES.filter((u) => S.upg[u.id] && u.fx && u.fx.tier).map((u) => u.fx.tier));
+  KG.charm = () => KG.fx('charm') + (KG.buff('rush') ? 0.9 : 0);
+  KG.upgradeCount = () => Object.keys(S.upg).length;
+  KG.buyUpgrade = function (id) {
+    const u = D.UPGRADES.find((x) => x.id === id);
+    if (!u || S.upg[id]) return false;
+    if ((u.req || []).some((r) => !S.upg[r])) return false;
+    if (S.money < u.cost) return false;
+    S.money -= u.cost; S.upg[id] = 1; S.stats.upgrades = Object.keys(S.upg).length;
+    KG.emit('upgrade', u); KG.emit('money'); checkAch(); KG.save();
+    return true;
+  };
+
+  /* ---------- buffs (timed, in game-seconds of running time) ---------- */
+  const buffs = {};
+  KG.buff = (k) => (buffs[k] || 0) > 0;
+  KG.addBuff = (k, secs) => { buffs[k] = Math.max(buffs[k] || 0, secs); KG.emit('buff', k); };
+  KG.tickBuffs = (dt) => { Object.keys(buffs).forEach((k) => { if (buffs[k] > 0) buffs[k] -= dt; }); };
+  KG.clearBuffs = () => { Object.keys(buffs).forEach((k) => delete buffs[k]); };
+  KG.buffList = () => Object.keys(buffs).filter((k) => buffs[k] > 0);
+
+  /* ---------- workers: levels, speed, stars ---------- */
+  const SPEC = {
+    kuro: { repair: 1.15, clean: 1.1, upgrade: 1.0, build: 0.92, accessory: 1.0 },
+    yuki: { repair: 0.92, clean: 1.0, upgrade: 1.05, build: 1.15, accessory: 1.05 },
+    mochi: { accessory: 1.1 },
+    self: {}
+  };
+  const SPEC_STAR = {
+    kuro: { repair: 0.12, clean: 0.08, upgrade: 0.0, build: -0.04, accessory: 0.0 },
+    yuki: { repair: -0.05, clean: 0.0, upgrade: 0.04, build: 0.12, accessory: 0.05 },
+    mochi: { accessory: 0.0 }
+  };
+  const xpNeed = (lvl) => Math.round(40 * Math.pow(lvl, 1.4));
+  KG.xpNeed = xpNeed;
+  KG.level = (w) => S.xp[w].lvl;
+  KG.speedOf = function (w, kind) {
+    let s = 1 + 0.12 * (KG.level(w) - 1) + KG.fx('speed');
+    s *= (SPEC[w] && SPEC[w][kind]) || 1;
+    if (w === 'kuro') s += KG.fx('kuroSpeed');
+    if (KG.buff('fast')) s *= 1.35;
+    if (KG.buff('slow')) s *= 0.7;
+    return s;
+  };
+  KG.starChance = function (w, kind, diff) {
+    let p = 0.3 + 0.045 * (KG.level(w) - 1) + KG.fx('star') + ((SPEC_STAR[w] && SPEC_STAR[w][kind]) || 0) - 0.1 * ((diff || 1) - 1);
+    if (w === 'kuro' && kind === 'repair') p += KG.fx('kuroStar');
+    if (w === 'yuki' && (kind === 'build' || kind === 'upgrade')) p += KG.fx('yukiStar');
+    return clamp(p, 0.05, 0.92);
+  };
+  KG.addXp = function (w, amount) {
+    const x = S.xp[w]; if (!x) return false;
+    x.xp += amount; let up = false;
+    while (x.lvl < 12 && x.xp >= xpNeed(x.lvl)) { x.xp -= xpNeed(x.lvl); x.lvl++; up = true; }
+    if (x.lvl >= 12) x.xp = Math.min(x.xp, xpNeed(12));
+    if (up) KG.emit('levelup', { who: w, lvl: x.lvl });
+    return up;
+  };
+
+  /* ---------- money / reputation ---------- */
+  KG.addMoney = function (n, why) {
+    S.money += n; if (n > 0) { S.stats.earned += n; if (S.today) S.today.revenue += n; }
+    KG.emit('money', { n, why }); checkAch();
+  };
+  KG.addRep = function (d) { S.rep = clamp(S.rep + d, 0, 100); KG.emit('rep', d); };
+  KG.repStars = () => S.rep / 20;
+  KG.partsAvail = (slot) => D.PARTS[slot].filter((p) => p.tier <= KG.tierMax());
+
+  /* ---------- unlocks ---------- */
+  KG.requestAllowed = function (r) {
+    if (!r.req) return true;
+    if (r.req.day && S.day < r.req.day) return false;
+    if (r.req.upg && !S.upg[r.req.upg]) return false;
+    return true;
+  };
+
+  /* ---------- quests & achievements ---------- */
+  function newDaily() {
+    const pool = D.DAILY_QUESTS.slice().sort(() => Math.random() - 0.5).slice(0, 3);
+    return { day: S.day, list: pool.map((q) => ({ id: q.id, n: 0, done: false })) };
+  }
+  KG.ensureDaily = function () { if (!S.daily || S.daily.day !== S.day) S.daily = newDaily(); };
+  KG.dailyList = function () {
+    KG.ensureDaily();
+    return S.daily.list.map((q) => { const d = D.DAILY_QUESTS.find((x) => x.id === q.id); return Object.assign({}, d, q, { nTarget: d.n }); });
+  };
+  KG.count = function (evt, n) {
+    KG.ensureDaily();
+    S.daily.list.forEach((q) => {
+      const def = D.DAILY_QUESTS.find((d) => d.id === q.id);
+      if (!def || q.done || def.evt !== evt) return;
+      q.n += n == null ? 1 : n;
+      if (q.n >= def.n) { q.done = true; q.n = def.n; KG.addMoney(def.reward, 'quest'); KG.emit('quest', def); }
+    });
+    KG.emit('count', evt);
+  };
+  function checkAch() {
+    D.ACHIEVEMENTS.forEach((a) => {
+      if (S.ach[a.id]) return;
+      if ((S.stats[a.stat] || 0) >= a.n) {
+        S.ach[a.id] = 1;
+        if (a.reward.money) { S.money += a.reward.money; S.stats.earned += a.reward.money; }
+        if (a.reward.rep) S.rep = clamp(S.rep + a.reward.rep, 0, 100);
+        KG.emit('achievement', a); KG.emit('money'); KG.emit('rep');
+      }
+    });
+  }
+  KG.checkAch = checkAch;
+  KG.achProgress = (a) => Math.min(a.n, S.stats[a.stat] || 0);
+
+  /* ---------- login bonus ---------- */
+  KG.loginBonus = function () {
+    const d = new Date();
+    const key = d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+    if (S.login.last === key) return null;
+    const y = new Date(Date.now() - 86400000);
+    const yk = y.getFullYear() + '-' + (y.getMonth() + 1) + '-' + (y.getDate());
+    S.login.streak = S.login.last === yk ? S.login.streak + 1 : 1;
+    S.login.last = key;
+    const bonus = 50000 + 25000 * Math.min(S.login.streak, 8);
+    S.money += bonus;
+    KG.save();
+    return { bonus, streak: S.login.streak };
+  };
+})();
