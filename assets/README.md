@@ -7,13 +7,16 @@
 | `kuro.svg`, `yuki.svg` | Tranh vector dự phòng, chỉ dùng khi không tải được sprite |
 | `favicon.svg` | Biểu tượng tab |
 
-## Ánh xạ trạng thái → sprite
+## Sprite v2 (đang dùng)
 
-- `working` → `*-work`
-- `thinking` → `*-think`
-- `idle` / quá 6 giờ / đang ở góc trà → `*-tea` (Kuro có ghế đẩu sẵn trong ảnh; Yuki ngồi trên ghế đệm trong cảnh)
-- `done` → `*-idle`
-- đang đi → `*-idle` với hiệu ứng nhún bước, lật ngang theo hướng đi
+| Thư mục / file | Nội dung |
+|---|---|
+| `sprites-v2/frames/{kuro,yuki}/` | Khung gốc 360×512 RGBA, mỏ neo (180, 496): 10 biểu cảm, `idle-breath-1..4`, `walk-1..12` |
+| `sprites-v2/atlas/{kuro,yuki}.webp/.png` | Atlas nửa kích thước (7 cột × 4 hàng, ô 180×256) nạp bởi trang; tạo bằng `tools/pack-sprites.py` |
+| `sprites-v2/manifest.json` | Mô tả khung, mỏ neo, thông số bước đi |
+| `sprites-v2/rig/`, `walk-v1-rejected/` | Rig và dáng đi cũ (bị loại), giữ để tham khảo; dáng đi mới do `tools/walk/` tạo |
+
+Tư thế v1 bên dưới chỉ còn là dự phòng khi atlas v2 không tải được (và icon HUD vẫn lấy từ `sprites/*-icon`).
 
 ## Cách thay bằng ảnh riêng
 

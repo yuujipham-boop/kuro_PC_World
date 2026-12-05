@@ -20,7 +20,7 @@ Không có backend, không cần build: chỉ HTML + CSS + JS thuần, chạy tr
 | `sales`   | Quầy bán hàng   | Quầy thu ngân, kệ PC / laptop                             |
 | `studio`  | Studio MV       | Bàn dựng nhạc/MV, 2 màn hình, tai nghe, đèn softbox        |
 | `office`  | Văn phòng       | Bàn giấy tờ, bảng kế hoạch, tủ sách                        |
-| `cafe`    | Góc trà         | Bàn trà, ghế, xe trà – nơi nhân vật ngồi nghỉ              |
+| `cafe`    | Góc trà         | Bàn trà, ghế, xe trà – nơi nhân vật đứng nghỉ              |
 
 Zone không hợp lệ (ví dụ `"moon"`) sẽ **tự động rơi về `office`**.
 
@@ -50,7 +50,7 @@ Zone không hợp lệ (ví dụ `"moon"`) sẽ **tự động rơi về `office
 
 ### Quy tắc hiển thị
 
-- `state = idle` **hoặc** `updated_at` của agent cũ hơn **6 giờ** → nhân vật đi về **góc trà**, ngồi uống trà, có hiệu ứng hơi nóng và `zzz` (bong bóng thoại đổi thành "Zzz…" nếu do quá hạn).
+- `state = idle` **hoặc** `updated_at` của agent cũ hơn **6 giờ** → nhân vật đi về **góc trà**, đứng cạnh bàn trà (lúc cười, lúc buồn ngủ + `zzz`; bong bóng thoại đổi thành "Zzz…" nếu do quá hạn).
 - Các trạng thái khác → nhân vật đi bộ (tìm đường tránh đồ đạc) đến `zone` rồi làm việc; `thinking` có dấu "…", `done` có bong bóng xanh nhạt.
 - Mọi giờ hiển thị theo **Asia/Saigon (UTC+7)**, ví dụ "5 phút trước (18:40 · 05/12)".
 - Nhấn vào nhân vật (hoặc thẻ trạng thái / bong bóng) để xem chi tiết.
@@ -128,26 +128,40 @@ Tham số URL dùng để thử:
 - Cửa hàng 2 tầng thấp (sàn Studio MV nâng cao, có cầu thang + lan can), mặt tiền kính nhìn ra phố mưa: biển neon **KURO PC** nhấp nháy, đèn đường, vũng nước phản chiếu, người đi đường cầm ô.
 - 5 khu vực chi tiết: Bàn sửa chữa, Quầy bán hàng (tủ kính linh kiện, kệ laptop, PC RGB, PC showcase anime, quầy thu ngân), Studio MV (3 màn hình timeline/waveform, mic, tai nghe, LED cube), Văn phòng (bảng kanban Sắp/Đang/Xong, đồng hồ treo tường chạy giờ Sài Gòn thật), Góc trà (bàn tròn, ấm trà, tủ bánh, mèo đen đi dạo và ngủ).
 - Nút **Mưa** (mưa phố, kính cửa sổ, gợn nước); lựa chọn được nhớ trong `localStorage`.
-- Nhân vật là sprite PNG/WebP chibi (xem bên dưới): làm việc, suy nghĩ, ngồi uống trà (+ `zzz`), đi bộ nhún bước và lật theo hướng đi.
+- Nhân vật là sprite chibi v2 (xem bên dưới): biểu cảm theo trạng thái, chớp mắt ngẫu nhiên, mấp máy khi nói, thở nhẹ khi đứng, đi bộ nhìn theo hướng đi (chân không trượt).
+- Bong bóng thoại nhỏ gọn, đuôi bám đỉnh đầu nhân vật, co giãn theo zoom và bám theo khi nhân vật đi.
 - Bảng HUD (trạng thái, công việc, khu vực, "cập nhật X phút trước"), nhật ký cuộn tối đa 20 dòng; bấm nhân vật (trên cảnh hoặc HUD) để xem chi tiết.
 - Hiệu năng: lớp tĩnh (sàn, tường, đồ đạc) được "nướng" sẵn vào canvas, mỗi khung hình chỉ vẽ lại phần chuyển động; tự giảm xuống 30 fps nếu máy yếu.
 - Responsive: desktop 2 cột; iPhone dọc xếp 1 cột, cảnh tự phóng to bám theo nhân vật (nút *Toàn cảnh* / *Phóng to*).
 
-## Sprite nhân vật
+## Sprite nhân vật (v2)
 
-Mỗi nhân vật có 4 tư thế + 1 icon trong [`assets/sprites/`](assets/sprites/) (WebP là bản chính, PNG là bản dự phòng):
+Nguồn: [`assets/sprites-v2/`](assets/sprites-v2/) - khung 360×512, mỏ neo (180, 496) = điểm chạm đất, nhân vật quay sang phải (lật ngang khi đi sang trái). Bản chạy trên web là atlas nửa kích thước `assets/sprites-v2/atlas/{kuro,yuki}.webp` (+ `.png` dự phòng), tạo bằng `python3 tools/pack-sprites.py`.
 
-| Trạng thái trong `status.json` | Sprite |
+| Trạng thái trong `status.json` | Biểu cảm (`js/sprites.js`, bảng `MOODS`) |
 |---|---|
-| `working` | `{kuro,yuki}-work` |
-| `thinking` | `{kuro,yuki}-think` |
-| `idle` hoặc quá 6 giờ không cập nhật (ngồi ở góc trà) | `{kuro,yuki}-tea` (Kuro có sẵn ghế đẩu trong ảnh; Yuki ngồi trên ghế đệm hồng đặt trong cảnh) |
-| `done` | `{kuro,yuki}-idle` |
-| đang đi | `*-idle` + nhún/bước và lật ngang theo hướng đi |
+| `working` | `focus`, thỉnh thoảng `happy` (hiếm: `pout` / `embarrassed`) |
+| `thinking` | `focus` / `surprised` |
+| `done` | `laugh` / `happy` |
+| `idle` (ở góc trà) | `idle` (vòng thở 0-1-2-3-2-1 @ 4 fps) / `happy` / `sleepy`; quá 6 giờ thì chủ yếu `sleepy` + `zzz` |
+| mọi trạng thái | chớp mắt ngẫu nhiên mỗi 3–6 s; khung `talk` xen kẽ khi có bong bóng mới (và thỉnh thoảng) |
+| đang đi | `walk1..12` (xem dưới) |
 
-`{kuro,yuki}-icon` dùng cho thẻ HUD và cửa sổ chi tiết. Ảnh cao 256 px (≈ 2,5 lần kích thước hiển thị), mỗi file ~11–14 KB.
+Tính cách: Kuro hay `pout`, Yuki hay `embarrassed`.
 
-Để thay sprite: ghi đè các file cùng tên trong `assets/sprites/` (nền trong suốt, cắt sát nhân vật, chân chạm đáy ảnh, cùng tỉ lệ vẽ giữa các tư thế). Chiều cao hiển thị chỉnh bằng `displayH` trong `js/config.js` (mặc định 100 px ≈ 1,5 ô sàn). Nếu không tải được sprite, trang tự dùng tranh SVG dự phòng `assets/kuro.svg` / `assets/yuki.svg`.
+### Dáng đi
+
+12 khung `walk-N` nhìn theo hướng đi (3/4 sang ngang), chân luân phiên có tư thế qua, gối gập khi nhấc chân, tay vung ngược chân, nhún hông 8 px, tóc / váy / đuôi / tai trễ nhịp. Quãng đường mỗi chu kỳ (`strideCyclePx`: Kuro 120, Yuki 150, ở tỉ lệ sprite 1) được dùng để tính pha bước từ **quãng đường đã đi** nên chân đứng yên trên đất (không trượt); tốc độ đi `SPEED` = 1,2 ô/s trong `js/app.js`.
+
+Dáng đi được dựng lại bằng rig trong [`tools/walk/`](tools/walk/): ảnh nghiêng AI vẽ (`src/*-side.jpg`) → tách nền (`matte.py`) → bỏ chân/tay → chân dựng bằng IK 2 xương, vẽ lại như ống thon có texture lấy từ ảnh (tất/vớ đúng theo trang phục), giày cắt từ ảnh và xoay theo bàn chân, tay cắt rời và vung quanh vai. Chạy lại bằng `tools/walk/build.sh` rồi `python3 tools/pack-sprites.py` (cần Pillow, numpy, scipy, opencv-python-headless).
+
+### Bong bóng thoại
+
+Rộng ≈ 1,45 × chiều cao nhân vật trên màn hình (kẹp 76–150 px), chữ 9,5–12,5 px, tối đa 2 dòng; đuôi bám đỉnh đầu (`headTop · spriteScale`, trừ 4 px), được tính lại mỗi khung hình và kẹp trong khung nhìn. `spriteScale` = `v2.scale` trong `js/config.js`.
+
+### Sprite v1 và icon
+
+`assets/sprites/{kuro,yuki}-icon` vẫn dùng cho thẻ HUD và cửa sổ chi tiết. Các tư thế v1 (`idle/work/tea/think`) chỉ còn là dự phòng nếu atlas v2 không tải được; nếu cả hai lỗi, trang dùng tranh SVG `assets/kuro.svg` / `assets/yuki.svg`.
 
 Xem thêm [`assets/README.md`](assets/README.md).
 
@@ -162,9 +176,11 @@ js/parts.js           linh kiện dùng chung (màn hình động, PC RGB, cây,
 js/world.js           bố cục, sàn, tường, mặt tiền + phố mưa, trần, đồng hồ, bake + render
 js/items-a.js         đồ đạc: văn phòng, quầy bán hàng, biển neon
 js/items-b.js         đồ đạc: studio, sửa chữa, góc trà
-js/sprites.js         nhân vật (sprite, hoạt ảnh, dự phòng SVG) và mèo NPC
+js/sprites.js         nhân vật (atlas v2, biểu cảm, dáng đi, dự phòng) và mèo NPC
 js/app.js             logic: đọc status.json, tìm đường, camera, bong bóng, HUD, ngày/đêm
-assets/sprites/       sprite nhân vật (webp + png)
+assets/sprites/       icon + sprite v1 (dự phòng)
+assets/sprites-v2/    khung nhân vật 360×512, atlas web, rig cũ
+tools/                pack-sprites.py và rig dáng đi (tools/walk)
 assets/               tranh SVG dự phòng, favicon
 status.json           trạng thái realtime (agent ghi file này)
 scripts/set-status.mjs  cập nhật status.json qua GitHub API

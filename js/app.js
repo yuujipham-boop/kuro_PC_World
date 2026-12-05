@@ -107,7 +107,7 @@
     const ps = order.map((k) => chars[k]).filter((c) => c.px);
     if (!ps.length) return;
     const xs = ps.map((c) => c.px[0]), ys = ps.map((c) => c.px[1]);
-    const x0 = Math.min(...xs) - 70, x1 = Math.max(...xs) + 70, y0 = Math.min(...ys) - 150, y1 = Math.max(...ys) + 40;
+    const x0 = Math.min(...xs) - 80, x1 = Math.max(...xs) + 80, y0 = Math.min(...ys) - 175, y1 = Math.max(...ys) + 40;
     const fitS = Math.min(wrapW / (x1 - x0), wrapH / (y1 - y0));
     const minS = Math.max(baseScale * 1.15, wrapH / G.H * 0.98);
     const target = Math.max(minS, Math.min(baseScale * ZOOM, fitS));
@@ -207,13 +207,11 @@
   }
 
   function retarget(ch, eff, slots) {
-    const mode = eff.resting ? 'sit' : 'stand';
-    const k = eff.zone + ':' + mode;
+    const mode = 'stand';
+    const k = eff.zone + ':' + (eff.resting ? 'rest' : 'work');
     const slot = slots[k] = (slots[k] == null ? 0 : slots[k] + 1);
     const sp = W.SPOTS[eff.zone];
-    let spot;
-    if (mode === 'sit') spot = sp.sitBy[ch.key] || sp.sit[Math.min(slot, sp.sit.length - 1)];
-    else spot = sp.stand[Math.min(slot, sp.stand.length - 1)];
+    const spot = (eff.resting && sp.sitBy && sp.sitBy[ch.key]) || sp.stand[Math.min(slot, sp.stand.length - 1)];
     const sig = k + ':' + spot.join(',');
     if (ch.sig === sig) return;
     ch.sig = sig;
@@ -236,13 +234,14 @@
       const ch = chars[key];
       const eff = effective(key, (data.agents || {})[key], data.updated_at);
       ch.eff = eff;
-      ch.state = eff.state; ch.resting = eff.resting;
+      ch.state = eff.state; ch.resting = eff.resting; ch.stale = eff.stale;
       retarget(ch, eff, slots);
       labelOcc[eff.zone] = true;
       ch.bubble.className = 'bubble ' + eff.state;
       ch.bState.textContent = eff.stale && eff.rawState !== 'idle' ? 'Ngủ gật' : STATE_SHORT[eff.state];
       let text = eff.task || '…';
       if (eff.stale) text = 'Zzz… lâu rồi chưa có việc mới';
+      if (ch.bText.textContent !== text) ch.speak(3.4);
       ch.bText.textContent = text;
       ch.bw = 0;
     });
@@ -251,7 +250,7 @@
   }
 
   /* ---------- movement + rendering loop ---------- */
-  const SPEED = 2.4;
+  const SPEED = 1.2;
   let lastT = performance.now();
   let lowFx = qs.get('low') === '1', frameEma = 0, slowFrames = 0;
   const TARGET_DT = 1000 / 58;
@@ -260,8 +259,9 @@
   let tclock = 0;
 
   function stepChar(ch, dt) {
-    let vx = 0, vy = 0;
+    let vx = 0, vy = 0, moved = 0;
     if (ch.path.length) {
+      const p0 = R.P(ch.x, ch.y, 0);
       let step = SPEED * dt;
       while (step > 0 && ch.path.length) {
         const [tx, ty] = ch.path[0];
@@ -270,14 +270,15 @@
         if (dist <= step) { ch.x = tx; ch.y = ty; ch.path.shift(); step -= dist; vx = dx; vy = dy; }
         else { ch.x += (dx / dist) * step; ch.y += (dy / dist) * step; step = 0; vx = dx; vy = dy; }
       }
+      const p1 = R.P(ch.x, ch.y, 0);
+      moved = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]);
       if (!ch.path.length) {
         ch.walking = false;
-        ch.sitting = !!ch.target && ch.target.mode === 'sit';
         ch.walkT = 0;
       }
     }
     ch.z = W.zAt(ch.x, ch.y);
-    ch.update(dt, vx, vy);
+    ch.update(dt, vx, vy, moved);
   }
 
   function drawLabels(ctx) {
@@ -341,33 +342,46 @@
 
   function placeBubbles() {
     const cw = wrapW, chh = wrapH;
-    const rects = [];
+    const items = [];
     order.forEach((key) => {
       const ch = chars[key];
       if (!ch.px) return;
       const b = ch.bubble;
+      const charH = CFG.v2.headTop * CFG.v2.scale * scale;
+      const bw = Math.round(Math.max(76, Math.min(150, charH * 1.45, cw - 12)) * 2) / 2;
+      const fs = Math.round(Math.max(9.5, Math.min(12.5, charH * 0.115)) * 4) / 4;
+      if (ch.bwSet !== bw || ch.bfSet !== fs) {
+        ch.bwSet = bw; ch.bfSet = fs;
+        b.style.setProperty('--bw', bw + 'px');
+        b.style.setProperty('--bf', fs + 'px');
+        ch.bw = 0;
+      }
       if (!ch.bw) { ch.bw = b.offsetWidth; ch.bh = b.offsetHeight; }
       const ax = ch.px[0] * scale + camTx;
-      const ay = ch.headTop() * scale + camTy;
-      let left = Math.max(ch.bw / 2 + 4, Math.min(cw - ch.bw / 2 - 4, ax));
-      let top = Math.max(ch.bh + 6, ay - 8);
-      rects.push({ ch, left, top, ax });
+      const ay = ch.headTop() * scale + camTy - 4;
+      items.push({ ch, ax, left: ax, bottom: ay - 6 });
     });
-    rects.sort((a, b) => a.top - b.top);
-    for (let i = 0; i < rects.length; i++) {
-      for (let j = 0; j < i; j++) {
-        const A = rects[i], B = rects[j];
-        const overlapX = Math.abs(A.left - B.left) < (A.ch.bw + B.ch.bw) / 2 + 4;
-        const overlapY = Math.abs(A.top - B.top) < Math.max(A.ch.bh, B.ch.bh) + 6;
-        if (overlapX && overlapY) {
-          if (A.top >= B.top) A.top = B.top - B.ch.bh - 8;
+    const half = (o) => o.ch.bw / 2;
+    items.forEach((o) => { o.left = Math.max(half(o) + 4, Math.min(cw - half(o) - 4, o.ax)); });
+    items.sort((a, b) => a.left - b.left);
+    for (let i = 1; i < items.length; i++) {
+      const A = items[i - 1], B = items[i];
+      const ox = (half(A) + half(B) + 4) - (B.left - A.left);
+      const oy = Math.abs(A.bottom - B.bottom) < Math.max(A.ch.bh, B.ch.bh) + 4;
+      if (ox > 0 && oy) {
+        const sh = ox / 2;
+        A.left = Math.max(half(A) + 4, A.left - sh);
+        B.left = Math.min(cw - half(B) - 4, B.left + sh);
+        if ((half(A) + half(B) + 4) - (B.left - A.left) > 0) {
+          const hi = A.bottom <= B.bottom ? A : B, lo = hi === A ? B : A;
+          hi.bottom = lo.bottom - lo.ch.bh - 10;
         }
       }
     }
-    rects.forEach((o) => {
-      o.top = Math.max(o.ch.bh + 2, o.top);
-      o.ch.bubble.style.transform = 'translate(' + (o.left - o.ch.bw / 2).toFixed(1) + 'px,' + (o.top - o.ch.bh).toFixed(1) + 'px)';
-      o.ch.bubble.style.setProperty('--tail', Math.max(-o.ch.bw / 2 + 14, Math.min(o.ch.bw / 2 - 14, o.ax - o.left)).toFixed(1) + 'px');
+    items.forEach((o) => {
+      const bottom = Math.max(o.ch.bh + 4, Math.min(chh - 4, o.bottom));
+      o.ch.bubble.style.transform = 'translate(' + (o.left - o.ch.bw / 2).toFixed(1) + 'px,' + (bottom - o.ch.bh).toFixed(1) + 'px)';
+      o.ch.bubble.style.setProperty('--tail', Math.max(-o.ch.bw / 2 + 12, Math.min(o.ch.bw / 2 - 12, o.ax - o.left)).toFixed(1) + 'px');
     });
   }
 

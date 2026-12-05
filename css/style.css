@@ -72,18 +72,19 @@ body {
 /* avatars */
 /* bubbles */
 .bubble {
-  position: absolute; left: 0; top: 0; max-width: 176px; pointer-events: auto; cursor: pointer;
-  background: #fff; color: #2a2147; border: 2px solid var(--c, #ff4da6); border-radius: 12px;
-  padding: 4px 9px 5px; font-size: 12px; line-height: 1.3; box-shadow: 0 4px 14px rgba(10, 4, 40, .35);
-  transition: opacity .25s;
+  --bw: 120px; --bf: 11px;
+  position: absolute; left: 0; top: 0; width: var(--bw); pointer-events: auto; cursor: pointer;
+  background: #fff; color: #2a2147; border: 1.5px solid var(--c, #ff4da6); border-radius: 10px;
+  padding: 3px 7px 4px; font-size: var(--bf); line-height: 1.25; box-shadow: 0 3px 10px rgba(10, 4, 40, .35);
+  box-sizing: border-box; will-change: transform;
 }
 .bubble::after {
-  content: ""; position: absolute; top: 100%; left: calc(50% + var(--tail, 0px)); width: 9px; height: 9px;
-  background: #fff; border-right: 2px solid var(--c, #ff4da6); border-bottom: 2px solid var(--c, #ff4da6);
-  transform: translate(-50%, -5px) rotate(45deg);
+  content: ""; position: absolute; top: 100%; left: calc(50% + var(--tail, 0px)); width: 8px; height: 8px;
+  background: #fff; border-right: 1.5px solid var(--c, #ff4da6); border-bottom: 1.5px solid var(--c, #ff4da6);
+  transform: translate(-50%, -4px) rotate(45deg);
 }
-.bubble .b-state { display: block; font-size: 9.5px; font-weight: 800; letter-spacing: .3px; text-transform: uppercase; color: var(--c); filter: brightness(.78); }
-.bubble .b-text { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; word-break: break-word; }
+.bubble .b-state { display: block; font-size: .8em; font-weight: 800; letter-spacing: .3px; text-transform: uppercase; color: var(--c); filter: brightness(.78); }
+.bubble .b-text { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; word-break: break-word; }
 .bubble.thinking .b-text::after { content: " …"; animation: dots 1.4s steps(4) infinite; }
 @keyframes dots { 0% { opacity: .2; } 100% { opacity: 1; } }
 .bubble.done { background: #f1fff4; }
@@ -147,7 +148,6 @@ body {
   .clock { font-size: 11px; }
   .clock b { font-size: 13px; }
   .feed { max-height: 260px; }
-  .bubble { font-size: 11px; max-width: 150px; padding: 3px 7px 4px; }
 }
 @media (max-width: 430px) {
   .top-right .clock span.d { display: none; }

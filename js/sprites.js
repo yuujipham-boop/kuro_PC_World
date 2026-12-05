@@ -35,17 +35,127 @@
 
   const POSES = ['idle', 'work', 'tea', 'think'];
 
+  /* ---------- sprites v2: expression + walk atlas ---------- */
+  const V2 = CFG.v2;
+  const atlases = {};
+  function atlas(key) {
+    if (!atlases[key]) {
+      const base = V2.dir + key;
+      atlases[key] = loadImg([base + '.webp', base + '.png']);
+    }
+    return atlases[key];
+  }
+  const IDX = {};
+  V2.names.forEach((n, i) => { IDX[n] = i; });
+  const BREATH = [1, 2, 3, 4, 3, 2].map((n) => 'breath' + n);
+  const rnd = (a, b) => a + Math.random() * (b - a);
+
+  const MOODS = {
+    working: [['focus', 6, 4, 8], ['happy', 1.6, 1.4, 2.2], ['pout', 0.4, 1.2, 1.8], ['embarrassed', 0.3, 1.2, 1.8]],
+    thinking: [['focus', 5, 3, 6], ['surprised', 1.8, 1.0, 1.6], ['embarrassed', 0.3, 1.2, 1.8]],
+    done: [['laugh', 3, 2, 3.2], ['happy', 3, 2.5, 4], ['embarrassed', 0.6, 1.5, 2.2]],
+    idle: [['idle', 3, 3, 6], ['happy', 3, 3, 5], ['sleepy', 2, 4, 7], ['embarrassed', 0.4, 1.4, 2], ['pout', 0.4, 1.4, 2]],
+    stale: [['sleepy', 6, 5, 9], ['idle', 2, 2, 4]]
+  };
+  const PERSONALITY = { kuro: { pout: 2.5, embarrassed: 1 }, yuki: { pout: 0.3, embarrassed: 2.2 } };
+
   /* ---------- character actor ---------- */
   function Actor(key, cfg) {
     this.key = key; this.cfg = cfg;
     this.x = 0; this.y = 0; this.px = [0, 0];
-    this.walking = false; this.sitting = false; this.state = 'idle'; this.resting = false;
-    this.flip = false; this.phase = Math.random() * 6; this.walkT = 0;
+    this.walking = false; this.sitting = false; this.state = 'idle'; this.resting = false; this.stale = false;
+    this.flip = false; this.phase = Math.random() * 6; this.walkT = 0; this.cycle = 0; this.wasWalking = false;
     this.box = [0, 0, 0, 0];
     this.pose = 'idle';
-    POSES.forEach((p) => pose(key, p));
+    this.moodKey = ''; this.mood = { n: 'idle', until: 0 };
+    this.blinkAt = this.phase + rnd(2, 5); this.nextSpeak = this.phase + rnd(5, 10); this.blinkEnd = 0; this.talkUntil = 0;
+    this.frameName = 'idle';
+    atlas(key);
+    ['idle', 'tea', 'work', 'think'].forEach((p) => pose(key, p));
     fallbackImg(key);
   }
+  Actor.prototype.speak = function (sec) { this.talkUntil = this.phase + sec; };
+  Actor.prototype.v2 = function () {
+    const a = atlas(this.key);
+    return a.ok ? a.img : null;
+  };
+  Actor.prototype.nextMood = function () {
+    const k = this.stale ? 'stale' : this.state;
+    const pers = PERSONALITY[this.key] || {};
+    const opts = (MOODS[k] || MOODS.idle).filter((o) => o[0] !== this.mood.n || this.mood.until === 0);
+    const ws = opts.map((o) => o[1] * (pers[o[0]] || 1));
+    let r = Math.random() * ws.reduce((a, b) => a + b, 0), pick = opts[0];
+    for (let i = 0; i < opts.length; i++) { r -= ws[i]; if (r <= 0) { pick = opts[i]; break; } }
+    this.mood = { n: pick[0], until: this.phase + rnd(pick[2], pick[3]) };
+  };
+  Actor.prototype.update = function (dt, vx, vy, moved) {
+    this.phase += dt;
+    const key = this.state + (this.stale ? '!' : '');
+    if (key !== this.moodKey) { this.moodKey = key; this.mood = { n: '', until: 0 }; this.nextMood(); }
+    else if (this.phase >= this.mood.until) this.nextMood();
+    if (this.walking) {
+      if (!this.wasWalking) this.cycle = 0;
+      this.walkT += dt;
+      this.cycle += (moved || 0) / (this.cfg.strideCyclePx * V2.scale);
+      const sx = (vx - vy);
+      if (Math.abs(sx) > 0.05) this.flip = sx < 0;
+    }
+    if (!this.walking && this.phase >= this.nextSpeak) { this.speak(rnd(1.6, 2.6)); this.nextSpeak = this.phase + rnd(10, 20); }
+    this.wasWalking = this.walking;
+  };
+  Actor.prototype.chooseFrame = function () {
+    const t = this.phase;
+    if (this.walking) return 'walk' + (Math.floor((this.cycle % 1 + 1) % 1 * V2.walkFrames) + 1);
+    const e = this.mood.n;
+    if (t >= this.blinkAt) { this.blinkEnd = t + 0.14; this.blinkAt = t + rnd(3, 6); }
+    const closed = e === 'sleepy' || e === 'laugh';
+    if (t < this.blinkEnd && !closed) return 'blink';
+    if (t < this.talkUntil && e !== 'sleepy' && Math.floor(t * 5.5) % 2 === 0) return 'talk';
+    if (e === 'idle') return BREATH[Math.floor(t * V2.breathFps) % BREATH.length];
+    return e;
+  };
+  Actor.prototype.shadow = function (ctx, p, sw) {
+    const g = ctx.createRadialGradient(p[0], p[1] + 1, 1, p[0], p[1] + 1, sw);
+    g.addColorStop(0, 'rgba(14,6,34,.5)'); g.addColorStop(1, 'rgba(14,6,34,0)');
+    ctx.save(); ctx.translate(p[0], p[1] + 1); ctx.scale(1, 0.42); ctx.translate(-p[0], -p[1] - 1);
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p[0], p[1] + 1, sw, 0, 7); ctx.fill(); ctx.restore();
+  };
+  Actor.prototype.zzz = function (ctx, p, h, t) {
+    ctx.save();
+    ctx.font = '800 11px "Trebuchet MS", Arial, sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 2.4; ctx.lineJoin = 'round';
+    for (let i = 0; i < 3; i++) {
+      const q = ((t * 0.32 + i / 3) % 1);
+      ctx.globalAlpha = Math.sin(q * Math.PI);
+      ctx.strokeStyle = '#5a4aa0'; ctx.fillStyle = '#fff';
+      const zx = p[0] + 16 + q * 14, zy = p[1] - h - 2 - q * 22, s = i === 1 ? 1.2 : 0.95;
+      ctx.save(); ctx.translate(zx, zy); ctx.scale(s, s); ctx.strokeText('z', 0, 0); ctx.fillText('z', 0, 0); ctx.restore();
+    }
+    ctx.restore();
+  };
+  Actor.prototype.draw = function (ctx, env) {
+    const p = P(this.x, this.y, this.z || 0);
+    this.px = p;
+    const img = this.v2();
+    if (!img) return this.drawLegacy(ctx, env, p);
+    const S = V2.scale, t = this.phase;
+    const name = this.chooseFrame();
+    this.frameName = name;
+    const i = IDX[name];
+    const cw = V2.cell[0], ch = V2.cell[1];
+    const sx = (i % V2.cols) * cw, sy = Math.floor(i / V2.cols) * ch;
+    this.shadow(ctx, p, this.walking ? 17 : 19);
+    const fw = V2.frame[0] * S, fh = V2.frame[1] * S;
+    const ax = V2.anchor[0] * S, ay = V2.anchor[1] * S;
+    const breath = this.walking ? 1 : 1 + Math.sin(t * 2.1) * 0.006;
+    ctx.save();
+    ctx.translate(p[0], p[1]);
+    ctx.scale(this.flip && this.walking ? -1 : 1, breath);
+    ctx.drawImage(img, sx, sy, cw, ch, -ax, -ay, fw, fh);
+    ctx.restore();
+    const hw = fw * 0.3, top = V2.headTop * S;
+    this.box = [p[0] - hw, p[1] - top, hw * 2, top + 4];
+    if (!this.walking && (this.mood.n === 'sleepy')) this.zzz(ctx, p, top * 0.9, t);
+  };
   Actor.prototype.poseName = function () {
     if (this.walking) return 'idle';
     if (this.sitting) return 'tea';
@@ -53,14 +163,6 @@
     if (this.state === 'thinking') return 'think';
     if (this.state === 'done') return 'idle';
     return this.resting ? 'tea' : 'idle';
-  };
-  Actor.prototype.update = function (dt, vx, vy) {
-    this.phase += dt;
-    if (this.walking) {
-      this.walkT += dt;
-      const sx = (vx - vy);
-      if (Math.abs(sx) > 0.05) this.flip = sx < 0;
-    }
   };
   Actor.prototype.drawable = function () {
     const want = this.poseName();
@@ -74,76 +176,36 @@
     if (failed && fb.ok) return { rec: fb, fb: true };
     return null;
   };
-  Actor.prototype.draw = function (ctx, env) {
-    const p = P(this.x, this.y, this.z || 0);
-    this.px = p;
+  /* v1 single-pose sprites: used only until the v2 atlas has loaded (or if it fails) */
+  Actor.prototype.drawLegacy = function (ctx, env, p) {
     const t = this.phase, c = this.cfg;
     const H = c.displayH;
     const d = this.drawable();
-    // soft ground shadow
-    const sw = this.sitting ? 22 : 19;
-    const g = ctx.createRadialGradient(p[0], p[1] + 1, 1, p[0], p[1] + 1, sw);
-    g.addColorStop(0, 'rgba(14,6,34,.5)'); g.addColorStop(1, 'rgba(14,6,34,0)');
-    ctx.save(); ctx.translate(p[0], p[1] + 1); ctx.scale(1, 0.42); ctx.translate(-p[0], -p[1] - 1);
-    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p[0], p[1] + 1, sw, 0, 7); ctx.fill(); ctx.restore();
+    this.shadow(ctx, p, 19);
     if (!d) { this.box = [p[0] - 20, p[1] - H, 40, H]; return; }
     const img = d.rec.img;
     const ar = img.naturalWidth / img.naturalHeight;
     const h = d.fb ? H * 1.05 : H, w = h * ar;
-    let dy = 0, rot = 0, sy = 1, sx = 1;
-    const st = this.walking ? 'walk' : this.sitting ? 'tea' : this.state;
-    if (st === 'walk') {
-      const ph = this.walkT * 11;
-      dy = -Math.abs(Math.sin(ph)) * 4.2; rot = Math.sin(ph) * 0.05;
-      sy = 1 + Math.cos(ph * 2) * 0.018; sx = 1 / sy;
-    } else if (st === 'working') {
-      dy = -Math.abs(Math.sin(t * 9)) * 0.9; rot = Math.sin(t * 4.5) * 0.008;
-    } else if (st === 'thinking') {
-      rot = Math.sin(t * 1.3) * 0.022; dy = Math.sin(t * 1.3) * -0.8;
-    } else if (st === 'tea') {
-      const sip = Math.max(0, Math.sin(t * 0.9 - 1.2));
-      sy = 1 + Math.sin(t * 1.6) * 0.006; rot = -sip * 0.025; dy = -sip * 1.4;
-    } else {
-      sy = 1 + Math.sin(t * 2) * 0.01;
-    }
+    const dy = this.walking ? -Math.abs(Math.sin(this.walkT * 11)) * 4.2 : 0;
     ctx.save();
     ctx.translate(p[0], p[1]);
-    ctx.rotate(rot);
-    ctx.scale((this.flip ? -1 : 1) * sx, sy);
-    ctx.drawImage(img, -w / 2 + (c.nudge || 0) * (this.flip ? -1 : 1), -h + dy, w, h);
+    ctx.scale(this.flip ? -1 : 1, 1 + Math.sin(t * 2) * 0.01);
+    ctx.drawImage(img, -w / 2, -h + dy, w, h);
     ctx.restore();
     this.box = [p[0] - w * 0.4, p[1] - h, w * 0.8, h + 4];
-    // sleepy zzz while resting in the cafe
-    if (this.sitting && this.resting) {
-      ctx.save();
-      ctx.font = '800 11px "Trebuchet MS", Arial, sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 2.4; ctx.lineJoin = 'round';
-      for (let i = 0; i < 3; i++) {
-        const q = ((t * 0.32 + i / 3) % 1);
-        ctx.globalAlpha = Math.sin(q * Math.PI);
-        ctx.strokeStyle = '#5a4aa0'; ctx.fillStyle = '#fff';
-        const zx = p[0] + 16 + q * 14, zy = p[1] - h - 2 - q * 22, s = i === 1 ? 1.2 : 0.95;
-        ctx.save(); ctx.translate(zx, zy); ctx.scale(s, s); ctx.strokeText('z', 0, 0); ctx.fillText('z', 0, 0); ctx.restore();
-      }
-      ctx.restore();
-    }
-    // cup prop for the vector fallback only
-    if (d.fb && this.sitting) {
-      const cx = p[0] + 15 * (this.flip ? -1 : 1), cy = p[1] - H * 0.28;
-      ctx.fillStyle = '#fff'; ctx.strokeStyle = R.OUT; ctx.lineWidth = 1;
-      ctx.beginPath(); ctx.moveTo(cx - 5, cy - 6); ctx.lineTo(cx - 4, cy - 1); ctx.quadraticCurveTo(cx, cy + 2.5, cx + 4, cy - 1); ctx.lineTo(cx + 5, cy - 6); ctx.closePath(); ctx.fill(); ctx.stroke();
-    }
   };
   Actor.prototype.emit = function (ctx, env) {
     if (this.key !== 'yuki' || !this.px) return;
     const f = 0.07 + 0.3 * env.k;
-    const hh = this.cfg.displayH;
-    R.glow(this.px[0] + (this.flip ? 4 : -4), this.px[1] - hh * 0.62, 24, '#3de8ff', f * 0.55);
+    R.glow(this.px[0] + (this.flip && this.walking ? 4 : -4), this.px[1] - V2.anchor[1] * V2.scale * 0.62 - 2, 24, '#3de8ff', f * 0.55);
   };
   Actor.prototype.hit = function (wx, wy) {
     const b = this.box;
     return wx >= b[0] && wx <= b[0] + b[2] && wy >= b[1] && wy <= b[1] + b[3];
   };
-  Actor.prototype.headTop = function () { return this.px[1] - this.cfg.displayH - 4; };
+  Actor.prototype.headTop = function () { return this.px[1] - V2.headTop * V2.scale - 4; };
+  Actor.prototype.headScale = function () { return V2.scale; };
+
 
   /* ---------- cat NPC ---------- */
   function Cat() {
