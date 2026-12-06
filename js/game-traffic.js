@@ -80,7 +80,8 @@
   function rateMul(clockMin, sg) {
     const h = hourlyMul(clockMin);
     if (h <= 0) return 0;
-    return h * calendarMul(sg) * weeklyMul() * upgradeMul() * rainMul();
+    const sale = (window.KuroSale && KuroSale.trafficMul) ? KuroSale.trafficMul() : 1;
+    return h * calendarMul(sg) * weeklyMul() * upgradeMul() * rainMul() * sale;
   }
 
   function nextGapSec(clockMin, sg) {

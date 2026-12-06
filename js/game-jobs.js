@@ -196,6 +196,7 @@
     let total = base * STAR_MULT[stars];
     if (res && res.expense) total = Math.max(base * 0.25, total - res.expense);
     if (KG.buff('rich')) total *= 1.2;
+    if (window.KuroSale && KuroSale.marginMul) total *= KuroSale.marginMul();
     return Math.round(total / 1000) * 1000;
   };
 

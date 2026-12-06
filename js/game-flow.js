@@ -394,7 +394,6 @@
     if (!KG.active) return false;
     if (id === 'counter') { sfx('click'); UI.shop(); return true; }
     if (id === 'bench') { sfx('click'); J.openBench(); return true; }
-    if (id === 'sale') { sfx('click'); UI.quests(); return true; }
     return false;
   };
   F.staffTap = function (npc) {

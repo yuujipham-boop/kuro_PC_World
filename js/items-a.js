@@ -205,19 +205,95 @@
   });
 
   /* ---------- SALES : gaming chairs ---------- */
+  function drawGamingChair(accent, x, y) {
+    const C = R.ctx;
+    const dark = '#16131f';
+    const frame = '#2c2740';
+    const floor = P(x + 0.2, y + 0.22, 0);
+    const round = (x0, y0, w, h, r) => {
+      C.beginPath();
+      if (C.roundRect) C.roundRect(x0, y0, w, h, r);
+      else C.rect(x0, y0, w, h);
+    };
+    C.save();
+    C.translate(Math.round(floor[0]), Math.round(floor[1]));
+    C.lineJoin = 'round';
+    C.lineCap = 'round';
+    C.fillStyle = 'rgba(0,0,0,.28)';
+    C.beginPath(); C.ellipse(0, 4, 16, 6.5, 0, 0, Math.PI * 2); C.fill();
+    C.translate(0, -6);
+    C.scale(1.12, 1.12);
+    C.save();
+    C.scale(1, 0.46);
+    C.strokeStyle = frame;
+    C.lineWidth = 2.2;
+    for (let i = 0; i < 5; i++) {
+      const a = (-90 + i * 72) * Math.PI / 180;
+      const wx = Math.cos(a) * 16, wy = Math.sin(a) * 16;
+      C.beginPath(); C.moveTo(0, 0); C.lineTo(wx, wy); C.stroke();
+      C.fillStyle = '#14121c';
+      C.beginPath(); C.arc(wx, wy, 3.4, 0, Math.PI * 2); C.fill();
+      C.strokeStyle = '#6e6884'; C.lineWidth = 1; C.stroke();
+      C.fillStyle = '#c8c4d8';
+      C.beginPath(); C.arc(wx - 0.7, wy - 0.8, 0.85, 0, Math.PI * 2); C.fill();
+      C.strokeStyle = frame; C.lineWidth = 2.2;
+    }
+    C.fillStyle = '#3a3450';
+    C.beginPath(); C.arc(0, 0, 3.2, 0, Math.PI * 2); C.fill();
+    C.strokeStyle = '#8a84a4'; C.lineWidth = 1; C.stroke();
+    C.restore();
+    C.fillStyle = '#3a3d58';
+    C.fillRect(-1.6, -19, 3.2, 19);
+    C.fillStyle = '#6a6688';
+    C.fillRect(-2.7, -8, 5.4, 2.2);
+    C.fillStyle = dark;
+    C.beginPath(); C.ellipse(0, -18, 12.4, 6.2, 0, 0, Math.PI * 2); C.fill();
+    C.strokeStyle = 'rgba(22,10,40,.55)'; C.lineWidth = 1; C.stroke();
+    C.fillStyle = accent;
+    C.beginPath(); C.ellipse(0, -20.2, 10.6, 4.4, 0, 0, Math.PI * 2); C.fill();
+    C.fillStyle = 'rgba(255,255,255,.4)';
+    C.beginPath(); C.ellipse(-3, -21.2, 4, 1.2, -0.35, 0, Math.PI * 2); C.fill();
+    [-1, 1].forEach((side) => {
+      const x0 = side * 11.2 - 2.5;
+      C.fillStyle = frame;
+      round(x0, -31, 5, 13, 2); C.fill();
+      C.fillStyle = accent;
+      round(x0 - 0.2, -32.2, 5.4, 4.2, 1.6); C.fill();
+      C.fillStyle = 'rgba(255,255,255,.35)';
+      round(x0 + 0.6, -31.6, 2.2, 1.4, 0.6); C.fill();
+    });
+    C.beginPath();
+    C.moveTo(-8.2, -22);
+    C.quadraticCurveTo(-13.2, -34, -10.6, -46);
+    C.quadraticCurveTo(-7.4, -54, 0, -55);
+    C.quadraticCurveTo(7.4, -54, 10.6, -46);
+    C.quadraticCurveTo(13.2, -34, 8.2, -22);
+    C.closePath();
+    C.fillStyle = accent; C.fill();
+    C.strokeStyle = dark; C.lineWidth = 1.6; C.stroke();
+    C.beginPath();
+    C.moveTo(-4.4, -28);
+    C.quadraticCurveTo(-6.4, -38, -3.8, -46);
+    C.quadraticCurveTo(0, -50, 3.8, -46);
+    C.quadraticCurveTo(6.4, -38, 4.4, -28);
+    C.closePath();
+    C.fillStyle = shade(accent, 0.76); C.fill();
+    C.strokeStyle = 'rgba(255,255,255,.55)'; C.lineWidth = 1;
+    C.beginPath(); C.moveTo(0, -30); C.lineTo(0, -45); C.stroke();
+    C.fillStyle = frame;
+    C.fillRect(-1.3, -58.2, 2.6, 4.6);
+    C.beginPath(); C.ellipse(0, -61.2, 7.2, 4.3, 0, 0, Math.PI * 2);
+    C.fillStyle = accent; C.fill();
+    C.strokeStyle = dark; C.lineWidth = 1.4; C.stroke();
+    C.fillStyle = 'rgba(255,255,255,.45)';
+    C.beginPath(); C.ellipse(-2.1, -62.2, 2.6, 1.1, -0.2, 0, Math.PI * 2); C.fill();
+    C.restore();
+  }
   W.add({
     id: 'gaming-chairs', minx: 5.3, miny: 5.3, maxx: 8.5, maxy: 6.2, h: 70, solid: true,
     draw() {
-      [['#ff4da6', '#16131f'], ['#3de8ff', '#16131f'], ['#9d8bff', '#16131f']].forEach((c, i) => {
-        const x = 5.35 + i * 1.05, y = 5.35;
-        const b = P(x + 0.45, y + 0.45, 0);
-        ell(b[0], b[1] + 1, 15, 7, 'rgba(0,0,0,.3)');
-        box({ x: x + 0.35, y: y + 0.35, w: 0.2, d: 0.2, h: 12, c: '#3a3d58' });
-        box({ x: x + 0.05, y: y + 0.05, w: 0.8, d: 0.8, h: 5, z: 12, c: c[1], top: shade(c[1], 1.6) });
-        box({ x: x + 0.05, y: y + 0.05, w: 0.1, d: 0.8, h: 36, z: 15, c: c[1] });
-        box({ x: x + 0.02, y: y + 0.12, w: 0.16, d: 0.66, h: 30, z: 17, c: c[0], top: shade(c[0], 1.2) });
-        box({ x: x + 0.08, y: y + 0.28, w: 0.1, d: 0.34, h: 12, z: 50, c: c[0] });
-        box({ x: x + 0.05, y: y + 0.82, w: 0.8, d: 0.06, h: 3, z: 12, c: c[0] });
+      [['#ff4da6'], ['#3de8ff'], ['#9d8bff']].forEach((c, i) => {
+        drawGamingChair(c[0], 5.35 + i * 1.05, 5.35);
       });
       priceTag(6.2, 6.2, 0, 'GHẾ GAMING', '#ff4da6');
     }
@@ -306,16 +382,46 @@
       const x = 8.95, y = 6.48;
       box({ x: x + 0.18, y: y + 0.02, w: 0.55, d: 0.34, h: 2.4, c: '#2c2450', top: '#4a4274' });
       box({ x: x + 0.38, y: y + 0.12, w: 0.1, d: 0.1, h: 20, z: 2.4, c: '#d7dbe8' });
-      planeY(x, y + 0.26, 22, () => {
-        rr(0, -38, 34, 38, 4, '#fff7e8', R.OUT, 1.2);
+      dyn(() => planeY(x, y + 0.26, 22, () => {
+        const sale = (window.KuroSale && KuroSale.get()) || { title: 'SALE', line: '-20%', color: 'classic', icon: 'cat' };
+        const pal = (window.KuroSale && KuroSale.colorOf(sale.color)) || { face: '#fff7e8', edge: '#5a4a78', ink: '#ff4d6a', sub: '#3a2f5e', stroke: '#ffffff' };
+        const classic = sale.color === 'classic';
+        rr(0, -38, 34, 38, 4, pal.face, classic ? R.OUT : pal.edge, 1.2);
         rr(3, -35, 28, 22, 3, '#1b1060');
-        ell(17, -24, 6.2, 5.8, '#14101e');
-        poly([[11, -28], [12, -35], [16, -30]], '#14101e');
-        poly([[23, -28], [22, -35], [18, -30]], '#14101e');
-        circ(15, -24, 1.15, '#ffbf3d'); circ(19, -24, 1.15, '#ffbf3d');
-        text('SALE', 17, -8.2, 7.4, '#ff4d6a', { stroke: '#fff', strokeW: 2.2 });
-        text('-20%', 17, -1.4, 6.4, '#3a2f5e');
-      });
+        if (sale.icon === 'cat') {
+          ell(17, -24, 6.2, 5.8, '#14101e');
+          poly([[11, -28], [12, -35], [16, -30]], '#14101e');
+          poly([[23, -28], [22, -35], [18, -30]], '#14101e');
+          circ(15, -24, 1.15, '#ffbf3d'); circ(19, -24, 1.15, '#ffbf3d');
+        } else if (sale.icon === 'bolt') {
+          poly([[18.2, -33.5], [13.2, -24.2], [16.4, -24.2], [14.6, -16.6], [22.2, -26.2], [18.6, -26.2], [20.4, -33.5]], '#ffd36b', '#fff7e8', 0.8);
+        } else if (sale.icon === 'gift') {
+          rr(11.2, -30.5, 11.6, 10, 1.6, '#ff4d6a', '#fff7e8', 0.8);
+          rect(16.2, -30.5, 1.6, 10, '#ffd36b');
+          rect(11.2, -26.4, 11.6, 1.6, '#ffd36b');
+          poly([[17, -30.5], [14.2, -34.2], [16.2, -30.5]], '#ffd36b');
+          poly([[17, -30.5], [19.8, -34.2], [17.8, -30.5]], '#ffd36b');
+        }
+        const fit = (str, max, maxW) => {
+          const C = R.ctx;
+          const fam = '"Trebuchet MS","Segoe UI",system-ui,Arial,sans-serif';
+          let sz = max;
+          while (sz > 3.1) {
+            C.font = '800 ' + sz + 'px ' + fam;
+            if (C.measureText(str).width <= maxW) break;
+            sz = Math.round((sz - 0.2) * 10) / 10;
+          }
+          return sz;
+        };
+        const title = sale.title || 'SALE';
+        const line = sale.line || '';
+        const tSz = fit(title, sale.icon === 'none' ? 9 : 7.4, 22);
+        const lSz = line ? fit(line, sale.icon === 'none' ? 7.2 : 6.4, 24) : 0;
+        const ty = sale.icon === 'none' ? -16 : -8.2;
+        const ly = sale.icon === 'none' ? -6 : -1.4;
+        text(title, 17, ty, tSz, pal.ink, { weight: 800, stroke: pal.stroke, strokeW: classic ? 2.2 : 1.6 });
+        if (line) text(line, 17, ly, lSz, pal.sub, { weight: 800 });
+      }));
     }
   });
   W.add({ id: 'plant-sales', minx: 17.0, miny: 4.6, maxx: 17.8, maxy: 5.4, h: 70, solid: true, draw() { Parts.plant(17.05, 4.65, 0.7, 0); } });

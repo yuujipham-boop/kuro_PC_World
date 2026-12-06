@@ -184,6 +184,35 @@ body {
 .popup[hidden] { display: none; }
 @keyframes ppIn { from { opacity: 0; scale: .94; } }
 .popup.sheet { position: fixed; left: 8px; right: 8px; bottom: max(8px, env(safe-area-inset-bottom)); top: auto; width: auto; max-width: none; max-height: 58vh; max-height: 58dvh; transform: none !important; box-shadow: 0 -6px 30px rgba(5, 2, 24, .55), 0 0 18px rgba(61, 232, 255, .25); }
+.popup.sale.sheet { max-height: 86vh; max-height: 86dvh; z-index: 12; }
+.popup.sale .pp-x { width: 44px; height: 44px; font-size: 22px; }
+.sale-prev { display: flex; justify-content: center; }
+.sale-board {
+  width: 108px; height: 118px; border-radius: 12px; border: 3px solid #5a4a78; background: #fff7e8; color: #ff4d6a;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; overflow: hidden; padding: 8px 6px;
+  box-shadow: 0 6px 0 rgba(22, 10, 40, .25);
+}
+.sale-board-ico { font-size: 11px; line-height: 1; min-height: 12px; font-weight: 800; letter-spacing: 0; }
+.sale-board b, .sale-board span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: center; font-weight: 800; }
+.sale-board b { font-size: 20px; line-height: 1.1; }
+.sale-board span { font-size: 14px; line-height: 1.1; opacity: .9; }
+.sale-lab { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 800; color: #c8f8ff; }
+.sale-lab input {
+  font: inherit; font-size: 16px; font-weight: 800; color: #fff; background: rgba(255, 255, 255, .1);
+  border: 1.5px solid #7dfcff; border-radius: 12px; min-height: 44px; padding: 8px 12px; width: 100%; box-sizing: border-box;
+}
+.sale-k { font-size: 12px; font-weight: 800; color: #c8f8ff; margin-top: 2px; }
+.sale-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.sale-swatch, .sale-ico {
+  width: 48px; height: 48px; min-width: 48px; min-height: 48px; flex: 1 0 48px; border-radius: 12px;
+  border: 2px solid rgba(255, 255, 255, .28); cursor: pointer; padding: 0; touch-action: manipulation; box-sizing: border-box;
+}
+.sale-swatch { max-width: 56px; }
+.sale-ico {
+  font: inherit; font-size: 14px; font-weight: 800; color: #fff; background: rgba(255, 255, 255, .1);
+}
+.sale-swatch.on, .sale-ico.on { border-color: #fff; box-shadow: 0 0 0 2px #7dfcff; }
+.ppb.sale-save { min-height: 48px; height: 48px; font-size: 16px; width: 100%; background: linear-gradient(180deg, #ff6fb5, #ff3d92); border-color: #ffd0ea; }
 .pp-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 8px 6px 12px; border-bottom: 1px solid var(--line); }
 .pp-title { font-weight: 800; font-size: 13.5px; color: #c8f8ff; }
 .pp-x { width: 30px; height: 30px; border: none; border-radius: 50%; background: rgba(255, 255, 255, .1); color: var(--text); font-size: 20px; line-height: 1; cursor: pointer; flex: none; }

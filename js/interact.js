@@ -21,7 +21,7 @@
     { id: 'tv', label: 'TV sản phẩm', box: { minx: 7.2, miny: 6.5, maxx: 8.9, maxy: 7.05, h: 68 }, open: openTv },
     { id: 'bench', label: 'Bàn sửa chữa', box: { minx: 13.7, miny: 8.9, maxx: 17.6, maxy: 10.3, h: 80 }, open: openTickets },
     { id: 'counter', label: 'Quầy thu ngân', box: { minx: 10.1, miny: 3.3, maxx: 14.3, maxy: 4.5, h: 74 }, open: openPromos },
-    { id: 'sale', label: 'Biển khuyến mãi', box: { minx: 8.95, miny: 6.45, maxx: 9.95, maxy: 6.88, h: 62 }, open: openPromos },
+    { id: 'sale', label: 'Biển khuyến mãi', box: { minx: 8.95, miny: 6.45, maxx: 9.95, maxy: 6.88, h: 62 }, open: openSale },
     { id: 'umbrella', label: 'Bật/tắt mưa', box: { minx: 14.58, miny: 0.15, maxx: 15.08, maxy: 0.7, h: 50 }, act: toggleRain }
   ];
 
@@ -325,6 +325,91 @@
       const bar = h('div', 'tk-bar', null, c); const fill = h('i', null, null, bar); fill.style.width = t.pct + '%';
       h('div', 'tk-eta', t.eta, c);
     });
+  }
+
+  function openSale(dev) {
+    const Sale = window.KuroSale;
+    const body = openShell('Biển khuyến mãi', 'sale');
+    popupKind = 'sale'; popupDev = dev || null;
+    if (!Sale) return;
+    let cur = Sale.get();
+    const prev = h('div', 'sale-prev', null, body);
+    const board = h('div', 'sale-board', null, prev);
+    const ico = h('div', 'sale-board-ico', '', board);
+    const t1 = h('b', null, '', board);
+    const t2 = h('span', null, '', board);
+    const field = (label, key, max) => {
+      const wrap = h('label', 'sale-lab', null, body);
+      h('span', null, label, wrap);
+      const input = h('input', null, null, wrap);
+      input.type = 'text';
+      input.maxLength = max;
+      input.value = cur[key] || '';
+      input.autocomplete = 'off';
+      input.autocapitalize = 'characters';
+      input.spellcheck = false;
+      input.setAttribute('aria-label', label);
+      input.addEventListener('input', () => { cur[key] = input.value; commit(); });
+      return input;
+    };
+    const titleIn = field('Dòng chữ', 'title', 10);
+    const lineIn = field('Dòng phụ', 'line', 12);
+    h('div', 'sale-k', 'Màu', body);
+    const colors = h('div', 'sale-row', null, body);
+    [['classic', 'Gốc']].concat(Sale.PRESETS.map((id) => [id, id])).forEach((pair) => {
+      const id = pair[0];
+      const pal = Sale.colorOf(id);
+      const names = { classic: 'Gốc', pink: 'Hồng', cyan: 'Xanh', gold: 'Vàng', purple: 'Tím', red: 'Đỏ' };
+      const b = h('button', 'sale-swatch', null, colors);
+      b.type = 'button';
+      b.dataset.color = id;
+      b.style.background = pal.face;
+      b.setAttribute('aria-label', names[id] || id);
+      b.addEventListener('click', () => { cur.color = id; commit(); });
+    });
+    h('div', 'sale-k', 'Hình', body);
+    const icons = h('div', 'sale-row', null, body);
+    [['cat', 'Mèo'], ['bolt', 'Sét'], ['gift', 'Quà'], ['none', 'Không']].forEach((pair) => {
+      const b = h('button', 'sale-ico', pair[1], icons);
+      b.type = 'button';
+      b.dataset.icon = pair[0];
+      b.setAttribute('aria-label', pair[1]);
+      b.addEventListener('click', () => { cur.icon = pair[0]; commit(); });
+    });
+    const done = h('button', 'ppb sale-save', 'Xong', body);
+    done.type = 'button';
+    done.addEventListener('click', () => { commit(); closePopup(); });
+    function paint() {
+      const pal = Sale.colorOf(cur.color);
+      board.style.background = pal.face;
+      board.style.color = pal.ink;
+      board.style.borderColor = pal.edge;
+      t1.textContent = (cur.title || '').trim() || 'SALE';
+      t2.textContent = (cur.line || '').trim();
+      t2.hidden = !t2.textContent;
+      ico.textContent = cur.icon === 'cat' ? 'Mèo' : cur.icon === 'bolt' ? 'Sét' : cur.icon === 'gift' ? 'Quà' : '';
+      ico.hidden = cur.icon === 'none';
+      colors.querySelectorAll('.sale-swatch').forEach((b) => {
+        const on = b.dataset.color === cur.color;
+        b.classList.toggle('on', on);
+        b.setAttribute('aria-pressed', String(on));
+      });
+      icons.querySelectorAll('.sale-ico').forEach((b) => {
+        const on = b.dataset.icon === cur.icon;
+        b.classList.toggle('on', on);
+        b.setAttribute('aria-pressed', String(on));
+      });
+    }
+    function commit() {
+      const focused = document.activeElement;
+      cur = Sale.set({ title: titleIn.value, line: lineIn.value, color: cur.color, icon: cur.icon });
+      if (focused !== titleIn) titleIn.value = cur.title;
+      if (focused !== lineIn) lineIn.value = cur.line;
+      paint();
+    }
+    titleIn.addEventListener('blur', () => { titleIn.value = Sale.get().title; paint(); });
+    lineIn.addEventListener('blur', () => { lineIn.value = Sale.get().line; paint(); });
+    paint();
   }
 
   function openPromos(dev) {

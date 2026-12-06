@@ -6,7 +6,7 @@
   const { h, btn, sfx } = KG;
   const PREFIX = 'KURO2';
   const BACKUP_KEY = 'kuro-sync-backup-v1';
-  const STORAGE_KEYS = ['kuro-game-v1', 'kuro-game-live-v1', 'kuro-music', 'kuro-music-order', 'kuro-rain', 'kuro-mode', 'kuro-mute'];
+  const STORAGE_KEYS = ['kuro-game-v1', 'kuro-game-live-v1', 'kuro-music', 'kuro-music-order', 'kuro-rain', 'kuro-mode', 'kuro-mute', 'kuro-sale-sign'];
   const QR_MAX_URL = 2400;
   const CHUNK = 880;
 
