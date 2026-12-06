@@ -101,6 +101,12 @@
   };
   Actor.prototype.update = function (dt, vx, vy, moved) {
     this.phase += dt;
+    if (this.lying) {
+      this.walking = false;
+      this.mood = { n: 'sleepy', until: this.phase + 60 };
+      this.wasWalking = false;
+      return;
+    }
     const key = this.state + (this.stale ? '!' : '');
     if (key !== this.moodKey) { this.moodKey = key; this.mood = { n: '', until: 0 }; this.nextMood(); }
     else if (this.phase >= this.mood.until) this.nextMood();
@@ -116,6 +122,7 @@
   };
   Actor.prototype.chooseFrame = function () {
     const t = this.phase;
+    if (this.lying) return 'sleepy';
     if (this.walking) return 'walk' + (Math.floor((this.cycle % 1 + 1) % 1 * V2.walkFrames) + 1);
     const e = this.override && t < this.override.until ? this.override.n : this.mood.n;
     if (t >= this.blinkAt) { this.blinkEnd = t + 0.14; this.blinkAt = t + rnd(3, 6); }
@@ -158,8 +165,22 @@
     this.frameName = name;
     const i = IDX[name];
     const sx = (i % V2.cols) * cw, sy = Math.floor(i / V2.cols) * ch;
-    this.shadow(ctx, p, this.walking ? 17 : 19);
     const fw = V2.frame[0] * S, fh = V2.frame[1] * S;
+    if (this.lying) {
+      this.shadow(ctx, p, 30);
+      const bob = Math.sin(t * 1.7) * 1.15;
+      const breath = 1 + Math.sin(t * 1.7) * 0.02;
+      ctx.save();
+      ctx.translate(p[0], p[1] - 4 + bob);
+      ctx.rotate(-Math.PI / 2);
+      ctx.scale(0.72 * breath, 0.72 * breath);
+      ctx.drawImage(img, sx, sy, cw, ch, -fw * 0.5, -fh * 0.46, fw * 0.7, fh * 0.7);
+      ctx.restore();
+      this.box = [p[0] - fh * 0.34, p[1] - 22, fh * 0.68, 30];
+      this.zzz(ctx, [p[0] - 6, p[1] - 34], 6, t);
+      return;
+    }
+    this.shadow(ctx, p, this.walking ? 17 : 19);
     const ax = V2.anchor[0] * S, ay = V2.anchor[1] * S;
     const bt = t - this.bounceAt;
     const dance = env && env.musicDance && !this.walking ? Math.sin(t * 9) * 2.2 : 0;

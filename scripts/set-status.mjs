@@ -8,7 +8,7 @@
 
 import { fileURLToPath } from 'node:url';
 
-const ZONES = ['repair', 'sales', 'studio', 'office', 'cafe'];
+export const ZONES = ['repair', 'sales', 'studio', 'office', 'cafe', 'rest'];
 const STATES = ['working', 'idle', 'thinking', 'done'];
 const AGENT_NAMES = { kuro: 'Kuro-chan', yuki: 'Yuki' };
 const LOG_LIMIT = 20;

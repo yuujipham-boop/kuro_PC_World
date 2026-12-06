@@ -54,7 +54,7 @@ async function idleSprites(page) {
       { name: 'cafe-rest', states: ['idle'], kuro: W.SPOTS.cafe.sitBy.kuro, yuki: W.SPOTS.cafe.sitBy.yuki },
       { name: 'cafe-sit', states: ['idle'], kuro: W.SPOTS.cafe.sit[0], yuki: W.SPOTS.cafe.sit[1] }
     ];
-    const stateOf = { office: ['working', 'walk-end'], sales: ['working', 'serving', 'walk-end'], repair: ['working', 'walk-end'], studio: ['working', 'walk-end'], cafe: ['working', 'walk-end'] };
+    const stateOf = { office: ['working', 'walk-end'], sales: ['working', 'serving', 'walk-end'], repair: ['working', 'walk-end'], studio: ['working', 'walk-end'], cafe: ['working', 'walk-end'], rest: ['idle'] };
     Object.keys(W.SPOTS).forEach((zone) => {
       const st = W.SPOTS[zone].stand;
       if (st && st.length >= 2) pairs.push({ name: zone, states: stateOf[zone] || ['working', 'walk-end'], kuro: st[0], yuki: st[1] });

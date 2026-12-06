@@ -39,12 +39,14 @@
     sales: { stand: [[11.0, 2.3], [13.6, 2.3]] },
     studio: { stand: [[2.7, 9.3], [2.7, 11.7]] },
     repair: { stand: [[14.5, 11.05], [17.1, 11.05]] },
-    cafe: { stand: [[7.6, 12.35], [13.15, 10.9]], sitBy: { kuro: [7.55, 11.55], yuki: [13.2, 10.15] }, sit: [[7.55, 11.55], [13.2, 10.15]] }
+    cafe: { stand: [[7.6, 12.35], [13.15, 10.9]], sitBy: { kuro: [7.55, 11.55], yuki: [13.2, 10.15] }, sit: [[7.55, 11.55], [13.2, 10.15]] },
+    rest: { stand: [[-8.35, 0.6], [-8.35, 3.95]], sitBy: { kuro: [-8.35, 0.6], yuki: [-8.35, 3.95] } }
   };
+  W.REST_DOOR = [0.42, 5.35];
   W.SPAWN = [13.7, 1.0];
   W.ZONE_LABELS = {
     office: { at: [2.4, 4.6] }, sales: { at: [11.45, 6.15] }, studio: { at: [3.0, 13.2] },
-    repair: { at: [15.6, 13.2] }, cafe: { at: [9.6, 13.4] }
+    repair: { at: [15.6, 13.2] }, cafe: { at: [9.6, 13.4] }, rest: { at: [-7.55, 4.65] }
   };
   /* Measured plates of the 7eff265 signs. Drawing is unchanged; the overlap test reads these. */
   W.SHOP_SIGNS = [
@@ -485,6 +487,7 @@
       R.rr(t[0] + 6, t[1] + 2, 26, 8, 4, '#2a2d44', R.OUT, 1); R.rr(t[0] + 9, t[1] + 8, 20, 4, 2, '#fff1c4');
     })();
     W.lampPos = P(13.4, -2.2, 124);
+    restRoom();
     // dynamic parts: ripples, rain, passer-by, lamp light
     const ripples = [];
     W.outsideDyns.push((t, env, dt) => {
@@ -515,6 +518,92 @@
       floorLampPool(env, fl);
     });
     function floorLampPool(env, fl) { R.floorGlow(13.4, -2.2, 0, 3.4, '#ffd98a', (0.12 + 0.45 * env.k) * fl); }
+  }
+
+  /* Staff rest room, outside the left wall behind the banner / NHÂN VIÊN door. */
+  function restRoom() {
+    const rx0 = -9.65, rx1 = -7.35, ry0 = 0.05, ry1 = 4.8;
+    const C = R.ctx;
+    quad(rx0, ry0, rx1, ry1, 0, '#e7c39a', 'rgba(40,20,10,.35)');
+    quad(-9.35, 0.15, -7.55, 1.35, 0.35, '#f3c3d8');
+    quad(-9.35, 3.4, -7.55, 4.6, 0.35, '#c5e6f6');
+    faceY(ry0, rx0, rx1, 0, 52, '#6d5cae', R.OUT);
+    faceX(rx0, ry0, ry1, 0, 46, '#5c4c96', R.OUT);
+    faceY(ry1, rx0, rx1, 0, 16, '#7d6cbe', R.OUT);
+    faceY(ry0 + 0.02, -9.15, -7.7, 18, 44, '#141433', '#f4ecff', 1.5);
+    const win = P(-8.4, ry0 + 0.02, 31);
+    C.save();
+    C.translate(win[0], win[1]);
+    circ(-8, -4, 5, '#f4f0ff');
+    circ(-6, -3, 4.2, '#141433');
+    [[6, -8], [-2, 4], [10, 1], [2, 3]].forEach((s) => circ(s[0], s[1], 0.9, '#fff'));
+    C.restore();
+    W.restWindow = { x: -9.15, y: ry0 + 0.02, z0: 18, z1: 44 };
+    const clk = P(-8.9, ry0 + 0.05, 46);
+    C.save();
+    C.translate(clk[0], clk[1]);
+    circ(0, 0, 7, '#2a2148', '#111', 1);
+    circ(0, 0, 5.4, '#fffaf2');
+    line([0, 0], [1, -2.8], '#2a2148', 1.2);
+    line([0, 0], [2.4, 0.8], '#2a2148', 1);
+    circ(0, 0, 0.8, '#ff4d8d');
+    C.restore();
+    function futon(x, y, blanket, pillow) {
+      box({ x, y, w: 1.9, d: 1.12, h: 5, c: '#f6ead8', top: blanket, left: shade(blanket, 0.82), right: shade(blanket, 0.7) });
+      box({ x: x + 0.08, y: y + 0.14, w: 0.48, d: 0.82, h: 5, z: 5, c: pillow, top: shade(pillow, 1.08) });
+      box({ x: x + 1.15, y: y + 0.18, w: 0.62, d: 0.74, h: 3, z: 5, c: shade(blanket, 0.78) });
+    }
+    futon(-9.45, 0.08, '#ffb7d4', '#fff');
+    futon(-9.45, 3.38, '#b9e6ff', '#fff');
+    box({ x: -7.58, y: 4.35, w: 0.16, d: 0.16, h: 14, c: '#6a4a32' });
+    box({ x: -7.7, y: 4.22, w: 0.4, d: 0.4, h: 5, z: 14, c: '#ffe6b0', top: '#fff4d2' });
+    W.restLamp = P(-7.48, 4.42, 20);
+    (function () {
+      const p = P(-9.35, 2.25, 5);
+      C.save(); C.translate(p[0], p[1]);
+      ell(0, 2, 7, 2.6, 'rgba(0,0,0,.22)');
+      ell(0, -4, 6, 5, '#ff8fb8', '#5a3050', 1);
+      ell(-4.5, -8, 2.6, 2.8, '#ff8fb8', '#5a3050', 1);
+      ell(4.5, -8, 2.6, 2.8, '#ff8fb8', '#5a3050', 1);
+      ell(-1.8, -4.5, 0.9, 1, '#2a1830');
+      ell(1.8, -4.5, 0.9, 1, '#2a1830');
+      C.restore();
+    })();
+    const pts = [];
+    [[rx0, ry0], [rx1, ry0], [rx1, ry1], [rx0, ry1]].forEach((q) => { pts.push(P(q[0], q[1], 0)); pts.push(P(q[0], q[1], 120)); });
+    W.restPoly = convexHull(pts);
+    W.outsideDyns.push((t, env) => {
+      if (!env.rain && !env.asleep) return;
+      const w = W.restWindow;
+      if (!w) return;
+      const C2 = R.ctx;
+      C2.save();
+      C2.strokeStyle = 'rgba(210,225,255,.55)';
+      C2.lineWidth = 1;
+      C2.beginPath();
+      for (let i = 0; i < 10; i++) {
+        const a = P(w.x + ((i * 0.23) % 2.4), w.y, w.z0 + ((t * 28 + i * 7) % (w.z1 - w.z0)));
+        C2.moveTo(a[0], a[1]);
+        C2.lineTo(a[0] - 2, a[1] + 7);
+      }
+      C2.stroke();
+      C2.restore();
+    });
+  }
+  function convexHull(pts) {
+    const p = pts.map((q) => [q[0], q[1]]).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    const cross = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+    const lo = [], hi = [];
+    for (let i = 0; i < p.length; i++) {
+      while (lo.length >= 2 && cross(lo[lo.length - 2], lo[lo.length - 1], p[i]) <= 0) lo.pop();
+      lo.push(p[i]);
+    }
+    for (let i = p.length - 1; i >= 0; i--) {
+      while (hi.length >= 2 && cross(hi[hi.length - 2], hi[hi.length - 1], p[i]) <= 0) hi.pop();
+      hi.push(p[i]);
+    }
+    hi.pop(); lo.pop();
+    return lo.concat(hi);
   }
 
   function flick(t, seed) {
@@ -725,6 +814,24 @@
     ctx.save(); drawCeilingDyn(env.t, env); ctx.restore();
 
     // day/night tint
+    if (env.asleep && W.restPoly && W.restPoly.length) {
+      ctx.save();
+      ctx.beginPath();
+      W.restPoly.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])));
+      ctx.closePath();
+      ctx.clip();
+      ctx.globalCompositeOperation = 'multiply';
+      ctx.globalAlpha = 0.34;
+      ctx.fillStyle = '#2c2858';
+      ctx.fillRect(0, 0, G.W, G.H);
+      ctx.restore();
+      if (W.restLamp) {
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        R.glow(W.restLamp[0], W.restLamp[1], 56, '#ffd7a8', 0.45);
+        ctx.restore();
+      }
+    }
     const tn = env.tint;
     if (tn && tn[3] > 0.004) {
       ctx.save();

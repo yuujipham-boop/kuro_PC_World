@@ -10,10 +10,13 @@
   const nowMs = () => (window.KuroGame && window.KuroGame.debugTime ? window.KuroGame.nowMs() : Date.now() + clockOffset);
 
   const STATES = ['working', 'idle', 'thinking', 'done'];
-  const ZONES = ['repair', 'sales', 'studio', 'office', 'cafe'];
+  const ZONES = ['repair', 'sales', 'studio', 'office', 'cafe', 'rest'];
   const STATE_VN = { working: 'Đang làm việc', thinking: 'Đang suy nghĩ', done: 'Hoàn thành', idle: 'Nghỉ ngơi' };
   const STATE_SHORT = { working: 'Đang làm', thinking: 'Đang nghĩ', done: 'Xong rồi', idle: 'Nghỉ trà' };
-  const ZONE_VN = { repair: 'Bàn sửa chữa', sales: 'Quầy bán hàng', studio: 'Studio MV', office: 'Văn phòng', cafe: 'Góc trà' };
+  const ZONE_VN = { repair: 'Bàn sửa chữa', sales: 'Quầy bán hàng', studio: 'Studio MV', office: 'Văn phòng', cafe: 'Góc trà', rest: 'Phòng nghỉ' };
+  const WORK_STALE_MS = 3 * 3600e3;
+  let hourForce = null;
+  const hourOverride = qs.has('hour') ? parseFloat(qs.get('hour')) : null;
 
   const $ = (id) => document.getElementById(id);
   const h = (tag, cls, text, parent) => {
@@ -248,23 +251,52 @@
   let lastFetchOk = 0;
   let seenLog = new Set();
 
-  function effective(key, agent, rootUpdated) {
+  function agentStamp(a) {
+    if (!a) return null;
+    const raw = a.updated_at || a.updatedAt || '';
+    if (!raw) return null;
+    const t = Date.parse(raw);
+    return isFinite(t) ? t : null;
+  }
+  function viewHour() {
+    if (hourForce != null) return hourForce;
+    if (hourOverride != null && isFinite(hourOverride)) return hourOverride;
+    const t = saigon(nowMs());
+    return t.h + t.mi / 60 + t.s / 3600;
+  }
+  function isSleepHour(hr) { return hr >= 22 || hr < 6; }
+  function effective(key, agent) {
     const a = agent || {};
-    const upd = Date.parse(a.updated_at || rootUpdated || '');
-    const age = isFinite(upd) ? nowMs() - upd : 0;
-    const stale = age > CFG.staleHours * 3600e3;
-    const rawState = STATES.indexOf(a.state) >= 0 ? a.state : 'idle';
+    const upd = agentStamp(a);
+    const age = upd == null ? 0 : nowMs() - upd;
+    const stale = upd != null && age > CFG.staleHours * 3600e3;
+    let rawState = STATES.indexOf(a.state) >= 0 ? a.state : 'idle';
     const rawZone = ZONES.indexOf(a.zone) >= 0 ? a.zone : 'office';
+    if (upd != null && age > WORK_STALE_MS && (rawState === 'working' || rawState === 'thinking')) rawState = 'idle';
     const resting = rawState === 'idle' || stale;
     return {
       name: a.name || CFG.characters[key].name,
       rawState, rawZone,
       state: resting ? 'idle' : rawState,
-      zone: resting ? 'cafe' : rawZone,
-      resting, stale,
+      zone: rawZone === 'rest' ? 'rest' : resting ? 'cafe' : rawZone,
+      resting: resting || rawZone === 'rest',
+      stale,
+      sleeping: false,
       task: a.task || '',
-      updated: isFinite(upd) ? upd : null
+      updated: upd
     };
+  }
+  function withNight(eff) {
+    const night = isSleepHour(viewHour());
+    const explicit = eff.zone === 'rest' || eff.rawZone === 'rest';
+    if (!night) {
+      if (explicit) return Object.assign({}, eff, { zone: 'rest', resting: true, sleeping: false });
+      return Object.assign({}, eff, { sleeping: false });
+    }
+    if (eff.state === 'working' && !eff.resting) return Object.assign({}, eff, { sleeping: false });
+    const nap = eff.resting || eff.state === 'idle' || eff.state === 'done' || explicit;
+    if (!nap) return Object.assign({}, eff, { sleeping: false });
+    return Object.assign({}, eff, { state: 'idle', zone: 'rest', resting: true, sleeping: true });
   }
 
   function retarget(ch, eff, slots) {
@@ -295,13 +327,31 @@
     if (ch.sig === sig) return;
     ch.sig = sig;
     ch.sitting = false;
+    ch.lying = false;
     ch.target = { x: spot[0], y: spot[1], mode };
-    const from = [Math.floor(ch.x), Math.floor(ch.y)];
-    const to = [Math.floor(spot[0]), Math.floor(spot[1])];
-    const cells = findPath(from, to);
-    ch.path = cells.slice(1).map((c) => [c[0] + 0.5, c[1] + 0.5]);
-    if (!ch.path.length || ch.path[ch.path.length - 1][0] !== spot[0] || ch.path[ch.path.length - 1][1] !== spot[1]) ch.path.push([spot[0], spot[1]]);
+    ch.path = buildPath(ch, spot[0], spot[1]);
     ch.walking = true;
+  }
+  function buildPath(ch, x, y) {
+    const door = W.REST_DOOR;
+    const outsideNow = ch.x < -0.05;
+    const outsideDest = x < -0.05;
+    const cellsTo = (a, b) => findPath(a, b).slice(1).map((c) => [c[0] + 0.5, c[1] + 0.5]);
+    let path = [];
+    if (outsideNow && !outsideDest) {
+      path.push(door);
+      path = path.concat(cellsTo([0, 5], [Math.floor(x), Math.floor(y)]));
+    } else if (outsideDest) {
+      path = cellsTo([Math.max(0, Math.floor(ch.x)), Math.max(0, Math.floor(ch.y))], [0, 5]);
+      path.push(door);
+    } else {
+      path = cellsTo([Math.floor(ch.x), Math.floor(ch.y)], [Math.floor(x), Math.floor(y)]);
+    }
+    if (!path.length || path[path.length - 1][0] !== x || path[path.length - 1][1] !== y) path.push([x, y]);
+    return path;
+  }
+  function settleLie(ch) {
+    ch.lying = !!(ch.sleeping && ch.target && !ch.path.length && Math.hypot(ch.x - ch.target.x, ch.y - ch.target.y) < 0.45);
   }
 
   const labelOcc = {};
@@ -312,12 +362,14 @@
     ZONES.forEach((z) => { labelOcc[z] = false; });
     order.forEach((key) => {
       const ch = chars[key];
-      const real = effective(key, data ? (data.agents || {})[key] : null, data && data.updated_at);
+      const real = withNight(effective(key, data ? (data.agents || {})[key] : null));
       ch.realEff = real;
-      const eff = gameOn ? Object.assign({}, real, KG.charEff(key), { name: real.name, updated: real.updated }) : real;
+      const merged = gameOn ? Object.assign({}, real, KG.charEff(key), { name: real.name, updated: real.updated, sleeping: false }) : real;
+      const eff = withNight(merged);
       ch.eff = eff;
-      ch.state = eff.state; ch.resting = eff.resting; ch.stale = eff.stale;
+      ch.state = eff.state; ch.resting = eff.resting; ch.stale = eff.stale; ch.sleeping = !!eff.sleeping;
       retarget(ch, eff, slots);
+      settleLie(ch);
       labelOcc[eff.zone] = true;
       ch.statusText = eff.stale ? 'Zzz… lâu rồi chưa có việc mới' : eff.task || '…';
       ch.statusLabel = eff.stale && eff.rawState !== 'idle' ? 'Ngủ gật' : STATE_SHORT[eff.state];
@@ -386,6 +438,8 @@
       }
     }
     ch.z = W.zAt(ch.x, ch.y);
+    settleLie(ch);
+    if (ch.bubble) ch.bubble.style.visibility = ch.lying ? 'hidden' : '';
     ch.update(dt, vx, vy, moved);
   }
 
@@ -973,17 +1027,17 @@
   const mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
   const SKY_DAY = [[64, 46, 140], [236, 140, 200]];
   const SKY_NIGHT = [[10, 7, 34], [48, 24, 86]];
-  const hourOverride = qs.has('hour') ? parseFloat(qs.get('hour')) : null;
   let rainOn = false;
   let lastSky = 0;
 
   function updateEnv() {
     env.rain = rainOn;
-    const t = saigon(nowMs());
     const gh = KG.hour();
-    const hr = gh != null ? gh : hourOverride != null && isFinite(hourOverride) ? hourOverride : t.h + t.mi / 60 + t.s / 3600;
+    const hr = hourForce != null ? hourForce : gh != null ? gh : viewHour();
+    env.asleep = isSleepHour(viewHour());
     const c = tintAt(hr);
-    const a = Math.min(0.75, c[3] + (rainOn ? 0.1 : 0));
+    let a = Math.min(0.75, c[3] + (rainOn ? 0.1 : 0));
+    if (env.asleep) a = Math.min(0.75, a + 0.06);
     const col = rainOn ? mix(c.slice(0, 3), [90, 100, 150], 0.3) : c.slice(0, 3).map(Math.round);
     env.tint = [col[0], col[1], col[2], a];
     const night = Math.min(1, c[3] / 0.5 + (rainOn ? 0.15 : 0));
@@ -1071,6 +1125,8 @@
   window.__kuro = {
     KG, bake, chars, cat, env, W, buildMs, get data() { return data; }, get fps() { return fps.v; }, get lowFx() { return lowFx; }, get cost() { return frameEma; }, poll, setZoom(v) { zoomOn = v; fit(); }, zoomAt, panBy, resetView, get manual() { return manual; }, get homeS() { return homeS; }, say,
     get cam() { return { scale, camX, camY, camTx, camTy }; }, setCam(x, y, s) { camX = x; camY = y; if (s) scale = s; clampCam(); },
-    collectUiBounds, assertNoUiOverlaps, qaMeta, placeBubbles
+    collectUiBounds, assertNoUiOverlaps, qaMeta, placeBubbles,
+    effective, withNight, viewHour, forceHour(h) { hourForce = h == null || h === '' ? null : +h; updateEnv(); applyAgents(); },
+    debugStatus(next) { data = next; lastFetchOk = nowMs(); applyAgents(); }
   };
 })();
