@@ -702,7 +702,7 @@
       circ(x + 27.6, board - 4.8, 1.15, '#e7eef8');
     });
     function phone(x, y) {
-      const p = P(x, y, 6.5);
+      const p = P(x, y, 1.4);
       C.save(); C.translate(p[0], p[1]);
       R.rr(-3.2, -6.2, 6.4, 10, 1.2, '#1c1830', 'rgba(22,10,40,.8)', 0.8);
       rect(-2.2, -5, 4.4, 6.2, '#2a3558');
@@ -711,7 +711,7 @@
       C.restore();
       return [p[0] + 2.2, p[1] - 5.4];
     }
-    W.restLeds = [phone(-8.9, 1.02), phone(-8.95, 3.48)];
+    W.restLeds = [phone(-9.55, 1.5), phone(-8.35, 3.1)];
     W.restCatAt = P(-7.78, 0.16, 18);
     const lampBase = P(-7.68, 2.44, 7);
     W.restClock = [lampBase[0] + 9, lampBase[1] + 3];
