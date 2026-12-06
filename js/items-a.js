@@ -126,7 +126,7 @@
           priceTag(x + 1.1, y + d, z - 0.6, ['18.2tr', '25.0tr', '11.5tr'][li], '#ffb347');
         });
       });
-      planeY(x + 0.2, y + d, 100, () => { rect(0, -9, 70, 9, '#1b1730'); text('LAPTOP', 35, -2, 7, '#ffd36b', { spacing: 1 }); });
+      planeY(x + 0.2, y + d, 86, () => { rect(0, -9, 70, 9, '#1b1730'); text('LAPTOP', 35, -2, 7, '#ffd36b', { spacing: 1, smooth: false }); });
     }
   });
 
@@ -145,7 +145,7 @@
           priceTag(x + 1.1, y + d, z - 0.6, ['31.0tr', '42.0tr'][li], '#58b8ff');
         });
       });
-      planeY(x + 0.2, y + d, 100, () => { rect(0, -9, 66, 9, '#1b1730'); text('PC RGB', 33, -2, 7, '#ff7ab8', { spacing: 1 }); });
+      planeY(x + 0.2, y + d, 86, () => { rect(0, -9, 66, 9, '#1b1730'); text('PC RGB', 33, -2, 7, '#ff7ab8', { spacing: 1, smooth: false }); });
     }
   });
 
@@ -197,25 +197,93 @@
 
   /* ---------- SALES : laptop display table ---------- */
   W.add({
-    id: 'laptop-table', minx: 9.75, miny: 1.05, maxx: 11.35, maxy: 1.85, h: 50, solid: true,
+    id: 'laptop-table', minx: 8.35, miny: 2.82, maxx: 9.9, maxy: 3.62, h: 50, solid: true,
     draw() {
-      const tx = 9.8, ty = 1.1;
+      const tx = 8.4, ty = 2.88;
       box({ x: tx, y: ty, w: 1.5, d: 0.72, h: 20, c: '#c9996a', top: '#e8c08f' });
       box({ x: tx + 0.05, y: ty + 0.08, w: 1.4, d: 0.56, h: 4, z: 20, c: '#2a2447', top: '#3a3260' });
       for (let i = 0; i < 3; i++) {
         const x = tx + 0.12 + i * 0.46;
         Parts.laptop(x - 0.05, ty + 0.05, 24 + (i % 2) * 3, ['#c9cfdc', '#2a2d40', '#f0c9d8'][i], ['video', 'code', 'wave'][i], i + 20);
       }
-      planeY(tx + 0.1, ty + 0.72, 8, () => { rect(0, -10, 72, 10, '#1b1730', R.OUT, 1); text('LAPTOP DEMO', 36, -3.2, 6, '#ffd36b', { weight: 800 }); });
+      planeY(tx + 0.1, ty + 0.72, 8, () => { rect(0, -10, 72, 10, '#1b1730', R.OUT, 1); text('LAPTOP DEMO', 36, -3.2, 6, '#ffd36b', { weight: 800, smooth: false }); });
+      emit((t, env) => R.floorGlow(tx + 0.75, ty + 0.45, 0, 1.6, '#58b8ff', 0.06 + 0.22 * env.k));
     }
+  });
+
+  function glassPedestal(id, minx, miny, hue, label) {
+    W.add({
+      id, minx, miny, maxx: minx + 0.88, maxy: miny + 0.82, h: 62, solid: true,
+      draw() {
+        const x = minx + 0.04, y = miny + 0.05, w = 0.8, d = 0.72;
+        box({ x, y, w, d, h: 18, c: '#24284a', top: '#3a3f6e' });
+        glassBox({ x, y, w, d, h: 42, z: 18, a: 0.16 });
+        const tx = x + 0.16, ty = y + 0.14, tw = 0.48, td = 0.46;
+        Parts.tower(tx, ty, 18, tw, td, 38, hue, { hue, c: '#15162a' });
+        planeY(x + 0.1, y + d, 6, () => {
+          rect(0, -9, 52, 9, '#1b1730', 'rgba(61,232,255,.35)', 0.6);
+          text(label, 26, -2.5, 5, '#ff7ab8', { weight: 800, smooth: false });
+        });
+        emit((t, env) => {
+          R.floorGlow(x + 0.4, y + 0.45, 0, 1.4, '#3de8ff', 0.08 + 0.28 * env.k);
+          const p = P(x + 0.4, y + 0.35, 48); R.glow(p[0], p[1], 55, '#b26bff', 0.1 + 0.25 * env.k);
+        });
+      }
+    });
+  }
+  glassPedestal('pedestal-rgb-a', 8.12, 4.08, 300, 'RGB #A');
+  glassPedestal('pedestal-rgb-b', 9.38, 4.08, 190, 'RGB #B');
+
+  W.add({
+    id: 'figure-case', minx: 10.52, miny: 2.78, maxx: 11.38, maxy: 3.55, h: 88, solid: true,
+    draw() {
+      const x = 10.55, y = 2.82, w = 0.78, d = 0.68;
+      box({ x, y, w, d, h: 14, c: '#f4effa', top: '#fff' });
+      glassBox({ x, y, w, d, h: 56, z: 14, a: 0.14 });
+      [[0.2, '#ff7ab8'], [0.42, '#3de8ff'], [0.58, '#ffd36b']].forEach((f, i) => {
+        box({ x: x + f[0], y: y + 0.12 + i * 0.08, w: 0.14, d: 0.14, h: 22, z: 20, c: '#2a2147' });
+        const p = P(x + f[0] + 0.07, y + 0.2 + i * 0.08, 42);
+        circ(p[0], p[1] - 8, 5, f[1], R.OUT, 0.8);
+        circ(p[0], p[1] - 11, 2.2, '#fff');
+      });
+      planeY(x + 0.06, y + d, 8, () => {
+        rect(0, -10, 62, 10, '#1b1730', 'rgba(255,77,166,.35)', 0.6);
+        text('FIGURE', 31, -2.5, 5.5, '#ff9ad2', { weight: 800, smooth: false });
+      });
+      emit((t, env) => R.glow(P(x + 0.4, y + 0.35, 52)[0], P(x + 0.4, y + 0.35, 52)[1], 48, '#ff7ab8', 0.08 + 0.22 * env.k));
+    }
+  });
+
+  W.add({
+    id: 'counter-holo', minx: 11.55, miny: 2.15, maxx: 12.85, maxy: 2.85, h: 120, solid: false,
+    draw() {
+      const x = 12.05, y = 2.2;
+      box({ x: x - 0.05, y: y - 0.05, w: 1.15, d: 0.08, h: 4, z: 96, c: '#2a3048' });
+      const p = P(x + 0.52, y + 0.35, 0);
+      R.ctx.save(); R.ctx.translate(p[0], p[1]);
+      rr(-38, -88, 76, 72, 4, 'rgba(12,18,48,.45)', 'rgba(61,232,255,.65)', 1.2);
+      rr(-32, -80, 64, 58, 3, 'rgba(20,30,70,.55)', 'rgba(255,77,166,.45)', 1);
+      text('KURO', 0, -62, 11, '#3de8ff', { weight: 900, smooth: false });
+      text('SUPPORT', 0, -48, 8, '#ff7ab8', { weight: 800, smooth: false });
+      for (let i = 0; i < 5; i++) {
+        R.ctx.fillStyle = 'rgba(255,255,255,' + (0.15 + (i % 2) * 0.1) + ')';
+        R.ctx.fillRect(-28 + i * 12, -38 + (i % 3) * 6, 8, 2);
+      }
+      R.ctx.restore();
+    },
+    dyns: [(t) => {
+      const p = P(12.57, 2.55, 108 + Math.sin(t * 2.5) * 5);
+      R.ctx.save(); R.ctx.globalAlpha = 0.45 + 0.25 * Math.sin(t * 3.2);
+      R.glow(p[0], p[1], 40, '#3de8ff', 0.2); R.ctx.restore();
+    }]
   });
 
   /* ---------- SALES : gaming chairs ---------- */
   W.add({
-    id: 'gaming-chairs', minx: 9.05, miny: 5.35, maxx: 10.75, maxy: 6.05, h: 70, solid: true,
+    id: 'gaming-chairs', minx: 14.35, miny: 4.62, maxx: 15.95, maxy: 5.28, h: 70, solid: true,
     draw() {
       [['#ff4da6', '#16131f'], ['#3de8ff', '#16131f']].forEach((c, i) => {
-        const x = 9.1 + i * 0.82, y = 5.4;
+        const x = 14.4 + i * 0.82, y = 4.68;
         const b = P(x + 0.45, y + 0.45, 0);
         ell(b[0], b[1] + 1, 15, 7, 'rgba(0,0,0,.3)');
         box({ x: x + 0.35, y: y + 0.35, w: 0.2, d: 0.2, h: 12, c: '#3a3d58' });
@@ -225,7 +293,7 @@
         box({ x: x + 0.08, y: y + 0.28, w: 0.1, d: 0.34, h: 12, z: 50, c: c[0] });
         box({ x: x + 0.05, y: y + 0.82, w: 0.8, d: 0.06, h: 3, z: 12, c: c[0] });
       });
-      priceTag(6.2, 6.2, 0, 'GHẾ GAMING', '#ff4da6');
+      priceTag(15.0, 5.05, 0, 'GHẾ GAMING', '#ff4da6');
     }
   });
 
@@ -294,7 +362,7 @@
         planeY(x + 0.05, y + d, 88, () => { text('SSD', 26, -2, 5.5, '#ffd36b', { weight: 800 }); });
         planeY(x + 0.42, y + d, 88, () => { text('PSU', 26, -2, 5.5, '#9d8bff', { weight: 800 }); });
       });
-      planeY(x - 0.05, y + 0.1, 96, () => {
+      planeY(x - 0.05, y + 0.1, 78, () => {
         rect(0, -10, 70, 10, 'rgba(20,12,40,.65)', 'rgba(157,139,255,.35)', 0.6);
         text('LINH KIỆN', 35, -2.5, 5.8, '#c8e8ff', { weight: 800, spacing: 0.5, smooth: false });
       });
@@ -315,7 +383,7 @@
   W.add({
     id: 'holo-mascot', minx: 11.85, miny: 2.05, maxx: 12.45, maxy: 2.62, h: 88, solid: false,
     draw() {
-      const p = P(13.55, 2.32, 0);
+      const p = P(12.15, 2.335, 0);
       R.ctx.save(); R.ctx.translate(p[0], p[1]);
       rect(-22, -2, 44, 3, '#2a3048', '#3de8ff', 0.6);
       ell(0, -32, 16, 20, 'rgba(61,232,255,.12)');
@@ -326,16 +394,16 @@
       R.ctx.restore();
     },
     dyns: [(t) => {
-      const p = P(13.55, 2.32, 56 + Math.sin(t * 2.2) * 4);
+      const p = P(12.15, 2.335, 56 + Math.sin(t * 2.2) * 4);
       R.ctx.save(); R.ctx.translate(p[0], p[1]); R.ctx.globalAlpha = 0.55 + 0.25 * Math.sin(t * 3);
       ell(0, 0, 20, 26, 'rgba(61,232,255,.18)'); R.ctx.restore();
     }]
   });
 
   W.add({
-    id: 'standee', minx: 8.9, miny: 5.5, maxx: 9.5, maxy: 6.0, h: 100, solid: true,
+    id: 'standee', minx: 11.72, miny: 0.88, maxx: 12.32, maxy: 1.38, h: 100, solid: true,
     draw() {
-      const p = P(9.2, 5.8, 0);
+      const p = P(12.02, 1.13, 0);
       R.ctx.save(); R.ctx.translate(p[0], p[1]);
       ell(0, 1, 14, 6, 'rgba(0,0,0,.3)');
       rr(-18, -92, 36, 90, 6, '#fff7e8', R.OUT, 1.4);

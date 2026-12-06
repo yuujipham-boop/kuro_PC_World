@@ -241,7 +241,7 @@
   order.forEach(makeChar);
 
   const cat = new SP.Cat();
-  const WANDER = [[8.3, 3.2], [8.9, 3.6], [7.5, 3.8], [10.5, 2.2], [12.0, 2.8], [11.8, 4.2], [10.0, 5.2], [13.2, 1.8]];
+  const WANDER = [[7.2, 3.4], [8.8, 3.6], [9.8, 4.5], [10.6, 3.1], [12.0, 2.8], [11.8, 4.2], [13.2, 1.9], [15.8, 2.4], [16.5, 1.8]];
 
   /* ---------- state model ---------- */
   let data = null;
@@ -371,7 +371,7 @@
     ch.update(dt, vx, vy, moved);
   }
 
-  const LABEL_DY = { office: -12, sales: -14, studio: 14, repair: 14, cafe: -16 };
+  const LABEL_DY = { office: -12, sales: -14, studio: 14, repair: 14, cafe: -22 };
   function drawLabels(ctx) {
     const fs = Math.max(9, Math.min(15, 11 / scale));
     const dprSnap = scale * dpr;
@@ -889,5 +889,22 @@
   });
   if (KG.seasons) KG.seasons.refresh();
   requestAnimationFrame(frame);
-  window.__kuro = { KG, bake, chars, cat, env, W, buildMs, get data() { return data; }, get fps() { return fps.v; }, get lowFx() { return lowFx; }, get cost() { return frameEma; }, poll, setZoom(v) { zoomOn = v; fit(); }, zoomAt, panBy, resetView, get manual() { return manual; }, get homeS() { return homeS; }, say, get cam() { return { scale, camX, camY, camTx, camTy }; }, setCam(x, y, s) { camX = x; camY = y; if (s) scale = s; clampCam(); } };
+  function qaMeta() {
+    return { ZONES, ZONE_VN, LABEL_DY };
+  }
+  function collectUiBounds() {
+    const canvas = document.getElementById('world');
+    return window.KuroQA.collect({ scale, camTx, camTy, canvas }, qaMeta());
+  }
+  function assertNoUiOverlaps(pad) {
+    const rects = collectUiBounds();
+    const hits = window.KuroQA.findOverlaps(rects, pad == null ? 2 : pad);
+    return { ok: !hits.length, hits, signBad: [], count: rects.length };
+  }
+  window.__kuro = {
+    KG, bake, chars, cat, env, W, buildMs, get data() { return data; }, get fps() { return fps.v; }, get lowFx() { return lowFx; }, get cost() { return frameEma; }, poll, setZoom(v) { zoomOn = v; fit(); }, zoomAt, panBy, resetView, get manual() { return manual; }, get homeS() { return homeS; }, say,
+    get cam() { return { scale, camX, camY, camTx, camTy }; }, setCam(x, y, s) { camX = x; camY = y; if (s) scale = s; clampCam(); },
+    collectUiBounds, assertNoUiOverlaps, qaMeta,
+    placeBubbles
+  };
 })();

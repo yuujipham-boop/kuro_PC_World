@@ -41,12 +41,12 @@ await prep(mobile);
 await mobile.screenshot({ path: path.join(ART, 'redesign_mobile_full.png') });
 await mobile.close();
 for (const row of [
-  ['sign', 0.5, 7.2, 310, 100],
   ['counter', 12.2, 3.9, 280, 0],
-  ['bench', 15.6, 9.8, 260, 0],
-  ['studio', 3.5, 11.2, 240, 0],
-  ['tea', 10.5, 11.8, 260, 0],
-  ['shelves', 8.5, 0.55, 250, 0]
+  ['tea', 16.0, 2.0, 300, 0],
+  ['showcase', 9.4, 3.5, 270, 0],
+  ['shelves', 6.8, 0.55, 250, 0],
+  ['sign', 0.5, 7.2, 310, 100],
+  ['bench', 15.6, 9.8, 260, 0]
 ]) {
   const [tag, wx, wy, zoomPct, wz] = row;
   await camAt(desktop, wx, wy, zoomPct, wz);

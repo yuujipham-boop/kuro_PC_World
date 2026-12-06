@@ -18,6 +18,10 @@
   /* ----- QUẦY BÁN HÀNG ----- */
   onItem('counter', (t) => {
     const tier = T('counter');
+    planeY(10.28, 4.38, 35, () => {
+      rect(0, -2, 118, 2, 'rgba(61,232,255,.55)');
+      rect(0, -5, 118, 1.2, 'rgba(255,77,166,.45)');
+    });
     if (tier >= 2) {
       planeY(10.35, 4.48, 76, () => {
         rect(0, -4, 118, 4, '#e8e0f8', 'rgba(0,0,0,.2)', 0.8);
@@ -88,8 +92,12 @@
     }
   });
 
+  onItem('shelf-laptops', (t) => {
+    planeY(5.55, 0.95, 106, () => { rect(0, -2, 68, 2, 'rgba(61,232,255,.6)'); rect(0, -5, 68, 1.2, 'rgba(255,77,166,.4)'); });
+  });
   /* ----- KỆ ----- */
   onItem('shelf-pcs', (t) => {
+    planeY(7.62, 1.0, 106, () => { rect(0, -2, 66, 2, 'rgba(255,77,166,.55)'); rect(0, -5, 66, 1.2, 'rgba(61,232,255,.4)'); });
     const tier = T('shelf');
     if (tier >= 2) {
       planeY(6.2, 0.08, 105, () => {
@@ -112,14 +120,14 @@
   onItem('tea-bar', () => {
     const tier = T('tea');
     if (tier >= 2) {
-      box({ x: 7.18, y: 2.46, w: 0.55, d: 0.42, h: 22, z: 72, c: '#fff3f8', top: '#ffffff', alpha: 0.25, stroke: 'rgba(255,200,220,.8)', noHi: true });
+      box({ x: 15.5, y: 1.46, w: 0.48, d: 0.38, h: 22, z: 72, c: '#fff3f8', top: '#ffffff', alpha: 0.25, stroke: 'rgba(255,200,220,.8)', noHi: true });
     }
     if (tier >= 3) {
-      planeY(7.12, 2.98, 74, () => { rect(0, -10, 32, 10, '#2a1d30'); text('PHÊ TRÀ', 16, -3.5, 5.5, '#ffd36b', { weight: 900 }); });
-      R.floorGlow(8.15, 3.2, 0, 1.1, '#ffb3d1', 0.12);
+      planeY(15.44, 1.96, 74, () => { rect(0, -10, 32, 10, '#2a1d30'); text('PHÊ TRÀ', 16, -3.5, 5.5, '#ffd36b', { weight: 900 }); });
+      R.floorGlow(16.2, 2.0, 0, 1.15, '#ffb3d1', 0.12);
     }
     if (D('rug_tea')) {
-      const p = P(8.35, 3.05, 0);
+      const p = P(16.35, 1.95, 0);
       R.ctx.save();
       R.ctx.translate(p[0], p[1]);
       R.ctx.scale(1, 0.5);
