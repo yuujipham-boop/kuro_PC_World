@@ -172,6 +172,7 @@ body {
 }
 .hint.off { opacity: 0; }
 @keyframes hintIn { from { opacity: 0; transform: translate(-50%, 8px); } }
+@keyframes toastIn { from { opacity: 0; transform: translateY(6px); } }
 .conn { z-index: 2; }
 
 /* popups */
@@ -319,7 +320,7 @@ body.mode-game .hint, body.mode-game .conn { display: none; }
 
 .gtoasts { position: absolute; left: 50%; top: 8px; transform: translateX(-50%); z-index: 8; display: flex; flex-direction: column; align-items: center; gap: 5px; width: calc(100% - 100px); pointer-events: none; }
 .gtoasts[hidden] { display: none; }
-.gtoast { max-width: min(280px, calc(100vw - 28px)); min-width: 0; padding: 4px 10px; border-radius: 12px; background: rgba(255, 255, 255, .96); color: #2a2147; font-size: 11px; font-weight: 800; text-align: center; line-height: 1.25; white-space: normal; overflow-wrap: anywhere; box-sizing: border-box; box-shadow: 0 4px 14px rgba(10, 4, 40, .4); animation: hintIn .25s ease-out; transition: opacity .4s; pointer-events: auto; cursor: pointer; }
+.gtoast { max-width: min(280px, calc(100vw - 28px)); min-width: 0; padding: 4px 10px; border-radius: 12px; background: rgba(255, 255, 255, .96); color: #2a2147; font-size: 11px; font-weight: 800; text-align: center; line-height: 1.25; white-space: normal; overflow-wrap: anywhere; box-sizing: border-box; box-shadow: 0 4px 14px rgba(10, 4, 40, .4); animation: toastIn .25s ease-out; transition: opacity .4s; pointer-events: auto; cursor: pointer; }
 .gtoast.good { background: #eafff2; border: 1.5px solid #2fbf7a; }
 .gtoast.bad { background: #fff0f2; border: 1.5px solid #e8243c; color: #8a1428; }
 .gtoast.out { opacity: 0; }
@@ -558,7 +559,7 @@ body.mode-game .hint, body.mode-game .conn { display: none; }
   .gbar { padding: 7px 8px; gap: 6px 8px; }
   .gb-row.btns { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); flex: 1 1 100%; gap: 4px; }
   .gb-row.btns .gbtn { flex: none; width: 100%; min-width: 0; padding: 4px 2px; font-size: 10px; line-height: 1.15; white-space: normal; min-height: 36px; }
-  .gtoasts { top: 4px; left: 86px; right: 8px; width: auto; max-width: none; transform: none; align-items: flex-start; box-sizing: border-box; }
+  .gtoasts { top: 4px; left: 112px; right: 8px; width: auto; max-width: none; transform: none; align-items: flex-start; box-sizing: border-box; }
   .gtoast { max-width: 100%; font-size: 11px; padding: 3px 8px; }
   .gm-ov { padding: 0; align-items: flex-end; }
   .gm-card { width: 100%; max-height: 92dvh; border-radius: 18px 18px 0 0; }

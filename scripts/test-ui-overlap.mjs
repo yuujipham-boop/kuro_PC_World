@@ -44,19 +44,27 @@ async function runAtZoom(page, pct) {
   return page.evaluate(() => window.__kuro.assertNoUiOverlaps(2));
 }
 
-/** Resting spots, plus every zone's two stand slots. Sprites must not share pixels. */
+/** Working stands, walk endpoints, serving, and rest. Full sprite quads must not intersect. */
 async function idleSprites(page) {
   return page.evaluate(async () => {
     const W = window.KuroWorld;
+    const P = window.KuroR.P;
+    const sw = 360 * 0.205, sh = 478 * 0.205;
     const pairs = [
-      { name: 'cafe-rest', kuro: W.SPOTS.cafe.sitBy.kuro, yuki: W.SPOTS.cafe.sitBy.yuki },
-      { name: 'cafe-sit', kuro: W.SPOTS.cafe.sit[0], yuki: W.SPOTS.cafe.sit[1] }
+      { name: 'cafe-rest', states: ['idle'], kuro: W.SPOTS.cafe.sitBy.kuro, yuki: W.SPOTS.cafe.sitBy.yuki },
+      { name: 'cafe-sit', states: ['idle'], kuro: W.SPOTS.cafe.sit[0], yuki: W.SPOTS.cafe.sit[1] }
     ];
+    const stateOf = { office: ['working', 'walk-end'], sales: ['working', 'serving', 'walk-end'], repair: ['working', 'walk-end'], studio: ['working', 'walk-end'], cafe: ['working', 'walk-end'] };
     Object.keys(W.SPOTS).forEach((zone) => {
       const st = W.SPOTS[zone].stand;
-      if (st && st.length >= 2) pairs.push({ name: zone + '-stand', kuro: st[0], yuki: st[1] });
+      if (st && st.length >= 2) pairs.push({ name: zone, states: stateOf[zone] || ['working', 'walk-end'], kuro: st[0], yuki: st[1] });
     });
     const bad = [];
+    const box = (pt) => {
+      const p = P(pt[0], pt[1], 0);
+      return { left: p[0] - sw / 2, right: p[0] + sw / 2, top: p[1] - sh, bottom: p[1] };
+    };
+    const hit = (p, q) => p && q && p.left < q.right && q.left < p.right && p.top < q.bottom && q.top < p.bottom;
     for (const pair of pairs) {
       const until = performance.now() + 20000;
       const ch = window.__kuro.chars;
@@ -64,19 +72,12 @@ async function idleSprites(page) {
       ch.yuki.x = pair.yuki[0]; ch.yuki.y = pair.yuki[1]; ch.yuki.path = []; ch.yuki.walking = false; ch.yuki.holdUntil = until;
       await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
       window.__kuro.placeBubbles();
+      const sprites = hit(box(pair.kuro), box(pair.yuki));
       const rs = window.__kuro.collectUiBounds();
-      const a = rs.find((r) => r.id === 'char-kuro');
-      const b = rs.find((r) => r.id === 'char-yuki');
       const bubbles = rs.filter((r) => r.kind === 'bubble');
-      const hit = (p, q) => p && q && p.left < q.right && q.left < p.right && p.top < q.bottom && q.top < p.bottom;
-      const sprites = hit(a, b);
-      const bubbleHit = bubbles.length >= 2 && hit(bubbles[0], bubbles[1]);
-      if (sprites || (pair.name.indexOf('cafe') === 0 && bubbleHit)) {
-        bad.push({
-          name: pair.name, sprites, bubbles: bubbleHit,
-          kuro: a && { l: Math.round(a.left), t: Math.round(a.top), r: Math.round(a.right), b: Math.round(a.bottom) },
-          yuki: b && { l: Math.round(b.left), t: Math.round(b.top), r: Math.round(b.right), b: Math.round(b.bottom) }
-        });
+      const bubbleHit = bubbles.length >= 2 && bubbles[0].left < bubbles[1].right && bubbles[1].left < bubbles[0].right && bubbles[0].top < bubbles[1].bottom && bubbles[1].top < bubbles[0].bottom;
+      if (sprites || ((pair.name.indexOf('cafe') === 0) && bubbleHit)) {
+        bad.push({ name: pair.name, states: pair.states, sprites, bubbles: bubbleHit });
       }
     }
     return { ok: !bad.length, bad };
