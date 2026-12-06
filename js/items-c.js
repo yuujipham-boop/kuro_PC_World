@@ -10,9 +10,9 @@
 
   /* ---------- jukebox (cafe) ---------- */
   W.add({
-    id: 'jukebox', minx: 6.82, miny: 2.55, maxx: 7.52, maxy: 3.2, h: 82, solid: true,
+    id: 'jukebox', minx: 14.52, miny: 1.25, maxx: 15.22, maxy: 1.92, h: 82, solid: true,
     draw() {
-      const x = 6.85, y = 2.6, w = 0.62, d = 0.55;
+      const x = 14.55, y = 1.3, w = 0.62, d = 0.55;
       box({ x, y, w, d, h: 50, c: '#4b2a8a', top: '#6a45b8' });
       box({ x: x + 0.04, y: y + 0.04, w: w - 0.08, d: d - 0.08, h: 16, z: 50, c: '#5b34a8', top: '#7a52c8' });
       const fy = y + d;

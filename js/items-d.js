@@ -84,9 +84,9 @@
   /* ----- pastry corner on the tea bar ----- */
   onItem('tea-bar', () => {
     if (!has('decor_cafe')) return;
-    const x = 7.3, y = 8.05, z = 80;
-    const p = pt(x + 0.5, y + 0.45, z);
-    box({ x: x + 0.05, y: y + 0.12, w: 0.9, d: 0.6, h: 2.5, z, c: '#ffe1ee', top: '#fff3f8' });
+    const x = 15.38, y = 1.42, z = 72;
+    const p = pt(x + 0.35, y + 0.28, z);
+    box({ x: x + 0.02, y: y + 0.08, w: 0.55, d: 0.35, h: 2.5, z, c: '#ffe1ee', top: '#fff3f8' });
     const cakes = [['#ff9bb9', -9], ['#ffe6a8', 0], ['#b6f0d6', 9]];
     cakes.forEach((c, i) => {
       const cx = p[0] + c[1], cy = p[1] - 6;
@@ -95,7 +95,7 @@
       R.ctx.strokeStyle = R.OUT; R.ctx.lineWidth = 0.8; R.ctx.stroke();
       circ(cx, cy - 6.4, 1.4, '#ff3d70');
     });
-    box({ x: x + 1.15, y: y + 0.18, w: 0.35, d: 0.35, h: 11, z, c: '#8a5a3a' });
+    box({ x: x + 0.42, y: y + 0.1, w: 0.22, d: 0.22, h: 8, z, c: '#8a5a3a' });
   });
 
   /* ----- cat tree and fish bowl ----- */

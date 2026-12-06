@@ -101,5 +101,7 @@ await runMobile();
 
 const diff = spawnSync('node', ['scripts/test-season-diff.mjs'], { stdio: 'inherit', cwd: ROOT });
 if (diff.status !== 0) process.exit(diff.status || 1);
+const uiOv = spawnSync('node', ['scripts/test-ui-overlap.mjs'], { stdio: 'inherit', cwd: ROOT });
+if (uiOv.status !== 0) process.exit(uiOv.status || 1);
 console.log('console_errors', consoleErr.length, consoleErr.slice(0, 8));
 process.exit(consoleErr.length ? 1 : 0);

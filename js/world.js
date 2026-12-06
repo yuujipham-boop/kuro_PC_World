@@ -31,7 +31,7 @@
     if (cx < 6 && cy >= 8) return 'studio';
     if (cx >= 12 && cy >= 6) return 'repair';
     if (cy >= 6 && cx === 11) return 'repair';
-    if (cy >= 2 && cy < 5 && cx >= 7 && cx < 10) return 'cafe';
+    if (cy >= 1 && cy < 4 && cx >= 14 && cx < 18) return 'cafe';
     if (cy < 6 && cx >= 5 && cx < 12) return 'sales';
     if (cy < 3 && cx >= 12 && cx < 17) return 'sales';
     return 'aisle';
@@ -42,19 +42,30 @@
     studio: { stand: [[2.7, 9.6], [2.7, 11.6]] },
     repair: { stand: [[15.0, 10.5], [16.4, 10.5]] },
     cafe: {
-      stand: [[8.5, 3.15], [9.2, 3.15]],
-      sitBy: { kuro: [8.2, 3.0], yuki: [9.0, 3.35] },
-      sit: [[8.15, 3.05], [7.75, 3.45]]
+      stand: [[15.6, 2.05], [16.5, 2.15]],
+      sitBy: { kuro: [15.35, 2.0], yuki: [16.75, 2.1] },
+      sit: [[15.25, 1.95], [16.85, 2.05], [17.15, 1.75]]
     }
   };
   W.SPAWN = [13.4, 1.15];
   W.ZONE_LABELS = {
     office: { at: [2.8, 3.8] },
-    sales: { at: [10.2, 1.8] },
+    sales: { at: [7.65, 5.42] },
     studio: { at: [3.0, 13.2] },
     repair: { at: [15.4, 11.2] },
-    cafe: { at: [8.2, 4.55] }
+    cafe: { at: [16.0, 2.35] }
   };
+
+  /** Screen-space QA: approximate readable sign footprints (tile coords). */
+  W.SHOP_SIGNS = [
+    { id: 'sign-linh-kien', minx: 5.52, miny: 1.06, maxx: 6.38, maxy: 1.16, h: 78, tall: 8 },
+    { id: 'sign-laptop', minx: 5.78, miny: 0.88, maxx: 7.22, maxy: 0.96, h: 86, tall: 8 },
+    { id: 'sign-pc-rgb', minx: 7.75, miny: 0.88, maxx: 9.35, maxy: 0.96, h: 86, tall: 8 },
+    { id: 'sign-laptop-demo', minx: 8.5, miny: 2.82, maxx: 9.75, maxy: 2.92, h: 50, tall: 8 },
+    { id: 'sign-kuro-neon', minx: 0.08, miny: 9.62, maxx: 0.42, maxy: 10.38, h: 130, tall: 40 },
+    { id: 'sign-kuro-pc-counter', minx: 10.45, miny: 3.4, maxx: 12.45, maxy: 3.5, h: 42, tall: 8 },
+    { id: 'sign-entrance-neon', minx: 12.88, miny: 0.44, maxx: 13.48, maxy: 0.54, h: 4, tall: 6 }
+  ];
 
   /* ---------- items ---------- */
   W.add = function (spec) {
@@ -170,8 +181,10 @@
       C.beginPath(); C.moveTo(0.52, 0.15); C.lineTo(0.52, 5.4); C.stroke(); C.setLineDash([]);
       text('←', 0.52, 5.2, 0.35, 'rgba(255,180,220,.7)');
     });
+    planeF(8.0, 2.35, 0, () => { rect(0, 0, 3.55, 2.85, 'rgba(255,77,166,.06)', 'rgba(255,77,166,.2)', 0.025); });
     planeF(9.0, 0.45, 0, () => { rect(0, 0, 3.8, 2.4, 'rgba(255,77,166,.05)', 'rgba(255,77,166,.18)', 0.02); });
     planeY(10.2, 0.35, 2, () => { rect(0, -10, 88, 10, 'rgba(20,12,40,.55)', 'rgba(255,77,166,.3)', 0.6); text('TRƯNG BÀY', 44, -2.5, 6.5, '#ff7ab8', { weight: 800, spacing: 1, smooth: false }); });
+    planeY(9.55, 3.55, 2, () => { rect(0, -10, 92, 10, 'rgba(20,12,40,.5)', 'rgba(61,232,255,.25)', 0.6); text('SHOWCASE', 46, -2.5, 6, '#3de8ff', { weight: 800, spacing: 1, smooth: false }); });
     // entrance mat
     planeF(12.9, 0.35, 0, () => { rect(0, 0, 1.6, 1.3, '#2a2147'); rect(0.06, 0.06, 1.48, 1.18, 'none', '#ff4da6', 0.03); });
     planeF(12.9, 0.35, 0, () => {
@@ -179,11 +192,11 @@
       text('クロ', 0.8, 0.55, 0.42, '#ff7ab8', { weight: 900, smooth: false });
     });
     // waiting / tea nook (near counter, away from repair)
-    planeF(7.35, 2.45, 0, () => {
+    planeF(15.6, 1.55, 0, () => {
       const C = R.ctx;
-      const rings = [[1.35, '#f4b6c9'], [1.2, '#fff0e6'], [1.05, '#e88fae']];
-      rings.forEach((r) => { C.beginPath(); C.arc(0.45, 0.55, r[0], 0, 7); C.fillStyle = r[1]; C.fill(); });
-      C.strokeStyle = 'rgba(255,77,166,.25)'; C.lineWidth = 0.025; C.stroke();
+      const rings = [[1.25, '#f4b6c9'], [1.1, '#fff0e6'], [0.95, '#e88fae']];
+      rings.forEach((r) => { C.beginPath(); C.arc(0.5, 0.55, r[0], 0, 7); C.fillStyle = r[1]; C.fill(); });
+      C.strokeStyle = 'rgba(255,77,166,.3)'; C.lineWidth = 0.025; C.stroke();
     });
     // repair zone boundary (cyan)
     planeF(11.35, 6.0, 0, () => {
@@ -199,7 +212,7 @@
       C.restore();
     });
     // cat bed (tea corner)
-    planeF(8.85, 3.55, 0, () => {
+    planeF(16.55, 2.15, 0, () => {
       R.ctx.beginPath(); R.ctx.ellipse(0, 0, 0.55, 0.42, 0.2, 0, 7); R.ctx.fillStyle = '#7a63c2'; R.ctx.fill();
       R.ctx.beginPath(); R.ctx.ellipse(0, 0, 0.38, 0.28, 0.2, 0, 7); R.ctx.fillStyle = '#9a86e0'; R.ctx.fill();
     });
@@ -400,6 +413,21 @@
         C.fillStyle = 'rgba(10,5,40,.8)'; C.beginPath(); C.moveTo(x, -72); C.lineTo(x + w * 0.3, -h - 72 + 38); C.lineTo(x + w * 0.55, -72 - 14); C.lineTo(x + w * 0.8, -h - 72 + 42); C.lineTo(x + w, -72); C.fill();
         text(p[4], x + w / 2, -80, 13, '#fff', { stroke: 'rgba(0,0,0,.5)', strokeW: 3 });
       });
+    });
+    // large anime hero banner (SFW original art) — sales wall
+    planeY(16.2, 4.6, 118, () => {
+      const C = R.ctx, w = 2.2 * 32, h = 78;
+      rect(-4, -h - 6, w + 8, h + 8, '#0a0618', 'rgba(61,232,255,.35)', 1.2);
+      const g = C.createLinearGradient(0, -h - 4, 0, -4);
+      g.addColorStop(0, '#1a1060'); g.addColorStop(0.5, '#6a2fa8'); g.addColorStop(1, '#ff7ab8');
+      rect(0, -h - 4, w, h, g);
+      circ(w * 0.72, -h * 0.72, 12, '#fff6d0', 'rgba(255,255,255,.5)', 1.5);
+      C.fillStyle = '#0d0820';
+      C.beginPath(); C.ellipse(w * 0.38, -h * 0.55, 11, 12, 0, 0, 7); C.fill();
+      poly([[w * 0.38 - 11, -h * 0.58], [w * 0.38 - 9, -h * 0.72], [w * 0.38 - 2, -h * 0.62]], '#0d0820');
+      poly([[w * 0.38 + 11, -h * 0.58], [w * 0.38 + 9, -h * 0.72], [w * 0.38 + 2, -h * 0.62]], '#0d0820');
+      text('KURO × ANIME', w * 0.5, -14, 9, '#fff', { weight: 900, stroke: 'rgba(0,0,0,.45)', strokeW: 2, smooth: false });
+      rect(2, -h - 2, w - 4, 3, '#3de8ff'); rect(2, -5, w - 4, 2, '#ff4da6');
     });
     // clock face (static, clear of sign)
     planeY(5.8, 0, 138, () => {
