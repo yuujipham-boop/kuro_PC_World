@@ -777,19 +777,35 @@
       drape(0, 14);
       drape(64, 14);
     });
-    const clk = P(-8.9, ry0 + 0.05, 46);
+    /* Same back-wall clock, lowered so the whole face sits on the wall. Hands are drawn live. */
+    const clk = P(-7.5, ry0 + 0.04, 44);
+    W.restWallClock = [clk[0], clk[1]];
     C.save();
     C.translate(clk[0], clk[1]);
-    circ(0, 0, 7, '#2a2148', '#111', 1);
-    circ(0, 0, 5.4, '#fffaf2');
+    circ(0.5, 0.9, 7.4, 'rgba(40,18,40,.2)');
+    circ(0, 0, 7.1, '#c4895a', 'rgba(40,22,10,.8)', 1.1);
+    circ(0, 0, 5.8, '#f6c9da', 'rgba(120,50,80,.35)', 0.7);
+    circ(0, 0, 4.7, '#fffaf4');
     for (let i = 0; i < 12; i++) {
       const a = i / 12 * 6.2832;
-      line([Math.sin(a) * 3.6, -Math.cos(a) * 3.6], [Math.sin(a) * 4.8, -Math.cos(a) * 4.8], '#3a2f5e', i % 3 ? 0.7 : 1.3, 'butt');
+      line([Math.sin(a) * 3.0, -Math.cos(a) * 3.0], [Math.sin(a) * 4.1, -Math.cos(a) * 4.1], '#6a4a32', i % 3 ? 0.7 : 1.15, 'butt');
     }
-    line([0, 0], [1, -2.8], '#2a2148', 1.2);
-    line([0, 0], [2.4, 0.8], '#2a2148', 1);
-    circ(0, 0, 0.8, '#ff4d8d');
     C.restore();
+    W.outsideDyns.push(() => {
+      const p = W.restWallClock;
+      if (!p) return;
+      const d = new Date(Date.now() + 7 * 3600000);
+      const mi = d.getUTCMinutes() + d.getUTCSeconds() / 60;
+      const hr = (d.getUTCHours() % 12) + mi / 60;
+      const ha = hr / 12 * 6.2832, ma = mi / 60 * 6.2832;
+      const C2 = R.ctx;
+      C2.save();
+      C2.translate(p[0], p[1]);
+      line([0, 0], [Math.sin(ha) * 2.6, -Math.cos(ha) * 2.6], '#4a3424', 1.25);
+      line([0, 0], [Math.sin(ma) * 3.8, -Math.cos(ma) * 3.8], '#4a3424', 0.9);
+      circ(0, 0, 0.75, '#e07a9a', 'rgba(40,22,10,.55)', 0.6);
+      C2.restore();
+    });
     W.restBulbs = [];
     [-9.42, -9.16, -8.5, -8.18, -7.82, -7.5].forEach((x, i) => {
       W.restBulbs.push(P(x, ry0 + 0.03, 49.5 - (i % 2) * 1.2));
@@ -907,8 +923,6 @@
     }
     W.restLeds = [phone(-9.55, 1.5), phone(-8.35, 3.1)];
     W.restCatAt = P(-7.78, 0.16, 18);
-    const lampBase = P(-7.68, 2.44, 7);
-    W.restClock = [lampBase[0] + 9, lampBase[1] + 3];
     W.outsideDyns.push((t, env) => {
       if (!env.rain && !env.asleep) return;
       const w = W.restWindow;
@@ -948,18 +962,6 @@
     };
     W.drawRestBits = function (ctx, env) {
       const t = env.t || 0;
-      const d = new Date(Date.now() + 7 * 3600000);
-      const hm = (d.getUTCHours() < 10 ? '0' : '') + d.getUTCHours() + ':' + (d.getUTCMinutes() < 10 ? '0' : '') + d.getUTCMinutes();
-      if (W.restClock) {
-        ctx.save();
-        ctx.translate(W.restClock[0], W.restClock[1]);
-        R.rr(-8, -5, 16, 8, 1.4, '#1a1428', 'rgba(255,210,140,.8)', 0.8);
-        ctx.font = '700 6px "Trebuchet MS", ui-monospace, sans-serif';
-        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillStyle = env.asleep ? '#ffd27a' : '#ffe6b0';
-        ctx.fillText(hm, 0, 0);
-        ctx.restore();
-      }
       (W.restLeds || []).forEach((p) => {
         const on = !env.asleep || Math.sin(t * 3.2) > 0;
         circ(p[0], p[1], 0.9, on ? '#5dff9a' : '#145c32');
@@ -1239,7 +1241,6 @@
           const tw = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(env.t * 2.4 + i * 1.7));
           R.glow(p[0], p[1], 11, i % 2 ? '#ffc4e0' : '#ffe6b0', 0.7 * tw);
         });
-        if (W.restClock) R.glow(W.restClock[0], W.restClock[1], 14, '#ffb45a', 0.45);
         (W.restLeds || []).forEach((p) => {
           if (Math.sin(env.t * 3.2) > 0) R.glow(p[0], p[1], 6, '#7dffb0', 0.55);
         });
