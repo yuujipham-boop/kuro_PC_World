@@ -181,7 +181,7 @@ export const CASES_B = [
       other_pc: '0 LBA trên máy khác.',
       drive_noise: 'Motor quay, không click.'
     },
-    key: ['ask', 'drive_noise', 'other_pc'],
+    key: ['ask', 'drive_noise', 'smart', 'other_pc'],
     cause: 'Firmware lock Seagate 7200.14 (BSY/0 LBA)', fix: 'send_lab',
     alt: ['replace_ssd', 'recover_clone'],
     why: 'Entry 36: ST3000DM001 known firmware bug — lab PCB swap/serial terminal. Không DIY format.'
