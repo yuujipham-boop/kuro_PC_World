@@ -40,7 +40,7 @@
 
   const ACC = {
     noel: { kuro: 'santa', yuki: 'santa' },
-    tet: { kuro: 'aodai', yuki: 'aodai' },
+    tet: { kuro: 'suonxam', yuki: 'suonxam' },
     trungthu: { kuro: 'lantern', yuki: 'lantern' },
     halloween: { kuro: 'witchcat', yuki: 'witchcat' },
     valentine: { kuro: 'valentine', yuki: 'valentine' },
