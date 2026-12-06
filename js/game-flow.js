@@ -195,10 +195,10 @@
     sc.evs.forEach((e) => { if (e.at < sg.min - 40) e.done = true; });
     if (KG.regulars) {
       const wk = KG.regulars.applyWeekly(sg, sc);
-      if (wk && !silent) UI.toast(wk.title + ' — ' + wk.blurb, '', 6500);
+      if (wk && !silent) UI.toast(wk.title + ' — ' + wk.blurb, '');
     }
     F.spawnT = silent ? rnd(4, 12) : 25;
-    if (!silent) { sfx('bell'); UI.toast('Mở cửa! Chạm vào khách để nhận việc', ''); F.app.refreshChars(); UI.updateBar(true); }
+    if (!silent) { sfx('bell'); F.app.refreshChars(); UI.updateBar(true); }
     KG.save();
   };
 

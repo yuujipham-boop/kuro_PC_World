@@ -182,8 +182,9 @@
     UI.buildBar = function () {
       prevBar();
       const bar = document.getElementById('gbar');
-      if (bar && !document.getElementById('cityDecorBtn')) {
-        const b = btn('Trang trí', 'gbtn sm', () => openDecor(), bar);
+      const row = bar && bar.querySelector('.gb-row.btns');
+      if (row && !document.getElementById('cityDecorBtn')) {
+        const b = btn('Trang trí', 'gbtn sm', () => openDecor(), row);
         b.id = 'cityDecorBtn';
       }
     };

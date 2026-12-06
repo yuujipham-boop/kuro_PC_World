@@ -101,11 +101,19 @@
   UI.toast = function (text, kind, ms) {
     const host = document.getElementById('gtoasts');
     if (!host) return;
+    host.hidden = false;
+    while (host.firstChild) host.firstChild.remove();
     const t = h('div', 'gtoast ' + (kind || ''), text, host);
-    while (host.children.length > 3) host.firstChild.remove();
-    const life = ms || 2600;
-    setTimeout(() => t.classList.add('out'), life);
-    setTimeout(() => t.remove(), life + 600);
+    const life = Math.min(ms || 4000, 4000);
+    let gone = false;
+    const kill = () => {
+      if (gone) return;
+      gone = true;
+      t.classList.add('out');
+      setTimeout(() => { if (t.parentNode) t.remove(); }, 420);
+    };
+    t.addEventListener('click', kill);
+    setTimeout(kill, life);
   };
   UI.floater = function (text, wx, wy, cls) {
     const a = UI.app; if (!a) return;
