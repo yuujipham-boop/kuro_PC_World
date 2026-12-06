@@ -162,16 +162,46 @@
     const fw = V2.frame[0] * S, fh = V2.frame[1] * S;
     const ax = V2.anchor[0] * S, ay = V2.anchor[1] * S;
     const bt = t - this.bounceAt;
+    const dance = env && env.musicDance && !this.walking ? Math.sin(t * 9) * 2.2 : 0;
     const breath = (this.walking ? 1 : 1 + Math.sin(t * 2.1) * 0.006) * (bt >= 0 && bt < 0.5 ? 1 + Math.sin(bt / 0.5 * Math.PI) * Math.exp(-bt * 3) * 0.06 : 1);
     ctx.save();
-    ctx.translate(p[0], p[1]);
+    ctx.translate(p[0], p[1] + dance);
     ctx.scale(this.flip && this.walking ? -1 : 1, breath);
     ctx.drawImage(img, sx, sy, cw, ch, -ax, -ay, fw, fh);
     ctx.restore();
     const hw = fw * 0.3, top = V2.headTop * S;
     this.box = [p[0] - hw, p[1] - top, hw * 2, top + 4];
     if (!this.walking && this.frameName === 'sleepy') this.zzz(ctx, p, top * 0.9, t);
+    if (env && env.seasonAcc && env.seasonAcc[this.key]) this.drawSeasonAcc(ctx, p, top, env.seasonAcc[this.key], t);
     if (this.fx.length) this.drawFx(ctx, p, top, t);
+  };
+  Actor.prototype.drawSeasonAcc = function (ctx, p, top, kind, t) {
+    const y = p[1] - top * 0.92;
+    ctx.save();
+    ctx.lineWidth = 1.2;
+    ctx.strokeStyle = 'rgba(30,12,50,.7)';
+    ctx.lineJoin = 'round';
+    if (kind === 'santa') {
+      ctx.fillStyle = '#e63946';
+      ctx.beginPath(); ctx.moveTo(p[0] - 10, y - 4); ctx.lineTo(p[0] + 10, y - 4); ctx.lineTo(p[0], y - 18); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(p[0], y - 17, 3.5, 0, 7); ctx.fill();
+    } else if (kind === 'tet' || kind === 'aodai') {
+      ctx.fillStyle = kind === 'aodai' ? '#ff4d6d' : '#ffd166';
+      ctx.fillRect(p[0] - 9, y + 2, 18, 4);
+      ctx.fillStyle = '#e63946';
+      ctx.fillRect(p[0] - 2, y - 14, 4, 10);
+    } else if (kind === 'lantern') {
+      ctx.fillStyle = '#e63946';
+      ctx.beginPath(); ctx.ellipse(p[0], y - 10, 7, 9, 0, 0, 7); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = '#ffd166'; ctx.beginPath(); ctx.moveTo(p[0], y - 19); ctx.lineTo(p[0], y - 24 + Math.sin(t * 3) * 1.5); ctx.stroke();
+    } else if (kind === 'witch') {
+      ctx.fillStyle = '#4a3078';
+      ctx.beginPath(); ctx.moveTo(p[0] - 11, y - 2); ctx.lineTo(p[0], y - 20); ctx.lineTo(p[0] + 11, y - 2); ctx.closePath(); ctx.fill(); ctx.stroke();
+    } else if (kind === 'heart') {
+      ctx.fillStyle = '#ff4d8d';
+      ctx.beginPath(); ctx.moveTo(p[0], y - 6); ctx.bezierCurveTo(p[0] - 9, y - 14, p[0] - 12, y - 2, p[0], y + 2); ctx.bezierCurveTo(p[0] + 12, y - 2, p[0] + 9, y - 14, p[0], y - 6); ctx.fill();
+    }
+    ctx.restore();
   };
   Actor.prototype.drawFx = function (ctx, p, top, t) {
     this.fx = this.fx.filter((f) => t - f.t0 < 1.5);

@@ -270,7 +270,10 @@
     }
     if (j && j.state === 'queued') return { state: 'thinking', rawState: 'thinking', zone: 'repair', resting: false, stale: false, task: 'Chờ bàn trống: ' + j.cust.order.title };
     const closed = !F || F.phase === 'closed';
-    if (closed) return { state: 'idle', rawState: 'idle', zone: 'cafe', resting: true, stale: true, task: F && F.beforeOpen ? 'Ngủ nướng chờ giờ mở cửa' : 'Nghỉ ngơi - cửa hàng đóng cửa' };
+    if (closed) {
+      const sleep = F && (F.beforeOpen || (F.clock >= D.DAY.close));
+      return { state: 'idle', rawState: 'idle', zone: 'cafe', resting: true, stale: true, task: sleep ? 'Đang ngủ... Zzz (tiệm đóng cửa)' : 'Nghỉ ngơi - cửa hàng đóng cửa' };
+    }
     return { state: 'idle', rawState: 'idle', zone: 'cafe', resting: true, stale: false, task: 'Rảnh - chờ khách' };
   };
 

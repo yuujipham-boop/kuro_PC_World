@@ -405,6 +405,7 @@
     order.forEach((key) => stepChar(chars[key], dt * gts));
     cat.update(dt * gts, env, { findPath, wander: WANDER });
     KG.update(dt);
+    if (KG.life && KG.life.tick) KG.life.tick(dt, t);
     followCamera(dt);
     revealStep(dt);
 
