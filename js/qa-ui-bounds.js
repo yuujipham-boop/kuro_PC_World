@@ -118,7 +118,7 @@
         const pair = [A.kind, B.kind].sort().join('+');
         return pair === 'poster+sign' || pair === 'holo+standee' || pair === 'bubble+zone-label'
           || pair === 'bubble+standee' || pair === 'bubble+holo' || pair === 'bubble+bubble'
-          || pair === 'character+character'
+          || pair === 'bubble+sign' || pair === 'bubble+character' || pair === 'character+character'
           || pair === 'sign+zone-label' || pair === 'standee+zone-label' || pair === 'sign+standee'
           || pair === 'holo+zone-label' || pair === 'poster+poster';
       };
@@ -128,6 +128,13 @@
           if (!watch.has(A.kind) || !watch.has(B.kind)) continue;
           if (!care(A, B)) continue;
           const pair = [A.kind, B.kind].sort().join('+');
+          if (pair === 'bubble+character') {
+            const bub = A.kind === 'bubble' ? A : B;
+            const ch = A.kind === 'character' ? A : B;
+            const sameColumn = Math.abs((bub.left + bub.right) / 2 - (ch.left + ch.right) / 2) < 70;
+            const above = bub.bottom <= ch.top + 36;
+            if (sameColumn && above) continue;
+          }
           if (overlaps(A, B)) hits.push({ a: A.id, b: B.id, kinds: pair });
         }
       }

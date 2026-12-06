@@ -156,17 +156,17 @@
       const x = 10.2, y = 3.35, w = 4.0, d = 1.1;
       box({ x, y, w, d, h: 34, c: '#f4effa', top: '#ffffff' });
       // front panel with glass display section
-      faceY(y + d, x + 0.1, x + 1.9, 4, 30, '#13102a', R.OUT);
+      faceY(y, x + 0.1, x + 1.9, 4, 30, '#13102a', R.OUT);
       [[x + 0.2, 20, '#58d0ff'], [x + 0.2, 8, '#ff7ab8']].forEach((s, i) => {
-        planeY(x + 0.15, y + d, s[1] - 2, () => {
+        planeY(x + 0.15, y, s[1] - 2, () => {
           for (let k = 0; k < 4; k++) { rect(k * 13 + 3, -9, 10, 9, ['#2a2d44', '#3a3f60'][k % 2], R.OUT, 0.8); rect(k * 13 + 4.5, -6, 7, 1.6, s[2]); rect(k * 13 + 4.5, -3.2, 7, 1, '#ffd36b'); }
         });
       });
-      glassBox({ x: x + 0.1, y: y + d - 0.04, w: 1.8, d: 0.04, h: 26, z: 4, a: 0.2 });
-      faceY(y + d, x + 2.05, x + w - 0.1, 22, 25, '#ff4da6'); faceY(y + d, x + 2.05, x + w - 0.1, 5, 20, '#e8e0f6', R.OUT);
-      faceY(y + d, x + 0.12, x + w - 0.12, 32, 33.4, '#3de8ff');
-      faceY(y + d, x + 0.12, x + w - 0.12, 20.6, 21.6, '#ff4da6');
-      planeY(x + 2.25, y + d, 8, () => { text('KURO PC', 52, 0, 12, '#3a2f5e', { spacing: 1.5 }); text('Where the dream come true', 52, 7.5, 5.8, '#8b6cff', { style: 'italic' }); });
+      glassBox({ x: x + 0.1, y: y, w: 1.8, d: 0.04, h: 26, z: 4, a: 0.2 });
+      faceY(y, x + 2.05, x + w - 0.1, 22, 25, '#ff4da6'); faceY(y, x + 2.05, x + w - 0.1, 5, 20, '#e8e0f6', R.OUT);
+      faceY(y, x + 0.12, x + w - 0.12, 32, 33.4, '#3de8ff');
+      faceY(y, x + 0.12, x + w - 0.12, 20.6, 21.6, '#ff4da6');
+      planeY(x + 2.25, y, 8, () => { text('KURO PC', 52, 0, 12, '#3a2f5e', { spacing: 1.5 }); text('Where the dream come true', 52, 7.5, 5.8, '#8b6cff', { style: 'italic' }); });
       faceX(x + w, y + 0.1, y + d - 0.1, 22, 25, '#ff4da6');
       // top: POS, printer, card reader, lucky cat
       box({ x: x + 2.4, y: y + 0.3, w: 0.2, d: 0.2, h: 8, z: 34, c: '#2c3048' });

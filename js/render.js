@@ -5,7 +5,16 @@
   const G = { TW: 32, TH: 16, OX: 470, OY: 185, COLS: 18, ROWS: 14, WH: 176, SLAB: 16, W: 1070, H: 720 };
   let C = null;
 
-  const P = (x, y, z) => [G.OX + (x - y) * G.TW, G.OY + (x + y) * G.TH - (z || 0)];
+  let shiftX = 0, shiftY = 0;
+  const P = (x, y, z) => {
+    x += shiftX; y += shiftY;
+    return [G.OX + (x - y) * G.TW, G.OY + (x + y) * G.TH - (z || 0)];
+  };
+  function withShift(dx, dy, fn) {
+    const px = shiftX, py = shiftY;
+    shiftX = dx || 0; shiftY = dy || 0;
+    try { return fn(); } finally { shiftX = px; shiftY = py; }
+  }
 
   /* ---------- colour helpers ---------- */
   const cache = {};
@@ -172,7 +181,7 @@
   }
 
   window.KuroR = {
-    G, P, set(c) { C = c; }, get ctx() { return C; },
+    G, P, withShift, set(c) { C = c; }, get ctx() { return C; },
     shade, mix, rgba, hsl, rnd, reseed, parse,
     path, poly, line, ell, rr, box, faceY, faceX, quad,
     planeY, planeX, planeF, rect, circ, text,

@@ -51,7 +51,10 @@ async function signHero(page) {
     const rect = window.__kuro.collectUiBounds().find((r) => r.id === 'sign-kuro-wall');
     const worldW = rect ? rect.width / cam.scale : 0;
     const ok = tiles >= 5.5 && (s.font || 0) >= 34 && worldW >= 5.5 * 32 * 0.9;
-    return { ok, tiles, font: s.font || 0, worldW: Math.round(worldW) };
+    const ids = (W.SHOP_SIGNS || []).map((x) => x.id);
+    const need = ['sign-kuro-wall', 'sign-staff-door', 'sign-laptop', 'sign-pc-rgb', 'sign-counter'];
+    const missing = need.filter((id) => !ids.includes(id));
+    return { ok: ok && !missing.length, tiles, font: s.font || 0, worldW: Math.round(worldW), missing };
   });
 }
 

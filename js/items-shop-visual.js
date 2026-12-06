@@ -19,7 +19,7 @@
   onItem('counter', (t) => {
     const tier = T('counter');
     if (tier >= 2) {
-      planeY(10.35, 4.48, 76, () => {
+      planeY(10.35, 3.36, 76, () => {
         rect(0, -4, 118, 4, '#e8e0f8', 'rgba(0,0,0,.2)', 0.8);
         for (let i = 0; i < 5; i++) {
           rect(6 + i * 22, -14, 18, 10, '#1b1730', R.OUT, 0.6);
