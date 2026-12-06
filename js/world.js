@@ -487,6 +487,7 @@
       R.rr(t[0] + 6, t[1] + 2, 26, 8, 4, '#2a2d44', R.OUT, 1); R.rr(t[0] + 9, t[1] + 8, 20, 4, 2, '#fff1c4');
     })();
     W.lampPos = P(13.4, -2.2, 124);
+    backHouse();
     restRoom();
     // dynamic parts: ripples, rain, passer-by, lamp light
     const ripples = [];
@@ -518,6 +519,199 @@
       floorLampPool(env, fl);
     });
     function floorLampPool(env, fl) { R.floorGlow(13.4, -2.2, 0, 3.4, '#ffd98a', (0.12 + 0.45 * env.k) * fl); }
+  }
+
+  /* Hallway and storeroom in the strip between the rest room and the shop wall.
+     The rest room itself is drawn afterwards and is left as it is. */
+  function backHouse() {
+    const C = R.ctx;
+    const hx0 = -7.2, hx1 = -1.75, hy0 = 2.12, hy1 = 3.38;
+    const sx0 = -7.05, sx1 = -3.95, sy0 = 0.16, sy1 = 2.02;
+    quad(sx0, sy0, sx1, sy1, 0, '#c9d0da', 'rgba(30,32,44,.4)');
+    quad(hx0, hy0, hx1, hy1, 0, '#ddccee', 'rgba(40,24,60,.35)');
+    quad(-1.9, 2.55, -1.05, 3.7, 0, '#d4c2e6', 'rgba(40,24,60,.32)');
+    quad(-1.35, 3.7, -0.55, 4.7, 0, '#cbb6de', 'rgba(40,24,60,.32)');
+    quad(-0.9, 4.7, -0.22, 5.5, 0, '#c2aad6', 'rgba(40,24,60,.32)');
+    quad(-6.55, 2.4, -2.15, 3.15, 0.35, '#f3e4f8', 'rgba(90,40,110,.28)');
+    quad(-6.2, 2.55, -2.5, 3.0, 0.6, '#e7c4ea', null);
+    faceY(sy0, sx0, sx1, 0, 44, '#5e6878', R.OUT);
+    faceX(sx0, sy0, sy1, 0, 42, '#525c6c', R.OUT);
+    faceX(sx1, sy0, sy1, 0, 42, '#4c5666', R.OUT);
+    faceY(sy1, sx0, sx1, 0, 12, '#6a7384', R.OUT);
+    faceX(hx0, hy0, hy1, 0, 36, '#5b4c98', R.OUT);
+    faceY(hy1, hx0, hx1, 0, 8, '#7d6cb8', R.OUT);
+    faceX(-0.22, 5.15, 5.5, 0, 28, '#534488', R.OUT);
+    function winGlass(x, y, z0, z1) {
+      faceY(y, x, x + 1.15, z0, z1, '#141433', '#f4ecff', 1.2);
+      const c = P(x + 0.55, y, (z0 + z1) / 2);
+      C.save(); C.translate(c[0], c[1]);
+      circ(4, -2, 3.2, '#f4f0ff'); circ(5, -1, 2.4, '#141433');
+      circ(-6, 2, 0.7, '#fff'); circ(2, 3, 0.6, '#fff');
+      C.restore();
+    }
+    winGlass(-6.15, sy0 + 0.02, 16, 32);
+    winGlass(-4.55, sy0 + 0.02, 16, 32);
+    W.hallWindows = [
+      { x: -6.15, y: sy0 + 0.02, z0: 16, z1: 32 },
+      { x: -4.55, y: sy0 + 0.02, z0: 16, z1: 32 }
+    ];
+    W.outsideDyns.push((t, env) => {
+      if (!env.rain && !env.asleep) return;
+      const hard = !!env.rain;
+      const C2 = R.ctx;
+      C2.save();
+      C2.strokeStyle = hard ? 'rgba(226,238,255,.82)' : 'rgba(210,225,255,.4)';
+      C2.lineWidth = hard ? 1.1 : 0.8;
+      C2.beginPath();
+      (W.hallWindows || []).forEach((w) => {
+        const n = hard ? 8 : 4;
+        for (let i = 0; i < n; i++) {
+          const a = P(w.x + 0.08 + ((i * 0.13) % 1.0), w.y, w.z0 + 1 + ((t * (hard ? 36 : 22) + i * 6) % (w.z1 - w.z0 - 2)));
+          C2.moveTo(a[0], a[1]);
+          C2.lineTo(a[0] - (hard ? 2.2 : 1.3), a[1] + (hard ? 8 : 5));
+        }
+      });
+      C2.stroke();
+      C2.restore();
+    });
+    function sconce(x, y, z) {
+      const p = P(x, y, z);
+      line([p[0], p[1] + 3], [p[0], p[1] - 2], '#6a4a32', 1.4);
+      circ(p[0], p[1] - 4, 2.4, '#ffe6b0', 'rgba(22,10,40,.7)', 0.8);
+      W.hallLamps.push({ x, y, px: p[0], py: p[1] - 4 });
+    }
+    W.hallLamps = [];
+    sconce(-6.4, hy0 + 0.02, 8);
+    sconce(-4.3, hy0 + 0.02, 8);
+    sconce(-2.4, hy0 + 0.02, 8);
+    sconce(-5.2, sy0 + 0.02, 28);
+    function frameAt(x, y, z, title, sub) {
+      const p = P(x, y, z);
+      C.save(); C.translate(p[0], p[1]);
+      R.rr(-11, -16, 22, 18, 1.5, '#f6e6c0', 'rgba(22,10,40,.8)', 1);
+      R.rr(-9, -14, 18, 12, 1, '#2a2148');
+      text(title, 0, -8, 5, '#fff');
+      if (sub) text(sub, 0, -2.5, 3.4, '#ffd0ea');
+      C.restore();
+    }
+    frameAt(-5.7, hy0 + 0.04, 7, 'Kuro PC', '');
+    frameAt(-3.3, hy0 + 0.04, 7, 'Chứng nhận', '');
+    box({ x: -6.7, y: 2.18, w: 0.62, d: 0.22, h: 6, c: '#8d5a32', top: '#e4b67e', left: '#6b4326', right: '#5a3820' });
+    [[-6.55, 2.22], [-6.25, 2.24]].forEach((s, i) => {
+      const p = P(s[0], s[1], 7);
+      C.save(); C.translate(p[0], p[1]);
+      ell(i ? 3 : -3, 0, 4, 1.6, i ? '#d5ecff' : '#ffd0e6', 'rgba(22,10,40,.7)', 0.8);
+      C.restore();
+    });
+    (function () {
+      box({ x: -2.15, y: 3.05, w: 0.2, d: 0.2, h: 5, c: '#e07a9a', top: '#f6b4cb', left: '#c45b88', right: '#a84870' });
+      const p = P(-2.05, 3.16, 5);
+      C.save(); C.translate(p[0], p[1]);
+      ell(-3, -3, 3.2, 2.4, '#2f9a5a', 'rgba(12,48,28,.7)', 0.8);
+      ell(3, -4, 3, 2.3, '#46c279', 'rgba(12,48,28,.7)', 0.8);
+      C.restore();
+    })();
+    (function () {
+      const p = P(-1.85, 3.12, 0);
+      C.save(); C.translate(p[0], p[1]);
+      R.rr(-3, -14, 6, 14, 1.5, '#e23b3b', 'rgba(40,8,8,.8)', 1);
+      rect(-2.2, -12, 4.4, 3, '#f4f4f4');
+      line([0, -14], [0, -18], '#333', 1.2);
+      C.restore();
+    })();
+    const plate = P(-4.2, 3.22, 2);
+    C.save(); C.translate(plate[0], plate[1]);
+    text('Hành lang', 0, 0, 8, '#fff', { stroke: 'rgba(40,16,60,.9)', strokeW: 2.4 });
+    C.restore();
+    function rack(x, y, w) {
+      box({ x, y, w: 0.08, d: 0.42, h: 32, c: '#8b95a6', top: '#d5dbe6', left: '#6e7788', right: '#5c6574' });
+      box({ x: x + w - 0.08, y, w: 0.08, d: 0.42, h: 32, c: '#7a8494', top: '#c5ccd8', left: '#5c6574', right: '#4e5664' });
+      [8, 18, 28].forEach((z) => box({ x, y, w, d: 0.42, h: 1.4, z, c: '#9aa3b4', top: '#e4e8f0', left: '#7d8798', right: '#6a7384' }));
+    }
+    function carton(x, y, z, w, d, h, col, label) {
+      box({ x, y, w, d, h, z, c: col, top: shade(col, 1.15), left: shade(col, 0.82), right: shade(col, 0.7) });
+      const p = P(x + w * 0.55, y + d * 0.85, z + h * 0.55);
+      C.save(); C.translate(p[0], p[1]);
+      text(label, 0, 0, 4.2, '#1a1428', { stroke: '#fff', strokeW: 1.6 });
+      C.restore();
+    }
+    rack(-6.85, 0.32, 1.55);
+    rack(-5.15, 0.32, 1.1);
+    carton(-6.7, 0.4, 9.4, 0.42, 0.28, 6, '#e7d3a4', 'GPU');
+    carton(-6.2, 0.4, 9.4, 0.38, 0.28, 5, '#d5e4f4', 'MAIN');
+    carton(-5.7, 0.4, 9.4, 0.36, 0.26, 5.5, '#f0d0d8', 'PSU');
+    carton(-6.65, 0.38, 19.4, 0.5, 0.3, 6, '#d8def0', 'CASE');
+    carton(-6.05, 0.38, 19.4, 0.4, 0.28, 5, '#e7d3a4', 'GPU');
+    carton(-5.05, 0.4, 9.4, 0.4, 0.26, 6, '#f0d0d8', 'PSU');
+    carton(-4.55, 0.4, 9.4, 0.38, 0.26, 5, '#d5e4f4', 'MAIN');
+    carton(-5.0, 0.38, 19.4, 0.48, 0.28, 6, '#e7d3a4', 'CASE');
+    carton(-4.45, 0.38, 19.4, 0.36, 0.24, 5, '#d8def0', 'GPU');
+    box({ x: -4.35, y: 1.15, w: 0.42, d: 0.36, h: 7, c: '#c4a574', top: '#edd7a8', left: '#a68458', right: '#8d6d44' });
+    box({ x: -4.3, y: 1.5, w: 0.38, d: 0.32, h: 6, z: 7, c: '#d2b48a', top: '#f3e0b8', left: '#b89268', right: '#967450' });
+    const caseLabel = P(-4.15, 1.4, 9);
+    text('CASE', caseLabel[0], caseLabel[1], 4.4, '#1a1428', { stroke: '#fff', strokeW: 1.5 });
+    box({ x: -6.7, y: 1.55, w: 0.62, d: 0.4, h: 14, c: '#6a7384', top: '#c5ccd6', left: '#5c6574', right: '#4e5664' });
+    [-6.55, -6.4, -6.25].forEach((dx, i) => {
+      const p = P(dx, 1.95, 4 + i * 3.2);
+      C.save(); C.translate(p[0], p[1]);
+      rect(-5, -2, 10, 2.2, i === 1 ? '#f3b7d4' : '#d5dbe8', 'rgba(22,10,40,.55)', 0.6);
+      C.restore();
+    });
+    const bag = P(-6.35, 1.85, 15);
+    text('ESD', bag[0], bag[1], 3.6, '#5a3050');
+    (function () {
+      const p = P(-5.15, 1.7, 0);
+      C.save(); C.translate(p[0], p[1]);
+      ell(0, 2, 8, 3.2, '#c49a62', 'rgba(40,22,10,.7)', 1);
+      ell(0, 0, 5, 2, '#6a5438');
+      C.strokeStyle = '#3a2a18'; C.lineWidth = 1.2;
+      C.beginPath(); C.arc(0, 1, 6.5, 0.4, 2.4); C.stroke();
+      C.restore();
+    })();
+    (function () {
+      box({ x: -5.35, y: 1.25, w: 0.14, d: 0.28, h: 3, c: '#4a5568', top: '#8b95a6' });
+      box({ x: -4.85, y: 1.25, w: 0.14, d: 0.28, h: 3, c: '#4a5568', top: '#8b95a6' });
+      box({ x: -5.3, y: 1.3, w: 0.58, d: 0.2, h: 7, z: 3, c: '#9aa3b4', top: '#d5dbe6', left: '#7a8494', right: '#6a7384' });
+      const h = P(-5.0, 1.5, 11);
+      line(h, [h[0] + 1, h[1] - 14], '#5c6574', 1.6);
+      line([h[0] - 4, h[1] - 14], [h[0] + 6, h[1] - 16], '#5c6574', 1.6);
+    })();
+    box({ x: -6.15, y: 1.2, w: 0.48, d: 0.32, h: 11, c: '#8d5a32', top: '#e4b67e', left: '#6b4326', right: '#5a3820' });
+    [3, 6, 9].forEach((z) => {
+      const a = P(-6.15, 1.52, z), b = P(-5.7, 1.52, z);
+      line(a, b, 'rgba(40,22,10,.55)', 0.8);
+    });
+    const parts = P(-5.92, 1.5, 12);
+    text('PARTS', parts[0], parts[1], 4, '#1a1428', { stroke: '#fff', strokeW: 1.4 });
+    const kho = P(-5.4, 1.75, 2);
+    text('Nhà kho', kho[0], kho[1], 8, '#fff', { stroke: 'rgba(20,24,40,.9)', strokeW: 2.4 });
+    const polys = [];
+    [[sx0, sy0, sx1, sy1], [hx0, hy0, hx1, hy1], [-1.9, 2.55, -1.05, 3.7], [-1.35, 3.7, -0.55, 4.7], [-0.9, 4.7, -0.22, 5.5]].forEach((r) => {
+      const pts = [];
+      [[r[0], r[1]], [r[2], r[1]], [r[2], r[3]], [r[0], r[3]]].forEach((q) => {
+        pts.push(P(q[0], q[1], 0)); pts.push(P(q[0], q[1], 70));
+      });
+      polys.push(convexHull(pts));
+    });
+    W.backPolys = polys;
+    W.routeToRest = function (x, y) {
+      return hallPoints().concat(bedApproach(x, y));
+    };
+    W.routeToDoor = function (x, y) {
+      if (y >= 2.15 && y <= 5.6 && x > -7.4 && x < 0.6) {
+        const pts = hallPoints().filter((p) => p[0] >= x - 0.2);
+        pts.unshift([x, y]);
+        return pts;
+      }
+      return bedApproach(x, y).slice().reverse().concat(hallPoints().slice().reverse());
+    };
+    function hallPoints() {
+      return [[0.42, 5.35], [-0.5, 5.05], [-1.0, 4.2], [-1.6, 3.25], [-3.4, 2.72], [-5.3, 2.7], [-6.75, 2.68]];
+    }
+    function bedApproach(x, y) {
+      if (y > 2.2) return [[-7.2, 3.15], [-7.75, 3.55], [-8.15, 3.9], [x, y]];
+      return [[-7.2, 2.5], [-7.85, 2.15], [-8.2, 1.15], [x, y]];
+    }
   }
 
   /* Staff rest room, outside the left wall behind the banner / NHÂN VIÊN door. */
@@ -984,15 +1178,16 @@
       if (day > 0.02 && !env.asleep) {
       ctx.globalAlpha = 0.62 * day; ctx.fillStyle = env.rain ? '#8d9bb8' : '#a9c4ea';
       ctx.fillRect(0, 0, G.W, G.H); ctx.globalAlpha = 1;
-      if (W.restPoly && W.restPoly.length) {
+      [W.restPoly].concat(W.backPolys || []).forEach((poly) => {
+        if (!poly || !poly.length) return;
         ctx.save();
         ctx.beginPath();
-        W.restPoly.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])));
+        poly.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])));
         ctx.closePath();
         ctx.clip();
         ctx.drawImage(outsideCv, 0, 0, G.W, G.H);
         ctx.restore();
-      }
+      });
     }
     W.outsideDyns.forEach((f) => f(env.t, env, dt));
     ctx.drawImage(shellCv, 0, 0, G.W, G.H);
@@ -1047,6 +1242,32 @@
         if (W.restClock) R.glow(W.restClock[0], W.restClock[1], 14, '#ffb45a', 0.45);
         (W.restLeds || []).forEach((p) => {
           if (Math.sin(env.t * 3.2) > 0) R.glow(p[0], p[1], 6, '#7dffb0', 0.55);
+        });
+        ctx.restore();
+      }
+      if (env.asleep && W.backPolys) {
+        W.backPolys.forEach((poly) => {
+          ctx.save();
+          ctx.beginPath();
+          poly.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])));
+          ctx.closePath();
+          ctx.clip();
+          ctx.globalCompositeOperation = 'multiply';
+          ctx.globalAlpha = 0.78;
+          ctx.fillStyle = '#12183f';
+          ctx.fillRect(0, 0, G.W, G.H);
+          ctx.restore();
+        });
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        (W.hallLamps || []).forEach((l, i) => {
+          const tw = 0.82 + 0.18 * Math.sin(env.t * 1.6 + i);
+          R.glow(l.px, l.py, 16, '#ffd7a8', 0.55 * tw);
+          R.floorGlow(l.x, l.y, 0, 0.85, '#ffcc88', 0.28 * tw);
+        });
+        (W.hallWindows || []).forEach((w) => {
+          const c = P(w.x + 0.55, w.y, (w.z0 + w.z1) / 2);
+          R.glow(c[0], c[1], 22, '#8eaeef', 0.28);
         });
         ctx.restore();
       }

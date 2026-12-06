@@ -333,17 +333,25 @@
     ch.walking = true;
   }
   function buildPath(ch, x, y) {
-    const door = W.REST_DOOR;
     const outsideNow = ch.x < -0.05;
     const outsideDest = x < -0.05;
     const cellsTo = (a, b) => findPath(a, b).slice(1).map((c) => [c[0] + 0.5, c[1] + 0.5]);
+    const shop = () => cellsTo([Math.max(0, Math.floor(ch.x)), Math.max(0, Math.floor(ch.y))], [0, 5]);
     let path = [];
-    if (outsideNow && !outsideDest) {
-      path.push(door);
-      path = path.concat(cellsTo([0, 5], [Math.floor(x), Math.floor(y)]));
-    } else if (outsideDest) {
-      path = cellsTo([Math.max(0, Math.floor(ch.x)), Math.max(0, Math.floor(ch.y))], [0, 5]);
-      path.push(door);
+    if (outsideNow && outsideDest && W.routeToDoor && W.routeToRest) {
+      const back = W.routeToDoor(ch.x, ch.y);
+      const join = [-6.75, 2.68];
+      for (let i = 0; i < back.length; i++) {
+        path.push(back[i]);
+        if (Math.hypot(back[i][0] - join[0], back[i][1] - join[1]) < 0.3) break;
+      }
+      const onward = W.routeToRest(x, y);
+      const at = onward.findIndex((p) => Math.hypot(p[0] - join[0], p[1] - join[1]) < 0.3);
+      path = path.concat(onward.slice(at < 0 ? 0 : at + 1));
+    } else if (outsideNow && !outsideDest && W.routeToDoor) {
+      path = W.routeToDoor(ch.x, ch.y).concat(cellsTo([0, 5], [Math.floor(x), Math.floor(y)]));
+    } else if (outsideDest && W.routeToRest) {
+      path = shop().concat(W.routeToRest(x, y));
     } else {
       path = cellsTo([Math.floor(ch.x), Math.floor(ch.y)], [Math.floor(x), Math.floor(y)]);
     }
