@@ -1,12 +1,12 @@
 {
-  "updated_at": "2026-12-06T15:01:23+07:00",
+  "updated_at": "2026-12-06T15:44:33+07:00",
   "agents": {
     "kuro": {
       "name": "Kuro-chan",
-      "state": "working",
+      "state": "done",
       "zone": "office",
-      "task": "Đưa tiệm về bản cũ, sửa lỗi nhỏ",
-      "updated_at": "2026-12-06T15:01:23+07:00"
+      "task": "Tiệm về bản cũ + sửa TV đã lên web",
+      "updated_at": "2026-12-06T15:44:33+07:00"
     },
     "yuki": {
       "name": "Yuki",
@@ -17,11 +17,6 @@
     }
   },
   "log": [
-    {
-      "at": "2026-12-05T20:19:28+07:00",
-      "agent": "kuro",
-      "text": "Vẽ xong biểu cảm và dáng đi mới"
-    },
     {
       "at": "2026-12-05T21:15:01+07:00",
       "agent": "kuro",
@@ -116,6 +111,11 @@
       "at": "2026-12-06T15:01:23+07:00",
       "agent": "kuro",
       "text": "Dừng lượt sửa 5 lỗi; quay về bản 7eff265"
+    },
+    {
+      "at": "2026-12-06T15:44:33+07:00",
+      "agent": "kuro",
+      "text": "Deploy 7174c45 thành công: bản cũ + TV không tràn khung"
     }
   ]
 }
