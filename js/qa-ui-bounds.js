@@ -80,7 +80,7 @@
         }
       });
 
-      document.querySelectorAll('#bubbles .bubble.say').forEach((el, i) => {
+      document.querySelectorAll('#bubbles .bubble').forEach((el, i) => {
         const b = el.getBoundingClientRect();
         if (b.width < 2) return;
         out.push({ id: 'bubble-' + i, kind: 'bubble', left: b.left, top: b.top, right: b.right, bottom: b.bottom, width: b.width, height: b.height });

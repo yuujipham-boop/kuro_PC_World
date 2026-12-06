@@ -43,7 +43,7 @@ await mobile.close();
 for (const row of [
   ['counter', 12.2, 3.9, 280, 0],
   ['tea', 16.0, 2.0, 300, 0],
-  ['showcase', 9.4, 3.5, 270, 0],
+  ['showcase', 9.0, 8.3, 250, 0],
   ['shelves', 6.8, 0.55, 250, 0],
   ['sign', 0.5, 7.2, 310, 100],
   ['bench', 15.6, 9.8, 260, 0]

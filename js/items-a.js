@@ -197,9 +197,9 @@
 
   /* ---------- SALES : laptop display table ---------- */
   W.add({
-    id: 'laptop-table', minx: 8.35, miny: 2.82, maxx: 9.9, maxy: 3.62, h: 50, solid: true,
+    id: 'laptop-table', minx: 7.35, miny: 9.42, maxx: 8.9, maxy: 10.22, h: 50, solid: true,
     draw() {
-      const tx = 8.4, ty = 2.88;
+      const tx = 7.4, ty = 9.48;
       box({ x: tx, y: ty, w: 1.5, d: 0.72, h: 20, c: '#c9996a', top: '#e8c08f' });
       box({ x: tx + 0.05, y: ty + 0.08, w: 1.4, d: 0.56, h: 4, z: 20, c: '#2a2447', top: '#3a3260' });
       for (let i = 0; i < 3; i++) {
@@ -211,46 +211,62 @@
     }
   });
 
-  function glassPedestal(id, minx, miny, hue, label) {
+  function glassPedestal(id, minx, miny, hue, label, accent) {
     W.add({
-      id, minx, miny, maxx: minx + 0.88, maxy: miny + 0.82, h: 62, solid: true,
+      id, minx, miny, maxx: minx + 0.9, maxy: miny + 0.84, h: 66, solid: true,
       draw() {
-        const x = minx + 0.04, y = miny + 0.05, w = 0.8, d = 0.72;
-        box({ x, y, w, d, h: 18, c: '#24284a', top: '#3a3f6e' });
-        glassBox({ x, y, w, d, h: 42, z: 18, a: 0.16 });
-        const tx = x + 0.16, ty = y + 0.14, tw = 0.48, td = 0.46;
-        Parts.tower(tx, ty, 18, tw, td, 38, hue, { hue, c: '#15162a' });
-        planeY(x + 0.1, y + d, 6, () => {
-          rect(0, -9, 52, 9, '#1b1730', 'rgba(61,232,255,.35)', 0.6);
-          text(label, 26, -2.5, 5, '#ff7ab8', { weight: 800, smooth: false });
-        });
+        const x = minx + 0.03, y = miny + 0.03, w = 0.84, d = 0.78;
+        box({ x, y, w, d, h: 4, c: '#161a30', top: '#262c4c' });
+        box({ x: x + 0.05, y: y + 0.05, w: w - 0.1, d: d - 0.1, h: 14, z: 4, c: '#232848', top: '#3a4272' });
+        faceY(y + d - 0.05, x + 0.08, x + w - 0.08, 6, 8, accent);
+        faceX(x + w - 0.05, y + 0.08, y + d - 0.08, 6, 8, '#3de8ff');
+        [[x + 0.1, y + d - 0.06], [x + w - 0.12, y + d - 0.06]].forEach((s) => { const p = P(s[0], s[1], 3); circ(p[0], p[1], 1.1, '#aab2cc', '#2a3048', 0.6); });
+        box({ x: x + 0.02, y: y + 0.02, w: w - 0.04, d: d - 0.04, h: 1.4, z: 18, c: '#0e1226', top: '#1a2040' });
+        Parts.tower(x + 0.18, y + 0.14, 19.4, 0.48, 0.48, 36, id.length * 7, { hue, c: '#15162a' });
+        const c0 = P(x + 0.44, y + 0.62, 19.4), c1 = P(x + 0.56, y + 0.7, 8);
+        R.ctx.beginPath(); R.ctx.moveTo(c0[0], c0[1]); R.ctx.bezierCurveTo(c0[0] + 7, c0[1] + 6, c1[0] + 8, c1[1] - 5, c1[0], c1[1]);
+        R.ctx.strokeStyle = '#0a0c18'; R.ctx.lineWidth = 1.6; R.ctx.stroke();
+        glassBox({ x, y, w, d, h: 42, z: 19, a: 0.12 });
+        const t0 = P(x + 0.02, y + d - 0.02, 61), t1 = P(x + w - 0.02, y + d - 0.02, 61);
+        line(t0, t1, 'rgba(230,248,255,.85)', 1.1);
+        planeY(x + 0.12, y + d, 9.4, () => { text(label, 28, -1.2, 4.6, '#fff', { weight: 800, smooth: false }); });
         emit((t, env) => {
-          R.floorGlow(x + 0.4, y + 0.45, 0, 1.4, '#3de8ff', 0.08 + 0.28 * env.k);
-          const p = P(x + 0.4, y + 0.35, 48); R.glow(p[0], p[1], 55, '#b26bff', 0.1 + 0.25 * env.k);
+          R.floorGlow(x + 0.42, y + 0.45, 0, 1.5, accent, 0.07 + 0.26 * env.k);
+          const p = P(x + 0.42, y + 0.4, 46); R.glow(p[0], p[1], 52, accent, 0.08 + 0.2 * env.k);
+          const f = W.flick(t, id.length);
+          const q = P(x + w - 0.1, y + d - 0.07, 60); R.glow(q[0], q[1], 7, '#7dffb0', 0.5 * f);
         });
       }
     });
   }
-  glassPedestal('pedestal-rgb-a', 8.12, 4.08, 300, 'RGB #A');
-  glassPedestal('pedestal-rgb-b', 9.38, 4.08, 190, 'RGB #B');
+  glassPedestal('pedestal-rgb-a', 7.2, 6.85, 300, 'RGB #A', '#ff4da6');
+  glassPedestal('pedestal-rgb-b', 9.0, 6.85, 190, 'RGB #B', '#3de8ff');
 
   W.add({
-    id: 'figure-case', minx: 10.52, miny: 2.78, maxx: 11.38, maxy: 3.55, h: 88, solid: true,
+    id: 'figure-case', minx: 9.95, miny: 9.42, maxx: 10.95, maxy: 10.25, h: 92, solid: true,
     draw() {
-      const x = 10.55, y = 2.82, w = 0.78, d = 0.68;
-      box({ x, y, w, d, h: 14, c: '#f4effa', top: '#fff' });
-      glassBox({ x, y, w, d, h: 56, z: 14, a: 0.14 });
-      [[0.2, '#ff7ab8'], [0.42, '#3de8ff'], [0.58, '#ffd36b']].forEach((f, i) => {
-        box({ x: x + f[0], y: y + 0.12 + i * 0.08, w: 0.14, d: 0.14, h: 22, z: 20, c: '#2a2147' });
-        const p = P(x + f[0] + 0.07, y + 0.2 + i * 0.08, 42);
-        circ(p[0], p[1] - 8, 5, f[1], R.OUT, 0.8);
-        circ(p[0], p[1] - 11, 2.2, '#fff');
+      const x = 10.0, y = 9.47, w = 0.9, d = 0.72;
+      box({ x, y, w, d, h: 12, c: '#2a2147', top: '#3a2f66' });
+      faceY(y + d, x + 0.06, x + w - 0.06, 3, 5, '#ff4da6');
+      [0.18, 0.4, 0.62].forEach((f, i) => {
+        const z = 12 + i * 0, bx = x + 0.1 + i * 0.27;
+        box({ x: bx, y: y + 0.2, w: 0.2, d: 0.2, h: 3, z, c: '#e8e0f6', top: '#fff' });
+        const p = P(bx + 0.1, y + 0.3, z + 3);
+        const col = ['#ff7ab8', '#3de8ff', '#ffd36b'][i];
+        R.ctx.save(); R.ctx.translate(p[0], p[1]);
+        poly([[-4, 0], [4, 0], [3, -12], [-3, -12]], col, R.OUT, 0.7);
+        ell(0, -16, 4.4, 4.2, '#fde6d8', R.OUT, 0.7);
+        poly([[-4.4, -17], [-3.6, -22], [-1, -19]], '#14101e'); poly([[4.4, -17], [3.6, -22], [1, -19]], '#14101e');
+        ell(0, -18, 4.6, 2.6, '#14101e'); circ(-1.6, -15.6, 0.7, '#14101e'); circ(1.6, -15.6, 0.7, '#14101e');
+        R.ctx.restore();
       });
-      planeY(x + 0.06, y + d, 8, () => {
-        rect(0, -10, 62, 10, '#1b1730', 'rgba(255,77,166,.35)', 0.6);
-        text('FIGURE', 31, -2.5, 5.5, '#ff9ad2', { weight: 800, smooth: false });
-      });
-      emit((t, env) => R.glow(P(x + 0.4, y + 0.35, 52)[0], P(x + 0.4, y + 0.35, 52)[1], 48, '#ff7ab8', 0.08 + 0.22 * env.k));
+      box({ x: x + 0.04, y: y + 0.04, w: w - 0.08, d: d - 0.08, h: 1.4, z: 38, c: '#e8e0f6' });
+      [0.2, 0.45, 0.7].forEach((f, i) => { const p = P(x + 0.1 + i * 0.27, y + 0.3, 38 + 1.4); circ(p[0], p[1] - 3, 2, ['#ff4da6', '#3de8ff', '#ffd36b'][i], R.OUT, 0.5); });
+      glassBox({ x, y, w, d, h: 56, z: 12, a: 0.12 });
+      const t0 = P(x + 0.02, y + d - 0.02, 68), t1 = P(x + w - 0.02, y + d - 0.02, 68);
+      line(t0, t1, '#ff7ab8', 1.6);
+      planeY(x + 0.1, y + d, 5, () => { text('FIGURE', 28, -1.2, 5, '#ffe0f0', { weight: 800, smooth: false }); });
+      emit((t, env) => { const p = P(x + 0.45, y + 0.35, 52); R.glow(p[0], p[1], 52, '#ff7ab8', 0.08 + 0.22 * env.k); R.floorGlow(x + 0.45, y + 0.5, 0, 1.4, '#ff7ab8', 0.06 + 0.2 * env.k); });
     }
   });
 
@@ -362,9 +378,10 @@
         planeY(x + 0.05, y + d, 88, () => { text('SSD', 26, -2, 5.5, '#ffd36b', { weight: 800 }); });
         planeY(x + 0.42, y + d, 88, () => { text('PSU', 26, -2, 5.5, '#9d8bff', { weight: 800 }); });
       });
-      planeY(x - 0.05, y + 0.1, 78, () => {
-        rect(0, -10, 70, 10, 'rgba(20,12,40,.65)', 'rgba(157,139,255,.35)', 0.6);
-        text('LINH KIỆN', 35, -2.5, 5.8, '#c8e8ff', { weight: 800, spacing: 0.5, smooth: false });
+      planeX(y + d - 0.06, x + w + 0.004, 100, () => {
+        rect(0, -11, 86, 11, '#0f0b24', 'rgba(61,232,255,.55)', 0.8);
+        rect(1.5, -1.8, 83, 1, 'rgba(255,77,166,.7)');
+        text('LINH KIỆN', 43, -3, 6.2, '#c8f0ff', { weight: 800, spacing: 0.6, smooth: false });
       });
       emit((t, env) => R.floorGlow(x + 0.4, y + 1.6, 0, 2.2, '#9d8bff', 0.08 + 0.25 * env.k));
     }

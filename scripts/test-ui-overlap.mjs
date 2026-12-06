@@ -19,13 +19,10 @@ async function dismiss(page) {
 async function prepSpeech(page) {
   await page.evaluate(() => {
     const ch = window.__kuro.chars;
-    ch.kuro.x = 2.9; ch.kuro.y = 10.9; ch.kuro.path = []; ch.kuro.walking = false;
+    ch.kuro.x = 17.2; ch.kuro.y = 12.6; ch.kuro.path = []; ch.kuro.walking = false;
     ch.yuki.x = 16.55; ch.yuki.y = 2.15; ch.yuki.path = []; ch.yuki.walking = false;
-    ch.kuro.sayUntil = 0;
-    ch.kuro.bubble.className = 'bubble idle';
-    window.__kuro.say(ch.yuki, 'Góc trà ấm áp!', 120000);
   });
-  await page.waitForTimeout(400);
+  await page.waitForTimeout(500);
   await page.evaluate(() => window.__kuro.placeBubbles && window.__kuro.placeBubbles());
   await page.waitForTimeout(200);
 }

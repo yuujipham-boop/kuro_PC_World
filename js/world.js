@@ -50,7 +50,7 @@
   W.SPAWN = [13.4, 1.15];
   W.ZONE_LABELS = {
     office: { at: [2.8, 3.8] },
-    sales: { at: [7.65, 5.42] },
+    sales: { at: [12.9, 5.7] },
     studio: { at: [3.0, 13.2] },
     repair: { at: [15.4, 11.2] },
     cafe: { at: [16.0, 2.35] }
@@ -58,10 +58,12 @@
 
   /** Screen-space QA: approximate readable sign footprints (tile coords). */
   W.SHOP_SIGNS = [
-    { id: 'sign-linh-kien', minx: 5.52, miny: 1.06, maxx: 6.38, maxy: 1.16, h: 78, tall: 8 },
+    { id: 'sign-linh-kien', minx: 6.3, miny: 1.2, maxx: 6.42, maxy: 4.0, h: 104, tall: 10 },
     { id: 'sign-laptop', minx: 5.78, miny: 0.88, maxx: 7.22, maxy: 0.96, h: 86, tall: 8 },
     { id: 'sign-pc-rgb', minx: 7.75, miny: 0.88, maxx: 9.35, maxy: 0.96, h: 86, tall: 8 },
-    { id: 'sign-laptop-demo', minx: 8.5, miny: 2.82, maxx: 9.75, maxy: 2.92, h: 50, tall: 8 },
+    { id: 'sign-laptop-demo', minx: 7.5, miny: 10.2, maxx: 8.75, maxy: 10.3, h: 12, tall: 8 },
+    { id: 'sign-rgb-a', minx: 7.3, miny: 7.65, maxx: 8.0, maxy: 7.75, h: 12, tall: 8 },
+    { id: 'sign-rgb-b', minx: 9.1, miny: 7.65, maxx: 9.8, maxy: 7.75, h: 12, tall: 8 },
     { id: 'sign-kuro-neon', minx: 0.08, miny: 9.62, maxx: 0.42, maxy: 10.38, h: 130, tall: 40 },
     { id: 'sign-kuro-pc-counter', minx: 10.45, miny: 3.4, maxx: 12.45, maxy: 3.5, h: 42, tall: 8 },
     { id: 'sign-entrance-neon', minx: 12.88, miny: 0.44, maxx: 13.48, maxy: 0.54, h: 4, tall: 6 }
@@ -181,10 +183,10 @@
       C.beginPath(); C.moveTo(0.52, 0.15); C.lineTo(0.52, 5.4); C.stroke(); C.setLineDash([]);
       text('←', 0.52, 5.2, 0.35, 'rgba(255,180,220,.7)');
     });
-    planeF(8.0, 2.35, 0, () => { rect(0, 0, 3.55, 2.85, 'rgba(255,77,166,.06)', 'rgba(255,77,166,.2)', 0.025); });
+    planeF(6.95, 6.35, 0, () => { rect(0, 0, 4.9, 5.4, 'rgba(255,77,166,.13)', 'rgba(255,77,166,.45)', 0.04); rect(0.14, 0.14, 4.62, 5.12, 'none', 'rgba(61,232,255,.28)', 0.02); });
+    planeF(7.2, 11.45, 0, () => { text('SHOWCASE', 2.2, 0.28, 0.34, 'rgba(255,150,205,.8)', { weight: 800, smooth: false }); });
     planeF(9.0, 0.45, 0, () => { rect(0, 0, 3.8, 2.4, 'rgba(255,77,166,.05)', 'rgba(255,77,166,.18)', 0.02); });
     planeY(10.2, 0.35, 2, () => { rect(0, -10, 88, 10, 'rgba(20,12,40,.55)', 'rgba(255,77,166,.3)', 0.6); text('TRƯNG BÀY', 44, -2.5, 6.5, '#ff7ab8', { weight: 800, spacing: 1, smooth: false }); });
-    planeY(9.55, 3.55, 2, () => { rect(0, -10, 92, 10, 'rgba(20,12,40,.5)', 'rgba(61,232,255,.25)', 0.6); text('SHOWCASE', 46, -2.5, 6, '#3de8ff', { weight: 800, spacing: 1, smooth: false }); });
     // entrance mat
     planeF(12.9, 0.35, 0, () => { rect(0, 0, 1.6, 1.3, '#2a2147'); rect(0.06, 0.06, 1.48, 1.18, 'none', '#ff4da6', 0.03); });
     planeF(12.9, 0.35, 0, () => {
@@ -644,10 +646,8 @@
   const pendants = [];
   function ceiling() {
     const z = WH - 16;
-    [[2.6, 0, 'y', 5.6], [8.0, 0, 'y', 5.0], [13.6, 0, 'y', 4.4]].forEach((b) => box({ x: b[0] - 0.14, y: 0, w: 0.28, d: b[3], h: 10, z, c: '#4a3a30', top: '#6a5240' }));
-    [[3.0, 0, 5.0], [10.0, 0, 4.4]].forEach((b) => box({ x: 0, y: b[0] - 0.14, w: b[2], d: 0.28, h: 10, z, c: '#4a3a30', top: '#6a5240' }));
     // cross hangers
-    pendants.push({ x: 2.6, y: 4.6, col: '#ffb86a', len: 26 }, { x: 8.0, y: 4.0, col: '#ff8fd0', len: 34 }, { x: 13.6, y: 3.6, col: '#7ee8ff', len: 30 }, { x: 4.6, y: 3.0, col: '#ffd98a', len: 30 }, { x: 10.0, y: 9.0, col: '#ff7ab8', len: 36 });
+    pendants.push({ x: 2.6, y: 4.6, col: '#ffb86a', len: 26 }, { x: 8.4, y: 2.2, col: '#ff8fd0', len: 34 }, { x: 13.6, y: 3.6, col: '#7ee8ff', len: 30 }, { x: 4.6, y: 3.0, col: '#ffd98a', len: 30 }, { x: 10.0, y: 9.0, col: '#ff7ab8', len: 36 });
     // hanging plants
     W.hangPlants = [{ x: 8.0, y: 1.4, len: 24 }, { x: 13.6, y: 1.0, len: 26 }, { x: 2.6, y: 1.2, len: 24 }];
   }
