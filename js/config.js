@@ -1,4 +1,6 @@
 window.KURO_CONFIG = {
+  /** false = no seasonal decor/accessories/auto calendar; ?season=xxx still previews for dev */
+  SEASONS_ENABLED: false,
   statusUrl: 'status.json',
   // Only used on *.github.io: Pages copy can lag behind commits, so also read the repo file directly.
   // The newest updated_at across sources wins.

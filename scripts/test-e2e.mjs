@@ -29,10 +29,7 @@ async function prepSeason(page, season) {
   await dismissModals(page);
   await page.evaluate((s) => {
     const KG = window.KuroGame;
-    if (KG.seasons) {
-      if (s === 'default') KG.seasons.setManual(null);
-      else KG.seasons.setManual(s);
-    }
+    if (KG.seasons) KG.seasons.refresh();
     if (window.__kuro) window.__kuro.resetView();
     const ch = window.__kuro && window.__kuro.chars;
     if (ch) {

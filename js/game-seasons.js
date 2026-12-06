@@ -2,6 +2,7 @@
 (function () {
   'use strict';
   const KG = window.KuroGame;
+  const cfg = () => window.KURO_CONFIG || {};
 
   const IDS = ['default', 'noel', 'tet', 'trungthu', 'halloween', 'valentine'];
   const LABELS = { default: 'Mặc định', noel: 'Noel', tet: 'Tết Nguyên Đán', trungthu: 'Trung Thu', halloween: 'Halloween', valentine: 'Valentine' };
@@ -22,9 +23,20 @@
     return days >= 0 && days < lenDays;
   }
 
-  function autoTheme(s) {
+  function devPreviewId() {
     const qs = new URLSearchParams(location.search).get('season');
-    if (qs && IDS.indexOf(qs) >= 0) return qs;
+    return qs && IDS.indexOf(qs) >= 0 ? qs : null;
+  }
+
+  function showDecor() {
+    if (cfg().SEASONS_ENABLED !== false) return true;
+    return !!devPreviewId();
+  }
+
+  function autoTheme(s) {
+    const dev = devPreviewId();
+    if (dev) return dev;
+    if (cfg().SEASONS_ENABLED === false) return 'default';
     const man = KG.S.decor && KG.S.decor.manual;
     if (man && IDS.indexOf(man) >= 0) return man;
     const { y, mo, d } = s;
@@ -78,6 +90,7 @@
   }
 
   function setManual(id) {
+    if (cfg().SEASONS_ENABLED === false) return;
     KG.S.decor = KG.S.decor || {};
     KG.S.decor.manual = id === 'default' ? null : id;
     refresh();
@@ -92,7 +105,11 @@
     return null;
   }
 
-  KG.seasons = { IDS, LABELS, refresh, setManual, current: () => (KG.S.decor && KG.S.decor.current) || 'default', seasonalOrderSay, apply };
+  KG.seasons = {
+    IDS, LABELS, refresh, setManual, apply, devPreviewId, showDecor,
+    current: () => (showDecor() ? ((KG.S.decor && KG.S.decor.current) || 'default') : 'default'),
+    seasonalOrderSay, menuVisible: () => cfg().SEASONS_ENABLED !== false
+  };
   KG.on('reset', refresh);
   refresh();
   setInterval(refresh, 60 * 60 * 1000);

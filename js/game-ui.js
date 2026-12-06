@@ -400,7 +400,7 @@
     btn('Hướng dẫn', 'gbtn', () => { m.close(); KG.flow.tutorial(true); }, grid);
     btn('Cách chơi', 'gbtn', () => { UI.howto(); }, grid);
     btn('Máy phát nhạc', 'gbtn', () => { m.close(); document.getElementById('musicBtn').click(); }, grid);
-    if (KG.seasons) {
+    if (KG.seasons && KG.seasons.menuVisible()) {
       h('h4', null, 'Trang trí mùa', m.body);
       const dec = h('div', 'mn-grid', null, m.body);
       const cur = KG.seasons.current();

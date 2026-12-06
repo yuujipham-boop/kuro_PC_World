@@ -7,8 +7,14 @@
   const emit = (fn) => Parts.emit(fn);
   const G = W.G;
   const WH = G.WH;
-  const cur = () => (KG.seasons && KG.seasons.current()) || 'default';
-  const sid = (env) => (env && env.season) || cur();
+  const cur = () => {
+    if (KG.seasons && !KG.seasons.showDecor()) return 'default';
+    return (KG.seasons && KG.seasons.current()) || 'default';
+  };
+  const sid = (env) => {
+    if (KG.seasons && !KG.seasons.showDecor()) return 'default';
+    return (env && env.season) || cur();
+  };
   const is = (id) => () => cur() === id;
 
   /** Front-right open floor by entrance queue (not behind counter). */
