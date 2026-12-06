@@ -167,17 +167,27 @@
     const sx = (i % V2.cols) * cw, sy = Math.floor(i / V2.cols) * ch;
     const fw = V2.frame[0] * S, fh = V2.frame[1] * S;
     if (this.lying) {
-      this.shadow(ctx, p, 30);
-      const bob = Math.sin(t * 1.7) * 1.15;
+      this.shadow(ctx, p, 22);
+      const bob = Math.sin(t * 1.7) * 0.7;
       const breath = 1 + Math.sin(t * 1.7) * 0.02;
+      const tilt = Math.atan2(-0.894427, 0.447214);
+      const len = fh * 0.5, wid = fw * 0.33;
       ctx.save();
-      ctx.translate(p[0], p[1] - 4 + bob);
-      ctx.rotate(-Math.PI / 2);
-      ctx.scale(0.72 * breath, 0.72 * breath);
-      ctx.drawImage(img, sx, sy, cw, ch, -fw * 0.5, -fh * 0.46, fw * 0.7, fh * 0.7);
+      ctx.translate(p[0], p[1] + bob);
+      ctx.rotate(tilt);
+      ctx.scale(breath, 1);
+      ctx.drawImage(img, sx, sy, cw, ch, -wid / 2, -len * 0.5, wid, len);
+      ctx.fillStyle = this.key === 'yuki' ? 'rgba(150, 214, 245, .92)' : 'rgba(255, 176, 208, .92)';
+      ctx.strokeStyle = this.key === 'yuki' ? '#3d6ea8' : '#c45b88';
+      ctx.lineWidth = 1.1;
+      const bx = -wid * 0.55, by = -len * 0.02, bw = wid * 1.1, bh = len * 0.46;
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(bx, by, bw, bh, 5); else ctx.rect(bx, by, bw, bh);
+      ctx.fill(); ctx.stroke();
       ctx.restore();
-      this.box = [p[0] - fh * 0.34, p[1] - 22, fh * 0.68, 30];
-      this.zzz(ctx, [p[0] - 6, p[1] - 34], 6, t);
+      this.box = [p[0] - 34, p[1] - 16, 68, 26];
+      const hx = Math.sin(tilt) * len * 0.62, hy = -Math.cos(tilt) * len * 0.62;
+      this.zzz(ctx, [p[0] + hx, p[1] + hy], 6, t);
       return;
     }
     this.shadow(ctx, p, this.walking ? 17 : 19);
