@@ -33,12 +33,26 @@ async function runAtZoom(page, pct) {
   await page.evaluate((pct) => {
     window.__kuro.resetView();
     const h = window.__kuro.homeS;
-    const pt = window.KuroR.P(11, 3.2, 0);
+    const spots = window.KuroWorld.SPOTS.cafe.sitBy;
+    const pt = window.KuroR.P((spots.kuro[0] + spots.yuki[0]) / 2, (spots.kuro[1] + spots.yuki[1]) / 2, 20);
     window.__kuro.setCam(pt[0], pt[1], h * (pct / 100));
   }, pct);
   await page.waitForTimeout(500);
   await prepSpeech(page);
   return page.evaluate(() => window.__kuro.assertNoUiOverlaps(2));
+}
+
+async function signHero(page) {
+  return page.evaluate(() => {
+    const W = window.KuroWorld;
+    const s = (W.SHOP_SIGNS || []).find((x) => x.id === 'sign-kuro-wall');
+    const tiles = s.maxy - s.miny;
+    const cam = window.__kuro.cam;
+    const rect = window.__kuro.collectUiBounds().find((r) => r.id === 'sign-kuro-wall');
+    const worldW = rect ? rect.width / cam.scale : 0;
+    const ok = tiles >= 5.5 && (s.font || 0) >= 34 && worldW >= 5.5 * 32 * 0.9;
+    return { ok, tiles, font: s.font || 0, worldW: Math.round(worldW) };
+  });
 }
 
 async function signsReadableFullView(page) {
@@ -58,6 +72,7 @@ const browser = await chromium.launch();
 const results = [];
 let consoleErr = [];
 let readable = { ok: true };
+let hero = { ok: true };
 
 for (const viewport of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'iphone', width: 390, height: 844 }]) {
   const page = await browser.newPage({ viewport });
@@ -73,12 +88,14 @@ for (const viewport of [{ name: 'desktop', width: 1280, height: 800 }, { name: '
   if (viewport.name === 'desktop') {
     readable = await signsReadableFullView(page);
     if (!readable.ok) console.error('sign_readable_fail', readable.bad);
+    hero = await signHero(page);
+    if (!hero.ok) console.error('sign_hero_fail', hero);
   }
   await page.close();
 }
 
 await browser.close();
 
-const failed = results.filter((r) => !r.ok).length + (readable.ok ? 0 : 1);
-console.log(JSON.stringify({ results, readable, console_errors: consoleErr }, null, 2));
+const failed = results.filter((r) => !r.ok).length + (readable.ok ? 0 : 1) + (hero.ok ? 0 : 1);
+console.log(JSON.stringify({ results, readable, hero, console_errors: consoleErr }, null, 2));
 process.exit(failed || consoleErr.length ? 1 : 0);

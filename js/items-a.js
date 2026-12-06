@@ -362,26 +362,29 @@
   (function () {
     const LX = (y) => (R.G.ROWS - y) * 32;
     const base = (t, env) => {
-      const f = W.flick(t, 1), x = LX(13.95), w = 2.4 * 32, cx = x + w / 2, C = R.ctx;
+      const f = W.flick(t, 1), x = LX(7.2), w = 5.6 * 32, cx = x + w / 2, C = R.ctx;
       planeX(R.G.ROWS, 0, 0, () => {
-        C.globalAlpha = 0.85 + 0.15 * f;
-        text('クロ PC', cx, -R.G.WH + 14, 13, '#ffd0ea', { stroke: '#ff4da6', strokeW: 2, weight: 800, spacing: 1 });
-        text('Where the dream come true', cx, -R.G.WH + 25, 6, '#d4faff', { style: 'italic', weight: 600 });
-        C.globalAlpha = 1;
+        C.globalAlpha = 0.94 + 0.06 * f;
+        C.shadowColor = '#ff4da6'; C.shadowBlur = 18;
+        text('クロ PC', cx, -R.G.WH + 34, 34, '#ffe4f4', { stroke: '#ff4da6', strokeW: 3.2, weight: 800, spacing: 3 });
+        C.shadowColor = '#3de8ff'; C.shadowBlur = 10;
+        text('Where the dream come true', cx, -R.G.WH + 52, 12, '#e8fbff', { style: 'italic', weight: 700 });
+        C.shadowBlur = 0; C.globalAlpha = 1;
       });
     };
     W.wallDyns.push((t, env) => base(t, env));
     W.wallEmits.push((t, env) => {
       const f = W.flick(t, 1);
-      const p = P(0, 11.2, 158);
-      R.glow(p[0], p[1], 70, '#ff4da6', (0.04 + 0.2 * env.k) * f);
+      const p = P(0, 4.4, 158);
+      R.glow(p[0], p[1], 160, '#ff4da6', (0.05 + 0.28 * env.k) * f);
+      R.floorGlow(2.2, 4.6, 0, 3.2, '#ff4da6', (0.03 + 0.14 * env.k) * f);
     });
-    // LED strip sits under the poster row, not across the sign
+    // LED strip under the studio poster row only — it does not reach the hero sign
     W.wallDyns.push((t, env) => {
       planeX(R.G.ROWS, 0, 20, () => {
-        const C = R.ctx, g = C.createLinearGradient(LX(13.2), 0, LX(8.6), 0);
+        const C = R.ctx, g = C.createLinearGradient(LX(13.15), 0, LX(8.25), 0);
         g.addColorStop(0, R.hsl(180 + t * 20, 100, 60)); g.addColorStop(1, R.hsl(320 + t * 20, 100, 65));
-        C.fillStyle = g; C.fillRect(LX(11.0), -66, 2.45 * 32, 2);
+        C.fillStyle = g; C.fillRect(LX(13.15), -60, 4.9 * 32, 2.4);
       });
     });
   })();

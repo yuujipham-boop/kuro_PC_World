@@ -495,13 +495,13 @@
     items.sort((a, b) => a.left - b.left);
     for (let i = 1; i < items.length; i++) {
       const A = items[i - 1], B = items[i];
-      const ox = (half(A) + half(B) + 4) - (B.left - A.left);
-      const oy = Math.abs(A.bottom - B.bottom) < Math.max(A.ch.bh, B.ch.bh) + 4;
+      const ox = (half(A) + half(B) + 14) - (B.left - A.left);
+      const oy = Math.abs(A.bottom - B.bottom) < Math.max(A.ch.bh, B.ch.bh) + 8;
       if (ox > 0 && oy) {
         const sh = ox / 2;
         A.left = Math.max(half(A) + 4, A.left - sh);
         B.left = Math.min(cw - half(B) - 4, B.left + sh);
-        if ((half(A) + half(B) + 4) - (B.left - A.left) > 0) {
+        if ((half(A) + half(B) + 14) - (B.left - A.left) > 0) {
           const hi = A.bottom <= B.bottom ? A : B, lo = hi === A ? B : A;
           hi.bottom = lo.bottom - lo.ch.bh - 10;
         }
@@ -515,18 +515,19 @@
       };
       const startBottom = bottom, startLeft = o.left;
       let guard = 0;
-      while (hitsLabel() && guard < 6) { bottom -= 16; guard++; }
+      while (hitsLabel() && guard < 8) { bottom -= 14; guard++; }
       bottom = Math.max(o.ch.bh + 4, Math.min(chh - 4, bottom));
       if (hitsLabel()) {
         bottom = startBottom;
         o.left = startLeft;
         guard = 0;
-        while (hitsLabel() && guard < 12) { o.left = Math.min(cw - half(o) - 4, o.left + 18); guard++; }
+        while (hitsLabel() && guard < 14) { o.left = Math.min(cw - half(o) - 4, o.left + 16); guard++; }
       }
       if (hitsLabel()) {
+        bottom = startBottom;
         o.left = startLeft;
         guard = 0;
-        while (hitsLabel() && guard < 12) { o.left = Math.max(half(o) + 4, o.left - 18); guard++; }
+        while (hitsLabel() && guard < 14) { o.left = Math.max(half(o) + 4, o.left - 16); guard++; }
       }
       o.ch.bubble.style.transform = 'translate(' + (o.left - o.ch.bw / 2).toFixed(1) + 'px,' + (bottom - o.ch.bh).toFixed(1) + 'px)';
       o.ch.bubble.style.setProperty('--tail', Math.max(-o.ch.bw / 2 + 12, Math.min(o.ch.bw / 2 - 12, o.ax - o.left)).toFixed(1) + 'px');

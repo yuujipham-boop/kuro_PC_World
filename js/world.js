@@ -39,7 +39,7 @@
     sales: { stand: [[11.2, 2.3], [13.2, 2.3]] },
     studio: { stand: [[2.7, 9.6], [2.7, 11.6]] },
     repair: { stand: [[15.0, 11.0], [16.6, 11.0]] },
-    cafe: { stand: [[10.2, 12.9], [11.6, 12.4]], sitBy: { kuro: [9.8, 9.3], yuki: [11.5, 10.7] }, sit: [[9.7, 9.35], [8.35, 10.65]] }
+    cafe: { stand: [[10.2, 12.9], [11.6, 12.4]], sitBy: { kuro: [7.55, 10.15], yuki: [11.45, 10.55] }, sit: [[7.7, 10.4], [11.3, 10.7]] }
   };
   W.SPAWN = [13.7, 1.0];
   W.ZONE_LABELS = {
@@ -49,13 +49,13 @@
   W.SHOP_SIGNS = [
     { id: 'sign-laptop', minx: 5.7, miny: 0.85, maxx: 7.4, maxy: 0.98, h: 100, tall: 10 },
     { id: 'sign-pc-rgb', minx: 7.7, miny: 0.88, maxx: 9.5, maxy: 1.0, h: 100, tall: 10 },
-    { id: 'sign-kuro-wall', minx: 0.02, miny: 11.55, maxx: 0.2, maxy: 13.95, z0: 146, z1: 174 },
+    { id: 'sign-kuro-wall', minx: 0.02, miny: 1.6, maxx: 0.22, maxy: 7.2, z0: 120, z1: 176, font: 34, tiles: 5.6 },
     { id: 'sign-counter', minx: 12.45, miny: 4.42, maxx: 13.9, maxy: 4.52, h: 14, tall: 8 }
   ];
   W.SHOP_POSTERS = [
-    { id: 'poster-mv', minx: 0.02, miny: 8.55, maxx: 0.16, maxy: 9.1, z0: 90, z1: 118 },
-    { id: 'poster-yuki', minx: 0.02, miny: 9.5, maxx: 0.16, maxy: 10.05, z0: 90, z1: 118 },
-    { id: 'poster-kuro', minx: 0.02, miny: 10.45, maxx: 0.16, maxy: 11.0, z0: 90, z1: 118 }
+    { id: 'poster-mv', minx: 0.02, miny: 8.25, maxx: 0.16, maxy: 9.55, z0: 86, z1: 124 },
+    { id: 'poster-yuki', minx: 0.02, miny: 10.05, maxx: 0.16, maxy: 11.35, z0: 86, z1: 124 },
+    { id: 'poster-kuro', minx: 0.02, miny: 11.85, maxx: 0.16, maxy: 13.15, z0: 86, z1: 124 }
   ];
 
   /* ---------- items ---------- */
@@ -342,12 +342,12 @@
     });
     // ---- left wall decor (x = 0 plane, local x = (14 - y)*32)
     const LX = (y) => (G.ROWS - y) * 32;
-    // neon sign board — high on the studio wall, above the poster row
+    // hero neon — same span as the 7eff265 banner (5.6 tiles, tall board on the upper wall)
     planeX(G.ROWS, 0, 0, () => {
-      const x = LX(13.95), w = 2.4 * 32;
-      rect(x - 4, -WH + 2, w + 8, 28, '#120c24', '#05030d', 2);
-      rect(x - 1, -WH + 5, w + 2, 22, null, 'rgba(255,77,166,.5)', 1.2);
-      [[x - 2, -WH + 4], [x + w + 2, -WH + 4], [x - 2, -WH + 28], [x + w + 2, -WH + 28]].forEach((p) => circ(p[0], p[1], 1.4, '#8d98ad'));
+      const x = LX(7.2), w = 5.6 * 32;
+      rect(x - 6, -WH + 2, w + 12, 56, '#120c24', '#05030d', 2);
+      rect(x - 2, -WH + 6, w + 4, 48, null, 'rgba(255,77,166,.55)', 1.6);
+      [[x - 3, -WH + 5], [x + w + 3, -WH + 5], [x - 3, -WH + 54], [x + w + 3, -WH + 54]].forEach((p) => circ(p[0], p[1], 1.8, '#8d98ad'));
     });
     // staff door
     planeX(G.ROWS, 0, 0, () => {
@@ -370,14 +370,15 @@
     // studio posters: one even row, low on the wall, clear of the neon and the drawer cabinet
     planeX(G.ROWS, 0, PLAT_Z, () => {
       const C = R.ctx;
-      const posters = [[9.1, 0.55, '#ff4da6', '#3b1d7a', 'MV'], [10.05, 0.55, '#3de8ff', '#12285c', '雪'], [11.0, 0.55, '#ffd36b', '#4a1d5a', 'クロ']];
+      const posters = [[9.55, 1.3, '#ff4da6', '#3b1d7a', 'MV'], [11.35, 1.3, '#3de8ff', '#12285c', '雪'], [13.15, 1.3, '#ffd36b', '#4a1d5a', 'クロ']];
       posters.forEach((p) => {
         const x = LX(p[0]), w = p[1] * 32;
-        rect(x - 1, -100, w + 2, 32, '#0e0a20', R.OUT, 1);
-        const g = C.createLinearGradient(0, -98, 0, -70); g.addColorStop(0, p[3]); g.addColorStop(1, p[2]);
-        rect(x, -98, w, 28, g);
-        circ(x + w / 2, -88, 5, 'rgba(255,255,255,.9)');
-        text(p[4], x + w / 2, -74, 8, '#fff', { stroke: 'rgba(0,0,0,.5)', strokeW: 2 });
+        rect(x - 3, -108, w + 6, 46, '#1a1028', R.OUT, 1.2);
+        rect(x - 1, -106, w + 2, 42, '#0e0a20');
+        const g = C.createLinearGradient(0, -104, 0, -66); g.addColorStop(0, p[3]); g.addColorStop(1, p[2]);
+        rect(x, -104, w, 38, g);
+        circ(x + w / 2, -90, 7, 'rgba(255,255,255,.92)');
+        text(p[4], x + w / 2, -72, 11, '#fff', { stroke: 'rgba(0,0,0,.55)', strokeW: 3 });
       });
     });
     // clock face (static)
@@ -595,10 +596,12 @@
   const pendants = [];
   function ceiling() {
     const z = WH - 16;
-    [[2.6, 1.35, 'y', 4.25], [7.15, 1.35, 'y', 3.65], [13.15, 1.35, 'y', 3.05]].forEach((b) => box({ x: b[0] - 0.14, y: b[1], w: 0.28, d: b[3], h: 10, z, c: '#4a3a30', top: '#6a5240' }));
-    [[3.0, 0, 5.0], [7.15, 0, 4.2]].forEach((b) => box({ x: 0, y: b[0] - 0.14, w: b[2], d: 0.28, h: 10, z, c: '#4a3a30', top: '#6a5240' }));
+    [[5.1, 1.35, 'y', 4.25], [7.15, 1.35, 'y', 3.65], [13.15, 1.35, 'y', 3.05]].forEach((b) => box({ x: b[0] - 0.14, y: b[1], w: 0.28, d: b[3], h: 10, z, c: '#4a3a30', top: '#6a5240' }));
+    // both cross beams stay off the hero neon: the front one begins in the aisle, the back one is past the sign
+    box({ x: 3.05, y: 2.86, w: 4.1, d: 0.28, h: 10, z, c: '#4a3a30', top: '#6a5240' });
+    box({ x: 1.15, y: 8.7, w: 4.0, d: 0.28, h: 10, z, c: '#4a3a30', top: '#6a5240' });
     // cross hangers
-    pendants.push({ x: 2.6, y: 4.6, col: '#ffb86a', len: 26 }, { x: 8.0, y: 4.0, col: '#ff8fd0', len: 34 }, { x: 11.4, y: 6.2, col: '#7ee8ff', len: 30 }, { x: 4.6, y: 3.0, col: '#ffd98a', len: 30 }, { x: 10.0, y: 9.0, col: '#ff7ab8', len: 36 });
+    pendants.push({ x: 4.9, y: 6.4, col: '#ffb86a', len: 26 }, { x: 8.0, y: 4.0, col: '#ff8fd0', len: 34 }, { x: 11.4, y: 6.2, col: '#7ee8ff', len: 30 }, { x: 4.6, y: 3.0, col: '#ffd98a', len: 30 }, { x: 10.0, y: 9.0, col: '#ff7ab8', len: 36 });
     // hanging plants
     W.hangPlants = [{ x: 8.0, y: 1.4, len: 24 }, { x: 13.6, y: 1.0, len: 26 }, { x: 2.6, y: 1.2, len: 24 }];
   }

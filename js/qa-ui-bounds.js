@@ -80,12 +80,26 @@
 
       W.items.forEach((it) => {
         if (it.id && it.id.includes('standee')) {
-          add(it.id, 'standee', it.minx, it.miny, it.maxx, it.maxy, 0, it.h || 90, 42);
+          add(it.id, 'standee', it.minx, it.miny, it.maxx, it.maxy, 0, 8, 92);
         }
         if (it.id && it.id.includes('holo')) {
           add(it.id, 'holo', it.minx, it.miny, it.maxx, it.maxy, 0, it.h || 90, 20);
         }
       });
+
+      const chars = window.__kuro && window.__kuro.chars;
+      if (chars) {
+        const S = 0.205, hw = 360 * S * 0.32, top = 478 * S * 0.92;
+        Object.keys(chars).forEach((key) => {
+          const ch = chars[key];
+          if (!ch.px) return;
+          const tl = toClient(ch.px[0] - hw, ch.px[1] - top);
+          const br = toClient(ch.px[0] + hw, ch.px[1] + 2);
+          const left = Math.min(tl.left, br.left), right = Math.max(tl.left, br.left);
+          const ctop = Math.min(tl.top, br.top), bottom = Math.max(tl.top, br.top);
+          out.push({ id: 'char-' + key, kind: 'character', left, top: ctop, right, bottom, width: right - left, height: bottom - ctop });
+        });
+      }
 
       document.querySelectorAll('#bubbles .bubble').forEach((el, i) => {
         const b = el.getBoundingClientRect();
@@ -97,13 +111,14 @@
     },
 
     findOverlaps(rects, pad) {
-      const watch = new Set(['zone-label', 'bubble', 'standee', 'sign', 'poster', 'holo']);
+      const watch = new Set(['zone-label', 'bubble', 'standee', 'sign', 'poster', 'holo', 'character']);
       const hits = [];
       const a = rects.map((r) => inflate(r, pad || 2));
       const care = (A, B) => {
         const pair = [A.kind, B.kind].sort().join('+');
         return pair === 'poster+sign' || pair === 'holo+standee' || pair === 'bubble+zone-label'
-          || pair === 'bubble+standee' || pair === 'bubble+holo'
+          || pair === 'bubble+standee' || pair === 'bubble+holo' || pair === 'bubble+bubble'
+          || pair === 'character+character'
           || pair === 'sign+zone-label' || pair === 'standee+zone-label' || pair === 'sign+standee'
           || pair === 'holo+zone-label' || pair === 'poster+poster';
       };
