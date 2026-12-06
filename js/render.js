@@ -2,7 +2,7 @@
 (function () {
   'use strict';
 
-  const G = { TW: 32, TH: 16, OX: 470, OY: 185, COLS: 18, ROWS: 14, WH: 176, SLAB: 16, W: 1070, H: 720 };
+  const G = { TW: 32, TH: 16, OX: 790, OY: 215, COLS: 18, ROWS: 14, WH: 176, SLAB: 16, W: 1390, H: 750 };
   let C = null;
 
   const P = (x, y, z) => [G.OX + (x - y) * G.TW, G.OY + (x + y) * G.TH - (z || 0)];
