@@ -146,46 +146,6 @@
     btn('Đóng', 'gbtn', () => m.close(), m.foot);
   }
 
-  function openFriends() {
-    const C = KG.city;
-    const m = UI.modal({ title: 'Bạn', cls: 'menu', accent: '#9d8bff' });
-    C.NEIGHBORS.forEach((n) => {
-      const card = h('div', 'qs-card', null, m.body);
-      const t = h('div', 'qs-t', null, card);
-      h('b', null, n.name, t);
-      h('span', null, n.pieces.join(' · '), t);
-      const acts = h('div', 'city-inline', null, card);
-      btn('Xem', 'gbtn', () => {
-        const v = UI.modal({ title: n.name, cls: 'small' });
-        n.pieces.forEach((p) => h('div', 'qs-card', p, v.body));
-        btn('Đóng', 'gbtn', () => v.close(), v.foot);
-      }, acts);
-      btn('Giúp', 'gbtn primary', () => {
-        const r = C.help(n.id);
-        UI.toast(r.ok ? '+' + KG.fmt(r.reward) : 'Rồi', r.ok ? 'good' : '');
-      }, acts);
-    });
-    const share = h('div', 'city-share', null, m.body);
-    const code = h('input', 'city-code', null, share);
-    code.readOnly = true;
-    code.value = C.exportLayout();
-    code.setAttribute('aria-label', 'Mã');
-    btn('Chép', 'gbtn', () => {
-      code.select();
-      try { document.execCommand('copy'); } catch (e) { /* ignore */ }
-      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(code.value);
-    }, share);
-    const inn = h('input', 'city-code', null, share);
-    inn.placeholder = 'KUROL…';
-    inn.setAttribute('aria-label', 'Nhập mã');
-    btn('Nhập', 'gbtn primary', () => {
-      const r = C.importLayout(inn.value);
-      UI.toast(r.ok ? 'Xong' : 'Sai mã', r.ok ? 'good' : 'bad');
-      if (r.ok) m.close();
-    }, share);
-    btn('Đóng', 'gbtn', () => m.close(), m.foot);
-  }
-
   function levelUp(e) {
     const m = UI.modal({ title: 'Cấp ' + e.lvl, cls: 'city-lv', accent: '#ffd36b' });
     h('div', 'lv-num', String(e.lvl), m.body);
@@ -198,7 +158,7 @@
   KG.on('city-level', levelUp);
 
   const UI2 = {
-    openDecor: openDecor, openJobs: openJobs, openOrders: openOrders, openFriends: openFriends, paintBar: paintBar, levelUp: levelUp
+    openDecor: openDecor, openJobs: openJobs, openOrders: openOrders, paintBar: paintBar, levelUp: levelUp
   };
   UI2.openStaff = openStaff;
   KG.cityUI = UI2;

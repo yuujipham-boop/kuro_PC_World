@@ -37,18 +37,13 @@
     { id: 'wn2', text: 'Cài Win 2 máy', item: 'win', n: 2, reward: 300000, xp: 16 },
     { id: 'art1', text: 'Giao 1 PC đồ họa', item: 'art', n: 1, reward: 2500000, xp: 40 }
   ];
-  const NEIGHBORS = [
-    { id: 'lan', name: 'Tiệm Lan', help: 120000, xp: 12, pieces: ['Cây', 'Đèn', 'Poster'] },
-    { id: 'khoa', name: 'PC Khoa', help: 150000, xp: 14, pieces: ['Bàn trưng bày', 'Ghế gaming', 'Neon'] },
-    { id: 'mai', name: 'Góc Mai', help: 100000, xp: 10, pieces: ['Bàn trà', 'Thảm', 'Tủ kính'] }
-  ];
   const STATIONS = {
     repair: { x: 15.2, y: 9.55 },
     assembly: { x: 3.1, y: 10.1 }
   };
 
   function blank() {
-    return { xp: 0, lvl: 1, layout: [], stock: {}, jobs: [], hired: [], orders: null, helped: {}, craftOn: false, seq: 1 };
+    return { xp: 0, lvl: 1, layout: [], stock: {}, jobs: [], hired: [], orders: null, craftOn: false, seq: 1 };
   }
   function S() { return KG.S; }
   function city() {
@@ -60,6 +55,7 @@
     if (!Array.isArray(s.city.layout)) s.city.layout = [];
     if (!Array.isArray(s.city.jobs)) s.city.jobs = [];
     if (!Array.isArray(s.city.hired)) s.city.hired = [];
+    delete s.city.helped;
     return s.city;
   }
 
@@ -343,43 +339,6 @@
     return { ok: true, reward: d.reward };
   }
 
-  function help(id, day) {
-    const d = NEIGHBORS.filter((n) => n.id === id)[0];
-    if (!d) return { ok: false };
-    const key = day || (KG.dayKey ? KG.dayKey() : 't');
-    const c = city();
-    if (c.helped[id] === key) return { ok: false, why: 'once' };
-    c.helped[id] = key;
-    KG.addMoney(d.help, 'friend');
-    addXp(d.xp);
-    KG.saveSoon();
-    return { ok: true, reward: d.help };
-  }
-  function checksum(str) {
-    let h = 5381;
-    for (let i = 0; i < str.length; i++) h = ((h << 5) + h + str.charCodeAt(i)) | 0;
-    return (h >>> 0).toString(36);
-  }
-  function exportLayout() {
-    const body = btoa(unescape(encodeURIComponent(JSON.stringify(city().layout))));
-    return 'KUROL.' + body + '.' + checksum(body);
-  }
-  function importLayout(code) {
-    const m = /^KUROL\.([A-Za-z0-9+/=]+)\.([a-z0-9]+)$/.exec((code || '').trim());
-    if (!m || checksum(m[1]) !== m[2]) return { ok: false };
-    let arr;
-    try { arr = JSON.parse(decodeURIComponent(escape(atob(m[1])))); } catch (e) { return { ok: false }; }
-    if (!Array.isArray(arr)) return { ok: false };
-    const lay = [];
-    arr.forEach((it) => {
-      if (!it || !cat(it.kind)) return;
-      lay.push({ id: 'p' + (city().seq++), kind: it.kind, x: it.x | 0, y: it.y | 0, rot: (it.rot || 0) % 2, paid: 0 });
-    });
-    city().layout = lay;
-    KG.saveSoon();
-    return { ok: true, n: lay.length };
-  }
-
   function screenToTile(wx, wy) {
     const G = (W && W.G) || { OX: 470, OY: 185, TW: 32, TH: 16 };
     const dx = (wx - G.OX) / G.TW;
@@ -573,7 +532,7 @@
   }
 
   KG.city = {
-    CRAFTS: CRAFTS, CATALOG: CATALOG, HIRE: HIRE, ORDERS: ORDERS, NEIGHBORS: NEIGHBORS, STATIONS: STATIONS,
+    CRAFTS: CRAFTS, CATALOG: CATALOG, HIRE: HIRE, ORDERS: ORDERS, STATIONS: STATIONS,
     ensure: city, level: function () { return city().lvl; }, xpNeed: xpNeed, addXp: addXp,
     beauty: beauty, trafficMul: function () { return 1 + Math.min(0.35, beauty() * 0.012); },
     floorTier: floorTier, rowMax: rowMax, staffSlots: staffSlots, wageDay: function () {
@@ -587,7 +546,6 @@
     serveCustomer: serveCustomer, rollStockOrder: rollStockOrder, tick: tick,
     errandFor: function (who) { return errand && errand.who === who ? errand : null; },
     hire: hire, ensureOrders: ensureOrders, orderDef: orderDef, deliver: deliver,
-    help: help, exportLayout: exportLayout, importLayout: importLayout,
     screenToTile: screenToTile, hitItem: hitItem,
     edit: edit, onDown: onDown, onMove: onMove, onUp: onUp, drawables: drawables,
     craft: craft, cat: cat

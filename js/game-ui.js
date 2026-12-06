@@ -395,7 +395,6 @@
     if (KG.cityUI) {
       btn('Việc', 'gbtn', () => { m.close(); KG.cityUI.openJobs(); }, grid);
       btn('Đơn', 'gbtn', () => { m.close(); KG.cityUI.openOrders(); }, grid);
-      btn('Bạn', 'gbtn', () => { m.close(); KG.cityUI.openFriends(); }, grid);
       btn('Thuê', 'gbtn', () => { m.close(); KG.cityUI.openStaff(); }, grid);
     }
     btn('Sổ tay sửa máy', 'gbtn', () => { m.close(); KG.mg.casebook(); }, grid);

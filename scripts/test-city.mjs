@@ -102,14 +102,7 @@ KG.S.city.stock[def.item] = def.n;
 check(C.deliver(pack.list[0].id).ok && KG.S.city.stock[def.item] === 0, 'deliver consumes stock');
 check(!C.deliver(pack.list[0].id).ok, 'a finished order cannot be delivered twice');
 
-check(C.help('lan').ok && !C.help('lan').ok, 'neighbor help is once a day');
-C.place('plant', 2, 2, 0);
-const code = C.exportLayout();
-const n = KG.S.city.layout.length;
-C.resetLayout();
-const back = C.importLayout(code);
-check(/^KUROL\./.test(code) && back.ok && back.n === n && KG.S.city.layout[0].paid === 0, 'layout share code round-trips');
-check(!C.importLayout('KUROL.nope.zz').ok, 'bad share code rejected');
+check(typeof C.help !== 'function' && typeof C.exportLayout !== 'function' && typeof C.importLayout !== 'function' && !C.NEIGHBORS, 'no neighbor shops or layout share');
 
 const workerXp = { kuro: { lvl: 4, xp: 9 }, yuki: { lvl: 2, xp: 1 }, mochi: { lvl: 1, xp: 0 }, self: { lvl: 1, xp: 0 } };
 store.set('kuro-game-v1', JSON.stringify({
@@ -120,7 +113,7 @@ store.set('kuro-game-v1', JSON.stringify({
 }));
 check(KG.load() === true, 'old save loads');
 check(KG.S.money === 1234567 && KG.S.day === 6 && KG.S.xp.kuro.lvl === 4 && KG.S.upg.hire_mochi === 1, 'old money, day, worker xp and upgrades stay');
-check(KG.S.city && KG.S.city.lvl === 1 && KG.S.city.layout.length === 0 && KG.S.city.jobs.length === 0, 'missing city block migrates to the default');
+check(KG.S.city && KG.S.city.lvl === 1 && KG.S.city.layout.length === 0 && KG.S.city.jobs.length === 0 && KG.S.city.helped == null, 'missing city block migrates to the default');
 
 if (bad) { console.error(bad + ' logic failures'); process.exit(1); }
 console.log('logic ok');

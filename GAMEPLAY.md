@@ -11,5 +11,3 @@ Vòng chơi nằm trên tiệm sẵn có. Bố cục gốc giữ nguyên cho đ�
 **Cấp.** Nhận việc và phục vụ khách được kinh nghiệm. Lên cấp mở việc mới, đồ mới, sàn rộng hơn và chỗ thuê.
 
 **Đơn.** Mỗi ngày có 3 đơn giao. Giao khi đủ hàng trong quầy.
-
-**Bạn.** Xem tiệm Lan, Khoa, Mai và Giúp mỗi ngày một lần. Chia sẻ mã bố cục cho bạn bè, hoặc Nhập mã của họ.

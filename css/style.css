@@ -756,6 +756,4 @@ body.theme-valentine { --sky1: #4a1a3a; --sky2: #ff7eb3; }
 .lv-num { font-size: 72px; font-weight: 900; text-align: center; color: #ffd36b; line-height: 1; text-shadow: 0 0 16px #ff4da6; }
 .city-chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
 .city-chips span { min-height: 36px; padding: 8px 12px; border-radius: 999px; background: rgba(255, 255, 255, .12); font-weight: 800; }
-.city-inline, .city-share { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-.city-code { flex: 1 1 140px; min-height: 44px; font-size: 16px; border-radius: 10px; border: 1px solid rgba(255,255,255,.3); background: #120c26; color: #fff; padding: 8px 10px; }
 #cityDecorBtn { align-self: center; }
