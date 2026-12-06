@@ -675,23 +675,114 @@
     const pts = [];
     [[rx0, ry0], [rx1, ry0], [rx1, ry1], [rx0, ry1]].forEach((q) => { pts.push(P(q[0], q[1], 0)); pts.push(P(q[0], q[1], 120)); });
     W.restPoly = convexHull(pts);
+    /* Closet against the left wall, in the gap between the beds, clear of the poster. */
+    box({ x: -9.55, y: 2.9, w: 0.28, d: 0.42, h: 20, c: '#a56b3c', top: '#e4b67e', left: '#8d5a32', right: '#6b4326' });
+    (function () {
+      const a = P(-9.55, 3.32, 4), b = P(-9.27, 3.32, 4);
+      line(a, [a[0], a[1] - 14], 'rgba(40,22,10,.45)', 0.8);
+      line(b, [b[0], b[1] - 14], 'rgba(40,22,10,.45)', 0.8);
+      line([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2 - 14], 'rgba(40,22,10,.7)', 1);
+      circ(a[0] + 2.5, a[1] - 7, 0.7, '#ffe6b0');
+      circ(b[0] - 2.5, b[1] - 7, 0.7, '#ffe6b0');
+    })();
+    planeX(ry1, rx0, 0, () => {
+      const x = (ry1 - 3.7) * 32, w = 34, board = -32;
+      rect(x, board, w, 2.4, '#6a4a32', R.OUT, 0.8);
+      const ink = 'rgba(22,10,40,.8)';
+      ell(x + 5, board - 4.2, 3, 2.3, '#ff8fb8', ink, 0.8);
+      C.beginPath(); C.moveTo(x + 3.2, board - 5.4); C.lineTo(x + 2.6, board - 8); C.lineTo(x + 5.2, board - 5.6); C.moveTo(x + 6.6, board - 5.6); C.lineTo(x + 7.6, board - 8); C.lineTo(x + 6.2, board - 5.2);
+      C.fillStyle = '#ff8fb8'; C.fill(); C.strokeStyle = ink; C.lineWidth = 0.7; C.stroke();
+      circ(x + 12, board - 3.4, 2.5, '#fff', ink, 0.8);
+      circ(x + 12, board - 7, 1.8, '#fff', ink, 0.8);
+      circ(x + 12.7, board - 3.3, 0.45, '#e07a3a');
+      rect(x + 17, board - 8, 4.6, 6.2, '#2c2848', ink, 0.8);
+      rect(x + 17.6, board - 7.2, 3.4, 2.6, '#7ec8ff');
+      rect(x + 23.4, board - 7.2, 6.4, 5.2, '#f6e6c0', ink, 0.8);
+      circ(x + 25.2, board - 4.8, 1.15, '#241838');
+      circ(x + 27.6, board - 4.8, 1.15, '#e7eef8');
+    });
+    function phone(x, y) {
+      const p = P(x, y, 6.5);
+      C.save(); C.translate(p[0], p[1]);
+      R.rr(-3.2, -6.2, 6.4, 10, 1.2, '#1c1830', 'rgba(22,10,40,.8)', 0.8);
+      rect(-2.2, -5, 4.4, 6.2, '#2a3558');
+      circ(2.2, -5.4, 0.9, '#1d6b3a');
+      line([-1.5, 4.2], [-5.5, 8], '#6a4a32', 0.8);
+      C.restore();
+      return [p[0] + 2.2, p[1] - 5.4];
+    }
+    W.restLeds = [phone(-8.9, 1.02), phone(-8.95, 3.48)];
+    W.restCatAt = P(-7.78, 0.16, 18);
+    const lampBase = P(-7.68, 2.44, 7);
+    W.restClock = [lampBase[0] + 9, lampBase[1] + 3];
     W.outsideDyns.push((t, env) => {
       if (!env.rain && !env.asleep) return;
       const w = W.restWindow;
       if (!w) return;
       const C2 = R.ctx;
+      const hard = !!env.rain;
+      const n = hard ? 16 : 7;
       C2.save();
-      C2.strokeStyle = 'rgba(210,225,255,.55)';
-      C2.lineWidth = 1;
+      C2.strokeStyle = hard ? 'rgba(226,238,255,.82)' : 'rgba(210,225,255,.42)';
+      C2.lineWidth = hard ? 1.15 : 0.85;
       C2.beginPath();
-      for (let i = 0; i < 10; i++) {
-        const a = P(w.x + ((i * 0.23) % 2.4), w.y, w.z0 + ((t * 28 + i * 7) % (w.z1 - w.z0)));
+      for (let i = 0; i < n; i++) {
+        const a = P(w.x + 0.08 + ((i * 0.19) % 1.28), w.y, w.z0 + 2 + ((t * (hard ? 42 : 24) + i * 8) % (w.z1 - w.z0 - 4)));
         C2.moveTo(a[0], a[1]);
-        C2.lineTo(a[0] - 2, a[1] + 7);
+        C2.lineTo(a[0] - (hard ? 2.6 : 1.5), a[1] + (hard ? 9 : 6));
       }
       C2.stroke();
       C2.restore();
     });
+    W.drawRestScene = function (ctx, env) {
+      const t = env.t || 0;
+      const p = W.restCatAt;
+      if (!p) return;
+      const br = Math.sin(t * 1.6) * 0.6;
+      ctx.save();
+      ctx.translate(p[0], p[1] + br * 0.15);
+      ctx.fillStyle = 'rgba(14,6,34,.28)';
+      ctx.beginPath(); ctx.ellipse(0, 2, 8, 2.4, 0, 0, 7); ctx.fill();
+      ctx.fillStyle = '#17141f'; ctx.strokeStyle = '#0b0912'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.ellipse(0, -3, 8, 4.2 + br * 0.35, 0, 0, 7); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(6, -4, 3.6, 0, 7); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(4, -6.5); ctx.lineTo(4.4, -9.5); ctx.lineTo(6.6, -6.8); ctx.moveTo(7.2, -6.6); ctx.lineTo(9, -9.2); ctx.lineTo(9, -5.6); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = '#ffd36b'; ctx.lineWidth = 0.9; ctx.beginPath(); ctx.moveTo(5.6, -4.2); ctx.lineTo(7.2, -4.2); ctx.stroke();
+      ctx.strokeStyle = '#17141f'; ctx.lineWidth = 2.2; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(-7, -2); ctx.quadraticCurveTo(-11, 1, -3, 1.2); ctx.stroke();
+      ctx.restore();
+    };
+    W.drawRestBits = function (ctx, env) {
+      const t = env.t || 0;
+      const d = new Date(Date.now() + 7 * 3600000);
+      const hm = (d.getUTCHours() < 10 ? '0' : '') + d.getUTCHours() + ':' + (d.getUTCMinutes() < 10 ? '0' : '') + d.getUTCMinutes();
+      if (W.restClock) {
+        ctx.save();
+        ctx.translate(W.restClock[0], W.restClock[1]);
+        R.rr(-8, -5, 16, 8, 1.4, '#1a1428', 'rgba(255,210,140,.8)', 0.8);
+        ctx.font = '700 6px "Trebuchet MS", ui-monospace, sans-serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillStyle = env.asleep ? '#ffd27a' : '#ffe6b0';
+        ctx.fillText(hm, 0, 0);
+        ctx.restore();
+      }
+      (W.restLeds || []).forEach((p) => {
+        const on = !env.asleep || Math.sin(t * 3.2) > 0;
+        circ(p[0], p[1], 0.9, on ? '#5dff9a' : '#145c32');
+      });
+      if (env.asleep && W.restLamp) {
+        ctx.save();
+        ctx.fillStyle = 'rgba(255,236,200,.55)';
+        for (let i = 0; i < 5; i++) {
+          const a = t * 0.35 + i * 1.3;
+          const x = W.restLamp[0] + Math.sin(a) * (10 + i * 3);
+          const y = W.restLamp[1] + 8 + ((t * 6 + i * 9) % 16) - 8;
+          ctx.globalAlpha = 0.15 + 0.2 * (0.5 + 0.5 * Math.sin(t * 1.4 + i));
+          ctx.beginPath(); ctx.arc(x, y, 0.8, 0, 7); ctx.fill();
+        }
+        ctx.restore();
+      }
+    };
   }
   function convexHull(pts) {
     const p = pts.map((q) => [q[0], q[1]]).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
@@ -890,7 +981,7 @@
     const view = env.view;
     ctx.drawImage(outsideCv, 0, 0, G.W, G.H);
     const day = Math.max(0, 1 - env.k) / 0.88;
-    if (day > 0.02) {
+      if (day > 0.02 && !env.asleep) {
       ctx.globalAlpha = 0.62 * day; ctx.fillStyle = env.rain ? '#8d9bb8' : '#a9c4ea';
       ctx.fillRect(0, 0, G.W, G.H); ctx.globalAlpha = 1;
       if (W.restPoly && W.restPoly.length) {
@@ -924,6 +1015,7 @@
     }
     ctx.drawImage(ceilCv, 0, 0, G.W, G.H);
     ctx.save(); drawCeilingDyn(env.t, env); ctx.restore();
+    if (W.drawRestScene) W.drawRestScene(ctx, env);
 
     // day/night tint
     if (W.restPoly && W.restPoly.length) {
@@ -937,24 +1029,29 @@
       if (env.asleep) {
         clipRest();
         ctx.globalCompositeOperation = 'multiply';
-        ctx.globalAlpha = 0.32;
-        ctx.fillStyle = '#24325e';
+        ctx.globalAlpha = 0.78;
+        ctx.fillStyle = '#12183f';
         ctx.fillRect(0, 0, G.W, G.H);
         ctx.restore();
         ctx.save();
         ctx.globalCompositeOperation = 'lighter';
         const fl = W.flick ? W.flick(env.t, 4) : 1;
-        const warm = 0.84 + 0.16 * fl;
-        if (W.restWindowPx) R.glow(W.restWindowPx[0], W.restWindowPx[1], 40, '#9eb6ff', 0.26);
-        if (W.restLamp) R.glow(W.restLamp[0], W.restLamp[1], 34, '#ffd7a8', 0.4 * warm);
-        if (W.restLampAt) R.floorGlow(W.restLampAt[0], W.restLampAt[1], 0, 1.25, '#ffd9a6', 0.26 * warm);
+        const warm = 0.86 + 0.14 * fl;
+        if (W.restWindowPx) R.glow(W.restWindowPx[0], W.restWindowPx[1], 46, '#8eaeef', 0.34);
+        if (W.restLamp) R.glow(W.restLamp[0], W.restLamp[1], 42, '#ffd7a8', 0.62 * warm);
+        if (W.restLampAt) R.floorGlow(W.restLampAt[0], W.restLampAt[1], 0, 1.55, '#ffcc88', 0.5 * warm);
         (W.restBulbs || []).forEach((p, i) => {
-          const f = W.flick ? W.flick(env.t, 11 + i) : 1;
-          R.glow(p[0], p[1], 8, i % 2 ? '#ffc4e0' : '#ffe6b0', 0.32 * (0.78 + 0.22 * f));
+          const tw = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(env.t * 2.4 + i * 1.7));
+          R.glow(p[0], p[1], 11, i % 2 ? '#ffc4e0' : '#ffe6b0', 0.7 * tw);
+        });
+        if (W.restClock) R.glow(W.restClock[0], W.restClock[1], 14, '#ffb45a', 0.45);
+        (W.restLeds || []).forEach((p) => {
+          if (Math.sin(env.t * 3.2) > 0) R.glow(p[0], p[1], 6, '#7dffb0', 0.55);
         });
         ctx.restore();
       }
     }
+    if (W.drawRestBits) W.drawRestBits(ctx, env);
     const tn = env.tint;
     if (tn && tn[3] > 0.004) {
       ctx.save();
