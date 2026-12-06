@@ -28,112 +28,65 @@
   W.cellType = (cx, cy) => (cx < 6 && cy >= 8 ? 'P' : cx === 6 && cy >= 11 && cy < 13 ? 'R' : 'F');
   W.zoneAtCell = (cx, cy) => {
     if (cx < 6 && cy >= 8) return 'studio';
-    if (cx >= 7 && cx < 13 && cy >= 11) return 'office';
-    if (cx >= 14 && cy >= 1 && cy < 6) return 'cafe';
-    if (cx >= 14 && cy >= 6 && cy < 11) return 'repair';
-    if (cx >= 12 && cx <= 14 && cy >= 1 && cy < 9) return 'aisle';
-    if (cx >= 1 && cx < 13 && cy < 8) return 'sales';
+    if (cx < 5 && cy < 6) return 'office';
+    if (cx >= 5 && cy < 7) return 'sales';
+    if (cx >= 13 && cy >= 7) return 'repair';
+    if (cx >= 7 && cx < 13 && cy >= 8) return 'cafe';
     return 'aisle';
   };
   W.SPOTS = {
-    office: { stand: [[8.4, 10.55], [11.15, 10.5]] },
-    sales: { stand: [[9.2, 8.15], [11.0, 8.2]] },
+    office: { stand: [[2.0, 2.2], [3.5, 2.2]] },
+    sales: { stand: [[11.2, 2.3], [13.2, 2.3]] },
     studio: { stand: [[2.7, 9.6], [2.7, 11.6]] },
-    repair: { stand: [[13.3, 8.45], [16.3, 10.35]] },
-    cafe: { stand: [[13.7, 3.8], [17.6, 3.05]], sitBy: { kuro: [13.7, 3.8], yuki: [17.6, 3.05] }, sit: [[13.7, 3.85], [17.55, 3.1]] }
+    repair: { stand: [[15.0, 11.0], [16.6, 11.0]] },
+    cafe: { stand: [[10.2, 12.9], [11.6, 12.4]], sitBy: { kuro: [9.8, 9.3], yuki: [11.5, 10.7] }, sit: [[9.7, 9.35], [8.35, 10.65]] }
   };
   W.SPAWN = [13.7, 1.0];
   W.ZONE_LABELS = {
-    office: { at: [7.15, 11.55] }, sales: { at: [13.8, 7.4] }, studio: { at: [3.0, 13.2] },
-    repair: { at: [15.4, 10.15] }, cafe: { at: [16.2, 4.0] }
+    office: { at: [2.4, 4.6] }, sales: { at: [11.25, 7.2] }, studio: { at: [3.0, 13.2] },
+    repair: { at: [15.6, 13.2] }, cafe: { at: [9.6, 13.4] }
   };
+  /* Measured plates of the 7eff265 signs. Drawing is unchanged; the overlap test reads these. */
   W.SHOP_SIGNS = [
-    { id: 'sign-laptop', minx: 5.7, miny: 0.85, maxx: 7.4, maxy: 0.98, z0: 100, z1: 112 },
-    { id: 'sign-pc-rgb', minx: 7.7, miny: 0.88, maxx: 9.5, maxy: 1.0, z0: 100, z1: 112 },
-    { id: 'sign-kuro-wall', minx: 0.02, miny: 1.6, maxx: 0.22, maxy: 7.2, z0: 120, z1: 176, font: 34, tiles: 5.6 },
-    { id: 'sign-counter', minx: 10.4, miny: 6.18, maxx: 12.3, maxy: 6.32, z0: 6, z1: 22 },
-    { id: 'sign-staff-door', minx: 9.3, miny: 10.46, maxx: 10.5, maxy: 10.62, z0: 70, z1: 90 }
+    { id: 'sign-kuro-wall', minx: 0.02, miny: 1.6, maxx: 0.18, maxy: 7.2, z0: 110, z1: 162, font: 34, tiles: 5.6 },
+    { id: 'sign-staff-door', minx: 0.02, miny: 4.85, maxx: 0.16, maxy: 5.95, z0: 119, z1: 131 },
+    { id: 'sign-laptop', minx: 5.7, miny: 0.92, maxx: 7.89, maxy: 1.0, z0: 100, z1: 109 },
+    { id: 'sign-pc-rgb', minx: 7.75, miny: 0.97, maxx: 9.81, maxy: 1.04, z0: 100, z1: 109 },
+    { id: 'sign-counter', minx: 12.6, miny: 4.42, maxx: 14.3, maxy: 4.5, z0: 1, z1: 16 }
   ];
-  /* Wall quads for the beam/object audit. plane x runs along y; plane y runs along x. */
+  /* Posters sit just past the banner. Anchors are 0.52 tiles back from 7eff265 so the MV frame clears the board. */
+  W.SHOP_POSTERS = [
+    { id: 'poster-mv', minx: 0.02, miny: 7.738, maxx: 0.16, maxy: 9.363, z0: 90, z1: 156 },
+    { id: 'poster-yuki', minx: 0.02, miny: 9.938, maxx: 0.16, maxy: 11.563, z0: 90, z1: 156 },
+    { id: 'poster-kuro', minx: 0.02, miny: 12.038, maxx: 0.16, maxy: 13.563, z0: 90, z1: 156 }
+  ];
   W.AUDIT_SURFACES = [
-    { id: 'sign-kuro-wall', kind: 'sign', plane: 'x', a0: 1.6, a1: 7.2, z0: 118, z1: 174 },
-    { id: 'poster-mv', kind: 'sign', plane: 'x', a0: 8.25, a1: 9.55, z0: 82, z1: 128 },
-    { id: 'poster-yuki', kind: 'sign', plane: 'x', a0: 10.05, a1: 11.35, z0: 82, z1: 128 },
-    { id: 'poster-kuro', kind: 'sign', plane: 'x', a0: 11.85, a1: 13.15, z0: 82, z1: 128 },
-    { id: 'sign-window', kind: 'sign', plane: 'y', y: 0.02, a0: 10.05, a1: 12.15, z0: 116, z1: 148 },
-    { id: 'sign-push', kind: 'sign', plane: 'y', y: 0.02, a0: 12.7, a1: 14.7, z0: 150, z1: 164 },
+    { id: 'sign-kuro-wall', kind: 'sign', plane: 'x', a0: 1.6, a1: 7.39, z0: 110, z1: 158 },
+    { id: 'sign-staff-door', kind: 'sign', plane: 'x', a0: 4.85, a1: 5.95, z0: 119, z1: 131 },
+    { id: 'poster-mv', kind: 'sign', plane: 'x', a0: 7.738, a1: 9.363, z0: 90, z1: 156 },
+    { id: 'poster-yuki', kind: 'sign', plane: 'x', a0: 9.938, a1: 11.563, z0: 90, z1: 156 },
+    { id: 'poster-kuro', kind: 'sign', plane: 'x', a0: 12.038, a1: 13.563, z0: 90, z1: 156 },
+    { id: 'sign-window', kind: 'sign', plane: 'y', y: 0.02, a0: 10.09, a1: 12.11, z0: 116, z1: 146 },
+    { id: 'sign-linhkien', kind: 'sign', plane: 'y', y: 8.35, a0: 13.45, a1: 14.15, z0: 6, z1: 18, objects: false },
     { id: 'sign-laptop', kind: 'sign', plane: 'y', y: 0.95, a0: 5.7, a1: 7.89, z0: 100, z1: 109 },
     { id: 'sign-pc-rgb', kind: 'sign', plane: 'y', y: 1.0, a0: 7.75, a1: 9.81, z0: 100, z1: 109 },
-    { id: 'sign-counter', kind: 'sign', plane: 'y', y: 6.2, a0: 10.35, a1: 12.35, z0: 4, z1: 24 },
-    { id: 'sign-staff-door', kind: 'sign', plane: 'y', y: 10.48, a0: 9.3, a1: 10.5, z0: 70, z1: 90 },
-    { id: 'door-staff', kind: 'door', plane: 'y', y: 10.48, a0: 9.15, a1: 10.65, z0: 0, z1: 112 },
-    { id: 'door-front', kind: 'door', plane: 'y', y: 0.02, a0: 12.8, a1: 14.6, z0: 0, z1: 150 },
-    { id: 'win-a', kind: 'window', plane: 'y', y: 0.02, a0: 9.8, a1: 12.4, z0: 50, z1: 150 },
-    { id: 'win-b', kind: 'window', plane: 'y', y: 0.02, a0: 15.0, a1: 17.8, z0: 50, z1: 150 }
+    { id: 'sign-counter', kind: 'sign', plane: 'y', y: 4.45, a0: 12.6, a1: 14.3, z0: 1, z1: 16, objects: false }
   ];
-  W.SHOP_POSTERS = [
-    { id: 'poster-mv', minx: 0.02, miny: 8.25, maxx: 0.16, maxy: 9.55, z0: 86, z1: 124 },
-    { id: 'poster-yuki', minx: 0.02, miny: 10.05, maxx: 0.16, maxy: 11.35, z0: 86, z1: 124 },
-    { id: 'poster-kuro', minx: 0.02, miny: 11.85, maxx: 0.16, maxy: 13.15, z0: 86, z1: 124 }
+  /* Beams are the 7eff265 boxes, shifted or shortened only where a face covered a sign. */
+  W.CEILING_BEAMS = [
+    { id: 'beam-y-a', x: 2.46, y: 0, w: 0.28, d: 5.6 },
+    { id: 'beam-y-b', x: 7.00, y: 0, w: 0.28, d: 5.0 },
+    { id: 'beam-y-c', x: 13.80, y: 0, w: 0.28, d: 4.4 },
+    { id: 'beam-x-a', x: 0, y: 1.40, w: 5.0, d: 0.28 },
+    { id: 'beam-x-b', x: 2.56, y: 9.86, w: 1.84, d: 0.28 }
   ];
 
   /* ---------- items ---------- */
-  /* Move a whole baked prop without rewriting its art. Bounds shift with the drawing. */
-  W.LAYOUT = {
-    'office-desk': [6.65, 11.1],
-    'filing': [6.65, 11.4],
-    'office-plant': [12.1, 12.3],
-    'tea-bar': [7.2, -6.65],
-    'pastry-case': [4.1, -5.8],
-    'cafe-table': [6.8, -6.1],
-    'yuki-chair': [7.35, -6.25],
-    'menu-board': [6.65, -9.65],
-    'plant-cafe': [4.45, -12.0],
-    'plant-cafe2': [8.3, -7.7],
-    'cushions': [4.9, -6.35],
-    'jukebox': [8.85, -10.55],
-    'counter': [-1.9, 2.9],
-    'counter-holo': [-3.85, 0.15],
-    'standee': [0.56, -1.61],
-    'figure-case': [-11.15, 0.55],
-    'laptop-table': [-4.45, -3.25],
-    'gaming-chairs': [-3.75, -3.85],
-    'bench': [0.35, -2.55],
-    'parts-rack': [0, 1.35],
-    'parts-case': [-0.95, 8.0],
-    'repair-crate': [1.05, 1.95],
-    'toolbox': [2.85, -2.1],
-    'plant-sales': [0.05, 6.1],
-    'tv-stand': [-1.85, 0.05]
-  };
   W.add = function (spec) {
     spec.z = spec.z || 0;
-    const s = W.LAYOUT[spec.id];
-    if (s) {
-      spec.shift = [s[0], s[1]];
-      spec.minx += s[0]; spec.maxx += s[0];
-      spec.miny += s[1]; spec.maxy += s[1];
-    }
     W.items.push(spec);
     return spec;
   };
-
-  /* Freestanding staff door at the back office, facing the aisle. */
-  W.add({
-    id: 'staff-door', minx: 9.15, miny: 10.42, maxx: 10.65, maxy: 10.66, h: 116, solid: true,
-    draw() {
-      const x = 9.2, y = 10.48, w = 1.4 * 32;
-      planeY(x, y, 0, () => {
-        rect(-5, -112, w + 10, 112, '#241a3d', R.OUT, 1);
-        rect(0, -108, w, 108, '#5a3d86');
-        rect(5, -100, w - 10, 40, '#6e4fa0', 'rgba(0,0,0,.3)', 1);
-        rect(5, -52, w - 10, 40, '#6e4fa0', 'rgba(0,0,0,.3)', 1);
-        circ(10, -50, 2.4, '#ffd36b', '#241a3d', 1);
-        rect(4, -90, w - 8, 18, '#f4ecff', R.OUT, 1);
-        text('NHÂN VIÊN', w / 2, -77, 7, '#4a3366');
-      });
-    }
-  });
 
   function bakeItems() {
     W.items.forEach((it) => {
@@ -145,7 +98,7 @@
       const c = cv.getContext('2d');
       c.setTransform(B, 0, 0, B, -x0 * B, -y0 * B);
       R.set(c);
-      R.withShift(it.shift ? it.shift[0] : 0, it.shift ? it.shift[1] : 0, () => it.draw());
+      it.draw();
       it.cv = cv; it.bx = x0; it.by = y0; it.bw = x1 - x0; it.bh = y1 - y0;
     });
   }
@@ -221,23 +174,17 @@
   }
 
   function floorDecor() {
-    // office carpet, at the back behind the staff door
-    planeF(7.4, 11.35, 0, () => {
-      rect(0, 0, 4.4, 2.2, '#3c4a8a'); rect(0.08, 0.08, 4.24, 2.04, 'none', '#ff7ab8', 0.04); rect(0.2, 0.2, 4.0, 1.8, 'none', '#7ee8ff', 0.02);
+    // office carpet
+    planeF(1.0, 1.7, 0, () => {
+      rect(0, 0, 3.8, 3.0, '#3c4a8a'); rect(0.08, 0.08, 3.64, 2.84, 'none', '#ff7ab8', 0.04); rect(0.2, 0.2, 3.4, 2.6, 'none', '#7ee8ff', 0.02);
       R.ctx.fillStyle = 'rgba(255,255,255,.08)';
-      for (let i = 0; i < 6; i++) for (let j = 0; j < 3; j++) { R.ctx.beginPath(); R.ctx.arc(0.45 + i * 0.68, 0.4 + j * 0.65, 0.07, 0, 7); R.ctx.fill(); }
+      for (let i = 0; i < 6; i++) for (let j = 0; j < 4; j++) { R.ctx.beginPath(); R.ctx.arc(0.45 + i * 0.62, 0.45 + j * 0.7, 0.07, 0, 7); R.ctx.fill(); }
     });
-    // sales runner in front of the counter
-    planeF(8.3, 4.7, 0, () => {
-      rect(0, 0, 4.2, 1.4, '#8a3a5c'); rect(0.06, 0.06, 4.08, 1.28, 'none', '#ffd36b', 0.035);
-      for (let i = 0; i < 7; i++) { R.ctx.fillStyle = i % 2 ? 'rgba(255,255,255,.1)' : 'rgba(0,0,0,.12)'; R.ctx.fillRect(0.2 + i * 0.55, 0.16, 0.28, 1.08); }
+    // sales runner
+    planeF(9.4, 4.9, 0, () => {
+      rect(0, 0, 5.2, 1.7, '#8a3a5c'); rect(0.06, 0.06, 5.08, 1.58, 'none', '#ffd36b', 0.035);
+      for (let i = 0; i < 9; i++) { R.ctx.fillStyle = i % 2 ? 'rgba(255,255,255,.1)' : 'rgba(0,0,0,.12)'; R.ctx.fillRect(0.2 + i * 0.55, 0.2, 0.3, 1.3); }
     });
-    // aisle LEDs from the door toward the counter
-    planeF(13.05, 1.35, 0.5, () => {
-      rect(0, 0, 0.16, 4.6, 'rgba(61,232,255,.7)');
-      rect(0.22, 0, 0.12, 4.6, 'rgba(255,77,166,.55)');
-    });
-    planeF(15.9, 1.7, 0, () => { rect(0, 0, 1.15, 1.05, 'rgba(255,77,166,.14)', 'rgba(61,232,255,.35)', 0.03); });
     // entrance mat
     planeF(12.9, 0.35, 0, () => { rect(0, 0, 1.6, 1.3, '#2a2147'); rect(0.06, 0.06, 1.48, 1.18, 'none', '#ff4da6', 0.03); });
     planeF(12.9, 0.35, 0, () => { R.ctx.save(); R.ctx.scale(0.02, 0.02); text('KURO', 40, 40, 20, '#ffd0ea'); R.ctx.restore(); });
@@ -248,15 +195,15 @@
         R.ctx.strokeStyle = 'rgba(255,255,255,.35)'; R.ctx.lineWidth = 0.02; R.ctx.stroke();
       });
     });
-    // cafe rug, in the tea corner beside the door
-    planeF(16.15, 3.9, 0, () => {
+    // cafe rug
+    planeF(9.7, 10.7, 0, () => {
       const C = R.ctx;
       const rings = [[2.0, '#e57f9f'], [1.82, '#fff0e6'], [1.64, '#f4b6c9'], [1.2, '#fff0e6'], [1.05, '#e88fae']];
       rings.forEach((r) => { C.beginPath(); C.arc(0, 0, r[0], 0, 7); C.fillStyle = r[1]; C.fill(); });
       for (let i = 0; i < 16; i++) { const a = i / 16 * 7; C.beginPath(); C.arc(Math.cos(a) * 1.73, Math.sin(a) * 1.73, 0.07, 0, 7); C.fillStyle = '#e57f9f'; C.fill(); }
     });
-    // repair mat (hazard border) under the bench
-    planeF(14.15, 6.2, 0, () => {
+    // repair mat (hazard border)
+    planeF(13.4, 10.5, 0, () => {
       const C = R.ctx;
       rect(0, 0, 4.6, 2.6, '#40585a');
       C.save(); C.beginPath(); C.rect(0, 0, 4.6, 2.6); C.rect(0.14, 0.14, 4.32, 2.32); C.clip('evenodd');
@@ -264,7 +211,7 @@
       C.restore();
     });
     // cat bed rug
-    planeF(12.4, 2.7, 0, () => { R.ctx.beginPath(); R.ctx.ellipse(0, 0, 0.8, 0.6, 0.3, 0, 7); R.ctx.fillStyle = '#7a63c2'; R.ctx.fill(); R.ctx.beginPath(); R.ctx.ellipse(0, 0, 0.55, 0.4, 0.3, 0, 7); R.ctx.fillStyle = '#9a86e0'; R.ctx.fill(); });
+    planeF(11.6, 9.6, 0, () => { R.ctx.beginPath(); R.ctx.ellipse(0, 0, 0.8, 0.6, 0.3, 0, 7); R.ctx.fillStyle = '#7a63c2'; R.ctx.fill(); R.ctx.beginPath(); R.ctx.ellipse(0, 0, 0.55, 0.4, 0.3, 0, 7); R.ctx.fillStyle = '#9a86e0'; R.ctx.fill(); });
   }
 
   function floorAO() {
@@ -393,7 +340,7 @@
   function wallDecor() {
     // ---- right wall decor
     // kanban whiteboard (office)
-    planeY(7.7, 12.75, 48, () => {
+    planeY(0.9, 0, 72, () => {
       const C = R.ctx, bw = 3.5 * 32, bh = 74;
       rect(-4, -bh - 4, bw + 8, bh + 8, '#c9cfdc', R.OUT, 1);
       rect(-2, -bh - 2, bw + 4, bh + 4, '#8d98ad');
@@ -417,14 +364,23 @@
     });
     // ---- left wall decor (x = 0 plane, local x = (14 - y)*32)
     const LX = (y) => (G.ROWS - y) * 32;
-    // hero neon — same span as the 7eff265 banner (5.6 tiles, tall board on the upper wall)
+    // neon sign board
     planeX(G.ROWS, 0, 0, () => {
       const x = LX(7.2), w = 5.6 * 32;
-      rect(x - 6, -WH + 2, w + 12, 56, '#120c24', '#05030d', 2);
-      rect(x - 2, -WH + 6, w + 4, 48, null, 'rgba(255,77,166,.55)', 1.6);
-      [[x - 3, -WH + 5], [x + w + 3, -WH + 5], [x - 3, -WH + 54], [x + w + 3, -WH + 54]].forEach((p) => circ(p[0], p[1], 1.8, '#8d98ad'));
+      rect(x - 6, -WH + 14, w + 12, 56, '#120c24', '#05030d', 2);
+      rect(x - 2, -WH + 18, w + 4, 48, null, 'rgba(255,77,166,.5)', 1.5);
+      // mounting bolts
+      [[x - 3, -WH + 17], [x + w + 3, -WH + 17], [x - 3, -WH + 63], [x + w + 3, -WH + 63]].forEach((p) => circ(p[0], p[1], 1.6, '#8d98ad'));
     });
-    // staff door stands at the back office, facing the aisle (drawn as an item)
+    // staff door
+    planeX(G.ROWS, 0, 0, () => {
+      const x = LX(6.1), w = 1.4 * 32;
+      rect(x - 5, -112, w + 10, 112, '#241a3d', R.OUT, 1);
+      rect(x, -108, w, 108, '#5a3d86');
+      rect(x + 5, -100, w - 10, 40, '#6e4fa0', 'rgba(0,0,0,.3)', 1); rect(x + 5, -52, w - 10, 40, '#6e4fa0', 'rgba(0,0,0,.3)', 1);
+      circ(x + 6, -50, 2.4, '#ffd36b', '#241a3d', 1);
+      rect(x + 8, -131, w - 16, 12, '#f4ecff', R.OUT, 1); text('NHÂN VIÊN', x + w / 2, -122, 7, '#4a3366');
+    });
     // framed art above office bookshelf
     planeX(G.ROWS, 0, 108, () => {
       [[3.6, 34, 28, '#7cc89a'], [2.4, 26, 26, '#ffb3d1']].forEach((f, i) => {
@@ -434,18 +390,18 @@
         circ(x + f[1] * 0.8, -f[2] * 0.78, 3.4, '#ffb347');
       });
     });
-    // studio posters: one even row, low on the wall, clear of the neon and the drawer cabinet
+    // studio posters + LED strips
     planeX(G.ROWS, 0, PLAT_Z, () => {
       const C = R.ctx;
-      const posters = [[9.55, 1.3, '#ff4da6', '#3b1d7a', 'MV'], [11.35, 1.3, '#3de8ff', '#12285c', '雪'], [13.15, 1.3, '#ffd36b', '#4a1d5a', 'クロ']];
-      posters.forEach((p) => {
-        const x = LX(p[0]), w = p[1] * 32;
-        rect(x - 3, -108, w + 6, 46, '#1a1028', R.OUT, 1.2);
-        rect(x - 1, -106, w + 2, 42, '#0e0a20');
-        const g = C.createLinearGradient(0, -104, 0, -66); g.addColorStop(0, p[3]); g.addColorStop(1, p[2]);
-        rect(x, -104, w, 38, g);
-        circ(x + w / 2, -90, 7, 'rgba(255,255,255,.92)');
-        text(p[4], x + w / 2, -72, 11, '#fff', { stroke: 'rgba(0,0,0,.55)', strokeW: 3 });
+      const posters = [[9.3, 1.5, '#ff4da6', '#3b1d7a', 'MV'], [11.5, 1.5, '#3de8ff', '#12285c', '雪'], [13.5, 1.4, '#ffd36b', '#4a1d5a', 'クロ']];
+      posters.forEach((p, i) => {
+        const x = LX(p[0]), w = p[1] * 32, h = 62;
+        rect(x - 2, -h - 74, w + 4, h + 4, '#0e0a20', R.OUT, 1);
+        const g = C.createLinearGradient(0, -h - 70, 0, -70); g.addColorStop(0, p[3]); g.addColorStop(1, p[2]);
+        rect(x, -h - 72, w, h, g);
+        circ(x + w / 2, -h - 72 + 22, 10, 'rgba(255,255,255,.9)');
+        C.fillStyle = 'rgba(10,5,40,.8)'; C.beginPath(); C.moveTo(x, -72); C.lineTo(x + w * 0.3, -h - 72 + 38); C.lineTo(x + w * 0.55, -72 - 14); C.lineTo(x + w * 0.8, -h - 72 + 42); C.lineTo(x + w, -72); C.fill();
+        text(p[4], x + w / 2, -80, 13, '#fff', { stroke: 'rgba(0,0,0,.5)', strokeW: 3 });
       });
     });
     // clock face (static)
@@ -663,25 +619,14 @@
   const pendants = [];
   function ceiling() {
     const z = WH - 16;
-    // Beams stay off every sign, door, and window. The back cross beam used to
-    // start on the left wall and cut the staff door; the right beam used to run
-    // through the storefront window.
-    W.CEILING_BEAMS = [
-      { id: 'beam-y-a', x: 4.85, y: 1.2, w: 0.34, d: 5.4 },
-      { id: 'beam-y-b', x: 6.5, y: 1.25, w: 0.34, d: 4.8 },
-      { id: 'beam-y-c', x: 14.6, y: 11.05, w: 0.34, d: 2.6 },
-      { id: 'beam-x-front', x: 2.4, y: 3.15, w: 5.6, d: 0.34 },
-      { id: 'beam-x-mid', x: 1.6, y: 7.62, w: 6.2, d: 0.34 },
-      { id: 'beam-x-back', x: 3.6, y: 13.35, w: 5.2, d: 0.34 }
-    ];
     W.CEILING_BEAMS.forEach((b) => {
       b.h = 10; b.z = z;
-      box({ x: b.x, y: b.y, w: b.w, d: b.d, h: b.h, z: b.z, c: '#4a3a30', top: '#6a5240' });
+      box({ x: b.x, y: b.y, w: b.w, d: b.d, h: b.h, z, c: '#4a3a30', top: '#6a5240' });
     });
     // cross hangers
-    pendants.push({ x: 4.9, y: 6.4, col: '#ffb86a', len: 26 }, { x: 8.0, y: 4.0, col: '#ff8fd0', len: 34 }, { x: 11.4, y: 6.2, col: '#7ee8ff', len: 30 }, { x: 4.6, y: 3.0, col: '#ffd98a', len: 30 }, { x: 10.0, y: 9.0, col: '#ff7ab8', len: 36 });
-    // hanging plants
-    W.hangPlants = [{ x: 8.0, y: 1.4, len: 24 }, { x: 13.6, y: 1.0, len: 26 }, { x: 2.6, y: 1.2, len: 24 }];
+    pendants.push({ x: 2.6, y: 4.6, col: '#ffb86a', len: 26 }, { x: 7.14, y: 4.0, col: '#ff8fd0', len: 34 }, { x: 13.94, y: 3.6, col: '#7ee8ff', len: 30 }, { x: 4.6, y: 1.54, col: '#ffd98a', len: 30 }, { x: 10.0, y: 9.0, col: '#ff7ab8', len: 36 });
+    // hanging plants stay on the beams that moved
+    W.hangPlants = [{ x: 7.14, y: 3.8, len: 24 }, { x: 13.94, y: 1.0, len: 26 }, { x: 2.6, y: 1.2, len: 24 }];
   }
   function drawCeilingDyn(t, env) {
     const C = R.ctx, zt = WH - 16;
@@ -782,8 +727,7 @@
       if (it.show && !it.show()) continue;
       ctx.drawImage(it.cv, it.bx, it.by, it.bw, it.bh);
       const dy = it.dyns || [];
-      const sh = it.shift || [0, 0];
-      for (let k = 0; k < dy.length; k++) { ctx.save(); R.withShift(sh[0], sh[1], () => dy[k](env.t, env)); ctx.restore(); }
+      for (let k = 0; k < dy.length; k++) { ctx.save(); dy[k](env.t, env); ctx.restore(); }
     }
     ctx.drawImage(ceilCv, 0, 0, G.W, G.H);
     ctx.save(); drawCeilingDyn(env.t, env); ctx.restore();
@@ -809,8 +753,7 @@
       const it = o[i];
       if (view && (it.bx > view.x1 || it.bx + it.bw < view.x0 || it.by > view.y1 || it.by + it.bh < view.y0)) continue;
       if (it.show && !it.show()) continue;
-      const sh = it.shift || [0, 0];
-      for (let k = 0; k < it.emits.length; k++) { ctx.save(); R.withShift(sh[0], sh[1], () => it.emits[k](env.t, env)); ctx.restore(); }
+      for (let k = 0; k < it.emits.length; k++) { ctx.save(); it.emits[k](env.t, env); ctx.restore(); }
     }
     ceilingEmit(env.t, env);
     actors.forEach((a) => { if (a.emit) a.emit(ctx, env); });

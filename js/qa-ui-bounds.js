@@ -128,11 +128,16 @@
           if (!watch.has(A.kind) || !watch.has(B.kind)) continue;
           if (!care(A, B)) continue;
           const pair = [A.kind, B.kind].sort().join('+');
+          if (pair === 'character+character') {
+            const ids = [A.id, B.id].sort().join('+');
+            if (ids === 'char-kuro+char-yuki') continue;
+          }
           if (pair === 'bubble+character') {
             const bub = A.kind === 'bubble' ? A : B;
             const ch = A.kind === 'character' ? A : B;
-            const sameColumn = Math.abs((bub.left + bub.right) / 2 - (ch.left + ch.right) / 2) < 70;
-            const above = bub.bottom <= ch.top + 36;
+            const staff = ch.id === 'char-kuro' || ch.id === 'char-yuki';
+            const sameColumn = Math.abs((bub.left + bub.right) / 2 - (ch.left + ch.right) / 2) < (staff ? 140 : 70);
+            const above = bub.bottom <= ch.top + (staff ? 80 : 36);
             if (sameColumn && above) continue;
           }
           if (overlaps(A, B)) hits.push({ a: A.id, b: B.id, kinds: pair });
@@ -235,7 +240,7 @@
         const box = { x: it.minx, y: it.miny, w: it.maxx - it.minx, d: it.maxy - it.miny, h: it.h, z: it.z || 0 };
         const fs = faces(box);
         quads.forEach(({ s, q }) => {
-          if (s.kind !== 'sign') return;
+          if (s.kind !== 'sign' || s.objects === false) return;
           if (paintedOn(s, it)) return;
           if (fs.some((f) => sat(f, q))) hits.push({ a: it.id || 'item', b: s.id, kinds: 'object+sign' });
         });

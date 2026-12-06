@@ -16,17 +16,13 @@
   const rnd = (a) => a[Math.floor(Math.random() * a.length)];
 
   /* ================= devices (add more here) ================= */
-  const itemBox = (id) => {
-    const it = window.KuroWorld.items.find((i) => i.id === id);
-    return it ? { minx: it.minx, miny: it.miny, maxx: it.maxx, maxy: it.maxy, h: it.h } : null;
-  };
   const DEVICES = [
-    { id: 'jukebox', label: 'Máy phát nhạc', box: itemBox('jukebox'), open: openMusic },
-    { id: 'tv', label: 'TV sản phẩm', box: itemBox('tv-stand'), open: openTv },
-    { id: 'bench', label: 'Bàn sửa chữa', box: itemBox('bench'), open: openTickets },
-    { id: 'counter', label: 'Quầy thu ngân', box: itemBox('counter'), open: openPromos },
-    { id: 'sale', label: 'Biển khuyến mãi', box: itemBox('standee'), open: openPromos },
-    { id: 'umbrella', label: 'Bật/tắt mưa', box: itemBox('umbrella-stand'), act: toggleRain }
+    { id: 'jukebox', label: 'Máy phát nhạc', box: { minx: 8.3, miny: 12.7, maxx: 9.15, maxy: 13.4, h: 82 }, open: openMusic },
+    { id: 'tv', label: 'TV sản phẩm', box: { minx: 7.2, miny: 6.5, maxx: 8.9, maxy: 7.05, h: 68 }, open: openTv },
+    { id: 'bench', label: 'Bàn sửa chữa', box: { minx: 13.7, miny: 8.9, maxx: 17.6, maxy: 10.3, h: 80 }, open: openTickets },
+    { id: 'counter', label: 'Quầy thu ngân', box: { minx: 10.1, miny: 3.3, maxx: 14.3, maxy: 4.5, h: 74 }, open: openPromos },
+    { id: 'sale', label: 'Biển khuyến mãi', box: { minx: 8.9, miny: 5.5, maxx: 9.5, maxy: 6.0, h: 100 }, open: openPromos },
+    { id: 'umbrella', label: 'Bật/tắt mưa', box: { minx: 14.58, miny: 0.15, maxx: 15.08, maxy: 0.7, h: 50 }, act: toggleRain }
   ];
 
   /* ---------- geometry ---------- */

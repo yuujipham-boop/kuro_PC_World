@@ -7,7 +7,7 @@
   const { rnd, pick } = KG;
   const h = (tag, cls, text, parent) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; if (parent) parent.appendChild(n); return n; };
 
-  const QUEUE = [[9.0, 5.35], [10.3, 5.3], [11.6, 5.35], [9.5, 4.65], [11.0, 4.6], [12.15, 4.85], [8.55, 4.7], [12.0, 5.55]];
+  const QUEUE = [[12.4, 5.5], [13.7, 5.5], [11.1, 5.5], [15.0, 5.6], [12.7, 6.75], [14.1, 6.75], [10.9, 6.8], [15.6, 6.9]];
   const MOCHI_AT = [12.3, 2.35];
   let uid = 1;
 

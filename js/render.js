@@ -5,16 +5,7 @@
   const G = { TW: 32, TH: 16, OX: 470, OY: 185, COLS: 18, ROWS: 14, WH: 176, SLAB: 16, W: 1070, H: 720 };
   let C = null;
 
-  let shiftX = 0, shiftY = 0;
-  const P = (x, y, z) => {
-    x += shiftX; y += shiftY;
-    return [G.OX + (x - y) * G.TW, G.OY + (x + y) * G.TH - (z || 0)];
-  };
-  function withShift(dx, dy, fn) {
-    const px = shiftX, py = shiftY;
-    shiftX = dx || 0; shiftY = dy || 0;
-    try { return fn(); } finally { shiftX = px; shiftY = py; }
-  }
+  const P = (x, y, z) => [G.OX + (x - y) * G.TW, G.OY + (x + y) * G.TH - (z || 0)];
 
   /* ---------- colour helpers ---------- */
   const cache = {};
@@ -116,20 +107,13 @@
   }
   function text(str, x, y, size, fill, opt) {
     opt = opt || {};
-    const px = opt.snap !== false;
-    const tx = px ? Math.round(x * 2) / 2 : x;
-    const ty = px ? Math.round(y * 2) / 2 : y;
-    const smooth = opt.smooth != null ? opt.smooth : size >= 15;
-    const prev = C.imageSmoothingEnabled;
-    if (!smooth) C.imageSmoothingEnabled = false;
-    C.font = (opt.style || '') + ' ' + (opt.weight || 700) + ' ' + size + 'px ' + (opt.family || '"Segoe UI",system-ui,"Trebuchet MS",Arial,sans-serif');
+    C.font = (opt.style || '') + ' ' + (opt.weight || 700) + ' ' + size + 'px ' + (opt.family || '"Trebuchet MS","Segoe UI",system-ui,Arial,sans-serif');
     C.textAlign = opt.align || 'center';
     C.textBaseline = opt.base || 'alphabetic';
     if (opt.spacing && 'letterSpacing' in C) C.letterSpacing = opt.spacing + 'px';
-    if (opt.stroke) { C.lineWidth = opt.strokeW || 2; C.strokeStyle = opt.stroke; C.lineJoin = 'round'; C.miterLimit = 2; C.strokeText(str, tx, ty); }
-    C.fillStyle = fill; C.fillText(str, tx, ty);
+    if (opt.stroke) { C.lineWidth = opt.strokeW || 2; C.strokeStyle = opt.stroke; C.lineJoin = 'round'; C.strokeText(str, x, y); }
+    C.fillStyle = fill; C.fillText(str, x, y);
     if (opt.spacing && 'letterSpacing' in C) C.letterSpacing = '0px';
-    C.imageSmoothingEnabled = prev;
   }
 
   /* ---------- lighting helpers ---------- */
@@ -181,7 +165,7 @@
   }
 
   window.KuroR = {
-    G, P, withShift, set(c) { C = c; }, get ctx() { return C; },
+    G, P, set(c) { C = c; }, get ctx() { return C; },
     shade, mix, rgba, hsl, rnd, reseed, parse,
     path, poly, line, ell, rr, box, faceY, faceX, quad,
     planeY, planeX, planeF, rect, circ, text,

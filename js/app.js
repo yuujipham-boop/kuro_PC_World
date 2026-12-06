@@ -56,7 +56,7 @@
   const dprNow = Math.min(2, window.devicePixelRatio || 1);
   const wr0 = $('stageWrap').getBoundingClientRect();
   const effScale = Math.max(wr0.width < 700 ? Math.max(wr0.width / G.W * 2.0, wr0.height / G.H) : Math.min(wr0.width / G.W, wr0.height / G.H), 0.3) * dprNow;
-  const bake = Math.max(1.5, Math.min(2, Math.round(effScale * 1.65 * 4) / 4));
+  const bake = Math.max(1.25, Math.min(2, Math.round(effScale * 1.5 * 4) / 4));
   W.build(bake);
   const buildMs = Math.round(performance.now() - t0);
 
@@ -371,29 +371,23 @@
     ch.update(dt, vx, vy, moved);
   }
 
-  const LABEL_DY = { office: -10, sales: -12, studio: 12, repair: -16, cafe: 8 };
   function drawLabels(ctx) {
     const fs = Math.max(9, Math.min(15, 11 / scale));
-    const dprSnap = scale * dpr;
     ctx.save();
-    ctx.imageSmoothingEnabled = true;
-    ctx.font = '800 ' + fs + 'px "Segoe UI", "Trebuchet MS", Arial, sans-serif';
+    ctx.font = '800 ' + fs + 'px "Trebuchet MS", "Segoe UI", Arial, sans-serif';
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ZONES.forEach((z) => {
       const L = W.ZONE_LABELS[z]; if (!L) return;
       const p = R.P(L.at[0], L.at[1], W.zAt(L.at[0], L.at[1]));
-      const dy = LABEL_DY[z] || 0;
-      const px = Math.round((p[0] + dy * 0.02) * dprSnap) / dprSnap;
-      const py = Math.round((p[1] + dy) * dprSnap) / dprSnap;
       const label = ZONE_VN[z], tw = ctx.measureText(label).width + fs * 1.2, th = fs * 1.6;
       const on = labelOcc[z];
       ctx.globalAlpha = on ? 1 : 0.78;
       ctx.fillStyle = on ? 'rgba(255,77,166,.9)' : 'rgba(26,14,56,.72)';
       ctx.beginPath();
-      if (ctx.roundRect) ctx.roundRect(px - tw / 2, py - th / 2, tw, th, th / 2); else ctx.rect(px - tw / 2, py - th / 2, tw, th);
+      if (ctx.roundRect) ctx.roundRect(p[0] - tw / 2, p[1] - th / 2, tw, th, th / 2); else ctx.rect(p[0] - tw / 2, p[1] - th / 2, tw, th);
       ctx.fill();
-      ctx.strokeStyle = on ? '#ffd0ea' : 'rgba(255,255,255,.35)'; ctx.lineWidth = Math.max(1, 1.2 / scale); ctx.stroke();
-      ctx.fillStyle = '#fff'; ctx.fillText(label, px, py + 0.5);
+      ctx.strokeStyle = on ? '#ffd0ea' : 'rgba(255,255,255,.35)'; ctx.lineWidth = 1 / scale * 1.2; ctx.stroke();
+      ctx.fillStyle = '#fff'; ctx.fillText(label, p[0], p[1] + 0.5);
     });
     ctx.restore();
   }
@@ -470,65 +464,104 @@
     });
     const half = (o) => o.ch.bw / 2;
     items.forEach((o) => { o.left = Math.max(half(o) + 4, Math.min(cw - half(o) - 4, o.ax)); });
-    const labelBoxes = ZONES.map((z) => {
-      const L = W.ZONE_LABELS[z];
-      if (!L) return null;
-      const p = R.P(L.at[0], L.at[1], W.zAt(L.at[0], L.at[1]));
-      const dy = LABEL_DY[z] || 0;
-      const fs = Math.max(9, Math.min(15, 11 / scale));
-      const mctx = document.getElementById('world').getContext('2d');
-      mctx.font = '800 ' + fs + 'px "Segoe UI", "Trebuchet MS", Arial, sans-serif';
-      const tw = mctx.measureText(ZONE_VN[z]).width + fs * 1.2;
-      const th = fs * 1.6;
-      const px = p[0] * scale + camTx, py = (p[1] + dy) * scale + camTy;
-      return { left: px - tw / 2, top: py - th / 2, right: px + tw / 2, bottom: py + th / 2 };
-    }).filter(Boolean);
-    W.items.forEach((it) => {
-      if (!it.id) return;
-      const tall = it.id.includes('standee') ? 96 : it.id.includes('holo') ? 82 : 0;
-      if (!tall) return;
-      const p = R.P((it.minx + it.maxx) / 2, (it.miny + it.maxy) / 2, 0);
-      const px = p[0] * scale + camTx, py = p[1] * scale + camTy;
-      const hw = (it.id.includes('holo') ? 32 : 20) * scale;
-      labelBoxes.push({ left: px - hw, top: py - tall * scale, right: px + hw, bottom: py + 6 * scale });
-    });
     items.sort((a, b) => a.left - b.left);
     for (let i = 1; i < items.length; i++) {
       const A = items[i - 1], B = items[i];
-      const ox = (half(A) + half(B) + 14) - (B.left - A.left);
-      const oy = Math.abs(A.bottom - B.bottom) < Math.max(A.ch.bh, B.ch.bh) + 8;
+      const ox = (half(A) + half(B) + 4) - (B.left - A.left);
+      const oy = Math.abs(A.bottom - B.bottom) < Math.max(A.ch.bh, B.ch.bh) + 4;
       if (ox > 0 && oy) {
         const sh = ox / 2;
         A.left = Math.max(half(A) + 4, A.left - sh);
         B.left = Math.min(cw - half(B) - 4, B.left + sh);
-        if ((half(A) + half(B) + 14) - (B.left - A.left) > 0) {
+        if ((half(A) + half(B) + 4) - (B.left - A.left) > 0) {
           const hi = A.bottom <= B.bottom ? A : B, lo = hi === A ? B : A;
           hi.bottom = lo.bottom - lo.ch.bh - 10;
         }
       }
     }
+    function screenBox(minx, miny, maxx, maxy, z0, z1, extra) {
+      let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+      [z0, z1].forEach((z) => {
+        [[minx, miny], [maxx, miny], [maxx, maxy], [minx, maxy]].forEach(([x, y]) => {
+          const p = R.P(x, y, z);
+          if (p[0] < x0) x0 = p[0]; if (p[1] < y0) y0 = p[1];
+          if (p[0] > x1) x1 = p[0]; if (p[1] > y1) y1 = p[1];
+        });
+      });
+      const left = x0 * scale + camTx, right = x1 * scale + camTx;
+      let top = y0 * scale + camTy; const bottom = y1 * scale + camTy + 10;
+      if (extra) top -= extra * scale;
+      return { left, right, top, bottom };
+    }
+    function brect(o) {
+      return { left: o.left - o.ch.bw / 2, right: o.left + o.ch.bw / 2, top: o.bottom - o.ch.bh, bottom: o.bottom };
+    }
+    function overlaps(a, b) {
+      return a.right + 4 > b.left && b.right + 4 > a.left && a.bottom + 4 > b.top && b.bottom + 4 > a.top;
+    }
+    const blocks = [];
+    W.items.forEach((it) => {
+      if (it.id && it.id.indexOf('standee') >= 0) blocks.push(screenBox(it.minx, it.miny, it.maxx, it.maxy, 0, 8, 92));
+      if (it.id && it.id.indexOf('holo') >= 0) blocks.push(screenBox(it.minx, it.miny, it.maxx, it.maxy, 0, it.h || 90, 20));
+    });
+    const lfs = Math.max(9, Math.min(15, 11 / scale));
+    cx.save();
+    cx.font = '800 ' + lfs + 'px "Trebuchet MS", "Segoe UI", Arial, sans-serif';
+    ZONES.forEach((z) => {
+      const L = W.ZONE_LABELS[z]; if (!L) return;
+      const p = R.P(L.at[0], L.at[1], W.zAt(L.at[0], L.at[1]));
+      const tw = cx.measureText(ZONE_VN[z]).width + lfs * 1.2, th = lfs * 1.6;
+      const px = p[0] * scale + camTx, py = p[1] * scale + camTy;
+      blocks.push({ left: px - tw / 2, right: px + tw / 2, top: py - th / 2, bottom: py + th / 2 });
+    });
+    cx.restore();
+    const stage = canvas.getBoundingClientRect();
+    document.querySelectorAll('#gtoasts .gtoast, #bubbles .toast').forEach((el) => {
+      const r = el.getBoundingClientRect();
+      if (r.width < 2) return;
+      blocks.push({ left: r.left - stage.left, top: r.top - stage.top, right: r.right - stage.left, bottom: r.bottom - stage.top });
+    });
+    const hw = 360 * 0.205 * 0.32, topH = 478 * 0.205 * 0.92;
+    function charRect(ch) {
+      if (!ch.px) return null;
+      const left = (ch.px[0] - hw) * scale + camTx, right = (ch.px[0] + hw) * scale + camTx;
+      const top = (ch.px[1] - topH) * scale + camTy, bottom = (ch.px[1] + 2) * scale + camTy;
+      return { left, right, top, bottom };
+    }
+    function blocked(o, r) {
+      if (blocks.some((b) => overlaps(r, b))) return true;
+      if (items.some((q) => q !== o && overlaps(r, brect(q)))) return true;
+      return order.some((key) => {
+        const ch = chars[key], cr = charRect(ch);
+        if (!cr || !overlaps(r, cr)) return false;
+        const staff = ch.key === 'kuro' || ch.key === 'yuki';
+        const col = (ch === o.ch || staff) ? 140 : 70;
+        const slack = (ch === o.ch || staff) ? 64 : 36;
+        const same = Math.abs((r.left + r.right) / 2 - (cr.left + cr.right) / 2) < col;
+        if (same && r.bottom <= cr.top + slack) return false;
+        return true;
+      });
+    }
+    for (let pass = 0; pass < 2; pass++) {
+      items.forEach((o) => {
+        if (!blocked(o, brect(o))) return;
+        let best = null, bestD = 1e9;
+        for (let dy = -56; dy <= 20; dy += 4) {
+          for (let dx = -36; dx <= 36; dx += 4) {
+            if (!dx && !dy) continue;
+            const left = Math.max(o.ch.bw / 2 + 4, Math.min(cw - o.ch.bw / 2 - 4, o.left + dx));
+            const bottom = Math.max(o.ch.bh + 4, Math.min(chh - 4, o.bottom + dy));
+            const trial = { left: left - o.ch.bw / 2, right: left + o.ch.bw / 2, top: bottom - o.ch.bh, bottom };
+            if (blocked(o, trial)) continue;
+            const d = dx * dx + dy * dy;
+            if (d < bestD) { bestD = d; best = { left, bottom }; }
+          }
+        }
+        if (best) { o.left = best.left; o.bottom = best.bottom; }
+      });
+    }
     items.forEach((o) => {
-      let bottom = Math.max(o.ch.bh + 4, Math.min(chh - 4, o.bottom));
-      const hitsLabel = () => {
-        const left = o.left - o.ch.bw / 2, right = left + o.ch.bw, top = bottom - o.ch.bh;
-        return labelBoxes.some((b) => !(right <= b.left || b.right <= left || bottom <= b.top || b.bottom <= top));
-      };
-      const startBottom = bottom, startLeft = o.left;
-      let guard = 0;
-      while (hitsLabel() && guard < 8) { bottom -= 14; guard++; }
-      bottom = Math.max(o.ch.bh + 4, Math.min(chh - 4, bottom));
-      if (hitsLabel()) {
-        bottom = startBottom;
-        o.left = startLeft;
-        guard = 0;
-        while (hitsLabel() && guard < 14) { o.left = Math.min(cw - half(o) - 4, o.left + 16); guard++; }
-      }
-      if (hitsLabel()) {
-        bottom = startBottom;
-        o.left = startLeft;
-        guard = 0;
-        while (hitsLabel() && guard < 14) { o.left = Math.max(half(o) + 4, o.left - 16); guard++; }
-      }
+      const bottom = Math.max(o.ch.bh + 4, Math.min(chh - 4, o.bottom));
       o.ch.bubble.style.transform = 'translate(' + (o.left - o.ch.bw / 2).toFixed(1) + 'px,' + (bottom - o.ch.bh).toFixed(1) + 'px)';
       o.ch.bubble.style.setProperty('--tail', Math.max(-o.ch.bw / 2 + 12, Math.min(o.ch.bw / 2 - 12, o.ax - o.left)).toFixed(1) + 'px');
     });
@@ -932,7 +965,7 @@
   if (KG.seasons) KG.seasons.refresh();
   requestAnimationFrame(frame);
   function qaMeta() {
-    return { ZONES, ZONE_VN, LABEL_DY };
+    return { ZONES, ZONE_VN, LABEL_DY: {} };
   }
   function collectUiBounds() {
     const canvas = document.getElementById('world');
@@ -948,7 +981,6 @@
   window.__kuro = {
     KG, bake, chars, cat, env, W, buildMs, get data() { return data; }, get fps() { return fps.v; }, get lowFx() { return lowFx; }, get cost() { return frameEma; }, poll, setZoom(v) { zoomOn = v; fit(); }, zoomAt, panBy, resetView, get manual() { return manual; }, get homeS() { return homeS; }, say,
     get cam() { return { scale, camX, camY, camTx, camTy }; }, setCam(x, y, s) { camX = x; camY = y; if (s) scale = s; clampCam(); },
-    collectUiBounds, assertNoUiOverlaps, qaMeta,
-    placeBubbles
+    collectUiBounds, assertNoUiOverlaps, qaMeta, placeBubbles
   };
 })();
