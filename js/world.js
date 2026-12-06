@@ -39,11 +39,11 @@
     sales: { stand: [[11.2, 2.3], [13.2, 2.3]] },
     studio: { stand: [[2.7, 9.6], [2.7, 11.6]] },
     repair: { stand: [[15.0, 11.0], [16.6, 11.0]] },
-    cafe: { stand: [[8.5, 12.5], [12.6, 11.2]], sitBy: { kuro: [8.15, 9.75], yuki: [12.3, 10.6] }, sit: [[8.15, 9.75], [12.3, 10.6]] }
+    cafe: { stand: [[7.6, 12.35], [13.15, 10.9]], sitBy: { kuro: [7.55, 11.55], yuki: [13.2, 10.15] }, sit: [[7.55, 11.55], [13.2, 10.15]] }
   };
   W.SPAWN = [13.7, 1.0];
   W.ZONE_LABELS = {
-    office: { at: [2.4, 4.6] }, sales: { at: [11.25, 7.2] }, studio: { at: [3.0, 13.2] },
+    office: { at: [2.4, 4.6] }, sales: { at: [11.45, 6.15] }, studio: { at: [3.0, 13.2] },
     repair: { at: [15.6, 13.2] }, cafe: { at: [9.6, 13.4] }
   };
   /* Measured plates of the 7eff265 signs. Drawing is unchanged; the overlap test reads these. */

@@ -35,14 +35,14 @@
       });
 
       const out = [];
-      const add = (id, kind, minx, miny, maxx, maxy, z0, z1, extraH) => {
+      const add = (id, kind, minx, miny, maxx, maxy, z0, z1, extraH, bottomPad) => {
         const fp = worldFootprint(minx, miny, maxx, maxy, z0, z1);
         const tl = toClient(fp.x0, fp.y0);
         const br = toClient(fp.x1, fp.y1);
         const left = Math.min(tl.left, br.left);
         const right = Math.max(tl.left, br.left);
         let top = Math.min(tl.top, br.top);
-        const bottom = Math.max(tl.top, br.top) + 10;
+        const bottom = Math.max(tl.top, br.top) + (bottomPad == null ? 10 : bottomPad);
         if (extraH) top -= extraH * scale;
         out.push({ id, kind, left, top, right, bottom, width: right - left, height: bottom - top });
       };
@@ -52,7 +52,7 @@
         if (!L) return;
         const p = R.P(L.at[0], L.at[1], W.zAt(L.at[0], L.at[1]));
         const dy = meta.LABEL_DY[z] || 0;
-        const fs = Math.max(9, Math.min(15, 11 / scale));
+        const fs = Math.max(9, Math.min(z === 'sales' && scale < 0.7 ? 10 : 15, 11 / scale));
         const label = meta.ZONE_VN[z];
         const m = canvas.getContext('2d');
         m.font = '800 ' + fs + 'px "Segoe UI", "Trebuchet MS", Arial, sans-serif';
@@ -80,7 +80,7 @@
 
       W.items.forEach((it) => {
         if (it.id && it.id.includes('standee')) {
-          add(it.id, 'standee', it.minx, it.miny, it.maxx, it.maxy, 0, 8, Math.max(20, (it.h || 70) - 8));
+          add(it.id, 'standee', it.minx, it.miny, it.maxx, it.maxy, 22, 60, 6, 2);
         }
         if (it.id && it.id.includes('holo')) {
           add(it.id, 'holo', it.minx, it.miny, it.maxx, it.maxy, 0, it.h || 90, 20);

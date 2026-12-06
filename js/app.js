@@ -372,12 +372,12 @@
   }
 
   function drawLabels(ctx) {
-    const fs = Math.max(9, Math.min(15, 11 / scale));
     ctx.save();
-    ctx.font = '800 ' + fs + 'px "Trebuchet MS", "Segoe UI", Arial, sans-serif';
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ZONES.forEach((z) => {
       const L = W.ZONE_LABELS[z]; if (!L) return;
+      const fs = Math.max(9, Math.min(z === 'sales' && scale < 0.7 ? 10 : 15, 11 / scale));
+      ctx.font = '800 ' + fs + 'px "Trebuchet MS", "Segoe UI", Arial, sans-serif';
       const p = R.P(L.at[0], L.at[1], W.zAt(L.at[0], L.at[1]));
       const label = ZONE_VN[z], tw = ctx.measureText(label).width + fs * 1.2, th = fs * 1.6;
       const on = labelOcc[z];
@@ -501,11 +501,10 @@
     }
     const blocks = [];
     (W.SHOP_SIGNS || []).forEach((s) => {
-      if (s.id !== 'sign-kuro-wall' && s.id !== 'sign-staff-door') return;
       blocks.push(screenBox(s.minx, s.miny, s.maxx, s.maxy, s.z0 || 0, s.z1 || 80, 0));
     });
     W.items.forEach((it) => {
-      if (it.id && it.id.indexOf('standee') >= 0) blocks.push(screenBox(it.minx, it.miny, it.maxx, it.maxy, 0, 8, Math.max(20, (it.h || 70) - 8)));
+      if (it.id && it.id.indexOf('standee') >= 0) blocks.push(screenBox(it.minx, it.miny, it.maxx, it.maxy, 22, 60, 6));
       if (it.id && it.id.indexOf('holo') >= 0) blocks.push(screenBox(it.minx, it.miny, it.maxx, it.maxy, 0, it.h || 90, 20));
       if (it.id === 'tv-stand') {
         const tv = screenBox(7.29, 6.82, 8.81, 6.82, 29.6, 58.6, 8);
@@ -513,11 +512,11 @@
         blocks.push(tv);
       }
     });
-    const lfs = Math.max(9, Math.min(15, 11 / scale));
     cx.save();
-    cx.font = '800 ' + lfs + 'px "Trebuchet MS", "Segoe UI", Arial, sans-serif';
     ZONES.forEach((z) => {
       const L = W.ZONE_LABELS[z]; if (!L) return;
+      const lfs = Math.max(9, Math.min(z === 'sales' && scale < 0.7 ? 10 : 15, 11 / scale));
+      cx.font = '800 ' + lfs + 'px "Trebuchet MS", "Segoe UI", Arial, sans-serif';
       const p = R.P(L.at[0], L.at[1], W.zAt(L.at[0], L.at[1]));
       const tw = cx.measureText(ZONE_VN[z]).width + lfs * 1.2, th = lfs * 1.6;
       const px = p[0] * scale + camTx, py = p[1] * scale + camTy;
@@ -525,6 +524,15 @@
     });
     cx.restore();
     const stage = canvas.getBoundingClientRect();
+    const zoomBtn = document.getElementById('zoomBtn');
+    let buttonBlock = null;
+    if (zoomBtn) {
+      const zr = zoomBtn.getBoundingClientRect();
+      if (zr.width > 2 && zr.height > 2) {
+        buttonBlock = { left: zr.left - stage.left, top: zr.top - stage.top, right: zr.right - stage.left, bottom: zr.bottom - stage.top };
+        blocks.push(buttonBlock);
+      }
+    }
     document.querySelectorAll('#gtoasts .gtoast, #bubbles .toast').forEach((el) => {
       const r = el.getBoundingClientRect();
       if (r.width < 2) return;
@@ -555,8 +563,8 @@
       items.forEach((o) => {
         if (!blocked(o, brect(o))) return;
         let best = null, bestD = 1e9;
-        for (let dy = -120; dy <= 36; dy += 8) {
-          for (let dx = -110; dx <= 110; dx += 8) {
+        for (let dy = -160; dy <= 240; dy += 10) {
+          for (let dx = -170; dx <= 170; dx += 10) {
             if (!dx && !dy) continue;
             const left = Math.max(o.ch.bw / 2 + 4, Math.min(cw - o.ch.bw / 2 - 4, o.left + dx));
             const bottom = Math.max(o.ch.bh + 4, Math.min(chh - 4, o.bottom + dy));

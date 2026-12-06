@@ -301,9 +301,9 @@
   });
 
   W.add({
-    id: 'standee', minx: 9.0, miny: 4.75, maxx: 10.05, maxy: 5.2, h: 62, solid: true,
+    id: 'standee', minx: 8.95, miny: 6.45, maxx: 9.95, maxy: 6.88, h: 62, solid: true,
     draw() {
-      const x = 9.08, y = 4.78;
+      const x = 8.95, y = 6.48;
       box({ x: x + 0.18, y: y + 0.02, w: 0.55, d: 0.34, h: 2.4, c: '#2c2450', top: '#4a4274' });
       box({ x: x + 0.38, y: y + 0.12, w: 0.1, d: 0.1, h: 20, z: 2.4, c: '#d7dbe8' });
       planeY(x, y + 0.26, 22, () => {

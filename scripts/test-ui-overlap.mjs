@@ -44,6 +44,45 @@ async function runAtZoom(page, pct) {
   return page.evaluate(() => window.__kuro.assertNoUiOverlaps(2));
 }
 
+/** Resting spots, plus every zone's two stand slots. Sprites must not share pixels. */
+async function idleSprites(page) {
+  return page.evaluate(async () => {
+    const W = window.KuroWorld;
+    const pairs = [
+      { name: 'cafe-rest', kuro: W.SPOTS.cafe.sitBy.kuro, yuki: W.SPOTS.cafe.sitBy.yuki },
+      { name: 'cafe-sit', kuro: W.SPOTS.cafe.sit[0], yuki: W.SPOTS.cafe.sit[1] }
+    ];
+    Object.keys(W.SPOTS).forEach((zone) => {
+      const st = W.SPOTS[zone].stand;
+      if (st && st.length >= 2) pairs.push({ name: zone + '-stand', kuro: st[0], yuki: st[1] });
+    });
+    const bad = [];
+    for (const pair of pairs) {
+      const until = performance.now() + 20000;
+      const ch = window.__kuro.chars;
+      ch.kuro.x = pair.kuro[0]; ch.kuro.y = pair.kuro[1]; ch.kuro.path = []; ch.kuro.walking = false; ch.kuro.holdUntil = until;
+      ch.yuki.x = pair.yuki[0]; ch.yuki.y = pair.yuki[1]; ch.yuki.path = []; ch.yuki.walking = false; ch.yuki.holdUntil = until;
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      window.__kuro.placeBubbles();
+      const rs = window.__kuro.collectUiBounds();
+      const a = rs.find((r) => r.id === 'char-kuro');
+      const b = rs.find((r) => r.id === 'char-yuki');
+      const bubbles = rs.filter((r) => r.kind === 'bubble');
+      const hit = (p, q) => p && q && p.left < q.right && q.left < p.right && p.top < q.bottom && q.top < p.bottom;
+      const sprites = hit(a, b);
+      const bubbleHit = bubbles.length >= 2 && hit(bubbles[0], bubbles[1]);
+      if (sprites || (pair.name.indexOf('cafe') === 0 && bubbleHit)) {
+        bad.push({
+          name: pair.name, sprites, bubbles: bubbleHit,
+          kuro: a && { l: Math.round(a.left), t: Math.round(a.top), r: Math.round(a.right), b: Math.round(a.bottom) },
+          yuki: b && { l: Math.round(b.left), t: Math.round(b.top), r: Math.round(b.right), b: Math.round(b.bottom) }
+        });
+      }
+    }
+    return { ok: !bad.length, bad };
+  });
+}
+
 async function signHero(page) {
   return page.evaluate(() => {
     const W = window.KuroWorld;
@@ -78,6 +117,7 @@ const results = [];
 let consoleErr = [];
 let readable = { ok: true };
 let hero = { ok: true };
+let idle = { ok: true, bad: [] };
 
 for (const viewport of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'iphone', width: 390, height: 844 }]) {
   const page = await browser.newPage({ viewport });
@@ -89,6 +129,11 @@ for (const viewport of [{ name: 'desktop', width: 1280, height: 800 }, { name: '
     const r = await runAtZoom(page, pct);
     results.push({ viewport: viewport.name, pct, ...r });
     if (!r.ok) console.error('overlap_fail', viewport.name, pct, r.hits);
+    const idleAt = await idleSprites(page);
+    if (!idleAt.ok) {
+      idle = { ok: false, bad: idle.bad.concat(idleAt.bad.map((b) => Object.assign({ viewport: viewport.name, pct }, b))) };
+      console.error('idle_sprite_fail', viewport.name, pct, idleAt.bad);
+    }
   }
   if (viewport.name === 'desktop') {
     readable = await signsReadableFullView(page);
@@ -101,6 +146,6 @@ for (const viewport of [{ name: 'desktop', width: 1280, height: 800 }, { name: '
 
 await browser.close();
 
-const failed = results.filter((r) => !r.ok).length + (readable.ok ? 0 : 1) + (hero.ok ? 0 : 1);
-console.log(JSON.stringify({ results, readable, hero, console_errors: consoleErr }, null, 2));
+const failed = results.filter((r) => !r.ok).length + (readable.ok ? 0 : 1) + (hero.ok ? 0 : 1) + (idle.ok ? 0 : 1);
+console.log(JSON.stringify({ results, readable, hero, idle, console_errors: consoleErr }, null, 2));
 process.exit(failed || consoleErr.length ? 1 : 0);
