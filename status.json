@@ -1,12 +1,12 @@
 {
-  "updated_at": "2026-12-06T10:53:09+07:00",
+  "updated_at": "2026-12-06T11:05:36+07:00",
   "agents": {
     "kuro": {
       "name": "Kuro-chan",
-      "state": "working",
-      "zone": "repair",
-      "task": "Giao Cursor thêm ca lỗi thực tế theo hãng/dòng máy",
-      "updated_at": "2026-12-06T10:53:09+07:00"
+      "state": "idle",
+      "zone": "office",
+      "task": "Tạm dừng Cursor để giữ credit",
+      "updated_at": "2026-12-06T11:05:36+07:00"
     },
     "yuki": {
       "name": "Yuki",
@@ -76,6 +76,11 @@
       "at": "2026-12-06T10:53:09+07:00",
       "agent": "kuro",
       "text": "Cursor đang thêm 80+ ca lỗi đặc trưng và tiếng bíp như thật"
+    },
+    {
+      "at": "2026-12-06T11:05:36+07:00",
+      "agent": "kuro",
+      "text": "Dừng việc Cursor, chờ Onii-sama quyết"
     }
   ]
 }
