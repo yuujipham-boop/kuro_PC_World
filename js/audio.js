@@ -87,7 +87,14 @@
   const emit = () => { session(); posState(); listeners.forEach((f) => f(KuroAudio.state())); };
   let muted = false;
   try { muted = localStorage.getItem('kuro-mute') === '1'; } catch (e) { /* ignore */ }
-  const gainOf = (v) => (muted ? 0 : v * v * 0.7);
+  const gainOf = (v) => {
+    let g = muted ? 0 : v * v * 0.7;
+    try {
+      const ju = window.KuroGame && window.KuroGame.fx && window.KuroGame.fx('juke');
+      if (ju) g *= 1 + Math.min(0.4, ju);
+    } catch (e) { /* ignore */ }
+    return g;
+  };
   const sfxVol = () => (muted ? 0 : gainOf(Math.max(0.35, st.vol)));
 
   function silentWav() {

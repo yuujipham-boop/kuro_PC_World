@@ -7,7 +7,7 @@
   const WH = G.WH;
 
   const W = (window.KuroWorld = {
-    items: [], order: [], blocked: [], wallDyns: [], wallEmits: [], outsideDyns: [], outsideEmits: [],
+    items: [], order: [], blocked: [], wallDyns: [], wallEmits: [], outsideDyns: [], outsideEmits: [], shopDyns: [],
     labels: {}, G
   });
 
@@ -677,6 +677,7 @@
     W.outsideDyns.forEach((f) => f(env.t, env, dt));
     ctx.drawImage(shellCv, 0, 0, G.W, G.H);
     W.wallDyns.forEach((f) => f(env.t, env));
+    W.shopDyns.forEach((f) => { ctx.save(); f(env.t, env, dt); ctx.restore(); });
     glassLayer(env.t, env, dt);
 
     const list = actors.map((a) => ({ a, k: W.orderKey(a.x, a.y) })).sort((p, q) => p.k - q.k || (p.a.x + p.a.y) - (q.a.x + q.a.y));

@@ -116,7 +116,7 @@
 
   function adjustQuote(order, price) {
     if (!order.haggle) return price;
-    const cut = 1 - clamp(order.haggle + (order.difficult ? 0.05 : 0), 0, 0.22);
+    const cut = 1 - clamp(order.haggle + (order.difficult ? 0.05 : 0) - (KG.fx('haggle') || 0), 0, 0.22);
     return Math.round(price * cut / 1000) * 1000;
   }
 

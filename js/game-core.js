@@ -80,6 +80,7 @@
       training: null,
       regulars: null,
       decor: null,
+      shop: { tiers: {}, decor: {} },
       weather: null,
       today: null, reviews: [], created: Date.now(), savedAt: 0
     };
@@ -98,7 +99,11 @@
   KG.load = function () {
     try {
       const raw = localStorage.getItem(saveKey());
-      if (raw) { S = merge(fresh(), JSON.parse(raw)); KG.S = S; return true; }
+      if (raw) {
+        S = merge(fresh(), JSON.parse(raw)); KG.S = S;
+        if (KG.shop) { KG.shop.migrateLegacy(); KG.shop.shopState(); }
+        return true;
+      }
     } catch (e) { /* ignore */ }
     return false;
   };
@@ -136,7 +141,12 @@
 
   /* ---------- upgrades / effects ---------- */
   KG.has = (id) => !!S.upg[id];
-  KG.fx = (key) => D.UPGRADES.reduce((s, u) => s + (S.upg[u.id] && u.fx && u.fx[key] ? u.fx[key] : 0), 0);
+  KG.fx = (key) => {
+    let s = D.UPGRADES.reduce((a, u) => a + (S.upg[u.id] && u.fx && u.fx[key] ? u.fx[key] : 0), 0);
+    if (KG.shop && KG.shop.fxSum) s += KG.shop.fxSum(key);
+    return s;
+  };
+  KG.shopTier = (track) => (KG.shop && KG.shop.tier ? KG.shop.tier(track) : 1);
   KG.benches = () => 1 + KG.fx('bench');
   KG.tierMax = () => Math.max(2, ...D.UPGRADES.filter((u) => S.upg[u.id] && u.fx && u.fx.tier).map((u) => u.fx.tier));
   KG.charm = () => KG.fx('charm') + (KG.buff('rush') ? 0.9 : 0);
@@ -176,6 +186,7 @@
   KG.level = (w) => S.xp[w].lvl;
   KG.speedOf = function (w, kind) {
     let s = 1 + 0.12 * (KG.level(w) - 1) + KG.fx('speed');
+    if (kind === 'repair' || kind === 'clean') s *= 1 + KG.fx('repairSpeed');
     s *= (SPEC[w] && SPEC[w][kind]) || 1;
     if (w === 'kuro') s += KG.fx('kuroSpeed');
     if (KG.buff('fast')) s *= 1.35;

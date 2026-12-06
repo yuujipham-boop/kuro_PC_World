@@ -184,7 +184,7 @@
     const btns = h('div', 'gb-row btns', null, bar);
     barEls.pause = btn('Tạm nghỉ', 'gbtn sm', () => { UI.togglePause(); }, btns);
     UI.longPress(barEls.clock, () => UI.debugPanel());
-    barEls.shop = btn('Cửa hàng', 'gbtn sm accent', () => { sfx('click'); UI.shop(); }, btns);
+    barEls.shop = btn('Nâng cấp tiệm', 'gbtn sm accent', () => { sfx('click'); UI.shop(); }, btns);
     barEls.quest = btn('Nhiệm vụ', 'gbtn sm', () => { sfx('click'); UI.quests(); }, btns);
     barEls.menu = btn('Menu', 'gbtn sm', () => { sfx('click'); UI.menu(); }, btns);
     barEls.buffs = h('div', 'gb-buffs', null, bar);
@@ -235,50 +235,88 @@
     barEls.quest.textContent = 'Nhiệm vụ ' + dq + '/3';
   };
 
-  /* ---------- shop ---------- */
+  /* ---------- shop (nâng cấp tiệm) ---------- */
   UI.shop = function () {
     const S = KG.S;
-    const cats = [];
-    D.UPGRADES.forEach((u) => { if (cats.indexOf(u.cat) < 0) cats.push(u.cat); });
-    let cur = UI.shopCat && cats.indexOf(UI.shopCat) >= 0 ? UI.shopCat : cats[0];
-    const m = UI.modal({ title: 'Cửa hàng nâng cấp', cls: 'shop', accent: '#ffd36b' });
+    const SH = KG.shop;
+    const legacyCat = 'Kinh doanh & nhân sự';
+    const cats = SH ? SH.CATS.concat([legacyCat]) : [];
+    let cur = UI.shopCat && cats.indexOf(UI.shopCat) >= 0 ? UI.shopCat : (cats[0] || legacyCat);
+    const m = UI.modal({ title: 'Nâng cấp tiệm', cls: 'shop', accent: '#ffd36b' });
     const money = h('div', 'sh-money', null, m.body);
     const tabs = h('div', 'sh-tabs', null, m.body);
     const list = h('div', 'sh-list', null, m.body);
+    function thumbEl(item, parent) {
+      const wrap = h('div', 'sh-thumb', null, parent);
+      const cv = h('canvas', null, null, wrap);
+      cv.width = 72; cv.height = 72;
+      if (SH && SH.drawThumb) SH.drawThumb(cv, item);
+      return wrap;
+    }
     function render() {
       money.textContent = '';
-      h('span', null, 'Tiền hiện có', money); h('b', null, KG.fmt(S.money), money);
+      h('span', null, 'Tiền', money); h('b', null, KG.fmt(S.money), money);
+      h('span', null, ' · ★ ' + S.rep.toFixed(0), money);
       tabs.textContent = '';
       cats.forEach((c) => {
-        const left = D.UPGRADES.filter((u) => u.cat === c && !S.upg[u.id]).length;
+        let left = 0;
+        if (c === legacyCat) left = D.UPGRADES.filter((u) => !S.upg[u.id]).length;
+        else if (SH) left = SH.itemsInCat(c).filter((u) => SH.canBuy(u).ok).length;
         const b = btn(c + (left ? '' : ' ✓'), 'sh-tab' + (c === cur ? ' on' : ''), () => { cur = c; UI.shopCat = c; sfx('click'); render(); }, tabs);
         if (left) h('i', 'sh-n', String(left), b);
       });
       list.textContent = '';
-      D.UPGRADES.filter((u) => u.cat === cur).forEach((u) => {
-        const owned = !!S.upg[u.id];
-        const missing = (u.req || []).filter((r) => !S.upg[r]).map((r) => D.UPGRADES.find((x) => x.id === r).name);
-        const locked = !owned && missing.length > 0;
-        const afford = S.money >= u.cost;
-        const card = h('div', 'sh-card' + (owned ? ' owned' : '') + (locked ? ' locked' : ''), null, list);
-        h('div', 'sh-ic', u.icon, card);
+      const items = cur === legacyCat ? null : (SH ? SH.itemsInCat(cur) : []);
+      if (cur === legacyCat) {
+        D.UPGRADES.forEach((u) => {
+          const owned = !!S.upg[u.id];
+          const missing = (u.req || []).filter((r) => !S.upg[r]).map((r) => D.UPGRADES.find((x) => x.id === r).name);
+          const locked = !owned && missing.length > 0;
+          const afford = S.money >= u.cost;
+          const card = h('div', 'sh-card' + (owned ? ' owned' : '') + (locked ? ' locked' : ''), null, list);
+          h('div', 'sh-ic', u.icon, card);
+          const mid = h('div', 'sh-mid', null, card);
+          h('b', null, u.name, mid); h('span', null, u.desc, mid);
+          const fxL = SH && SH.effectLabel ? SH.effectLabel(u.fx) : '';
+          if (fxL) h('em', 'sh-fx', fxL, mid);
+          if (locked) h('em', null, 'Cần: ' + missing.join(', '), mid);
+          const right = h('div', 'sh-act', null, card);
+          if (owned) h('span', 'sh-own', 'Đã mua', right);
+          else {
+            h('b', 'sh-cost' + (afford ? '' : ' no'), KG.fmt(u.cost), right);
+            btn(locked ? 'Khoá' : 'Mua', 'gbtn sm' + (afford && !locked ? ' primary' : ' off'), () => {
+              if (locked || !afford) { sfx('error'); return; }
+              if (KG.buyUpgrade(u.id)) { sfx('buy'); UI.toast('Đã mua: ' + u.name, 'good'); UI.updateBar(true); render(); }
+            }, right);
+          }
+        });
+        return;
+      }
+      (items || []).forEach((u) => {
+        const chk = SH.canBuy(u);
+        const owned = u.kind === 'tier' ? SH.tier(u.track) >= u.tier : SH.ownedDecor(u.id);
+        const card = h('div', 'sh-card' + (owned ? ' owned' : '') + (!chk.ok && !owned ? ' locked' : ''), null, list);
+        thumbEl(u, card);
         const mid = h('div', 'sh-mid', null, card);
-        h('b', null, u.name, mid);
+        h('b', null, (u.tier ? 'Cấp ' + u.tier + ' · ' : '') + u.name, mid);
         h('span', null, u.desc, mid);
-        if (locked) h('em', null, 'Cần mua trước: ' + missing.join(', '), mid);
+        const fxL = SH.effectLabel(u.fx);
+        if (fxL) h('em', 'sh-fx', fxL, mid);
+        if (u.rep) h('em', null, 'Cần danh tiếng ≥ ' + u.rep, mid);
+        if (!owned && !chk.ok && chk.why) h('em', null, chk.why, mid);
         const right = h('div', 'sh-act', null, card);
-        if (owned) h('span', 'sh-own', 'Đã mua', right);
+        if (owned && u.kind === 'decor') {
+          const sh = SH.shopState();
+          const off = !!sh.decor[u.slot + '_off'];
+          h('span', 'sh-own', off ? 'Đang tắt' : 'Đang bật', right);
+          btn(off ? 'Bật' : 'Tắt', 'gbtn sm', () => { SH.toggleDecor(u.slot); sfx('click'); render(); }, right);
+        } else if (owned) h('span', 'sh-own', 'Đã có', right);
         else {
-          h('b', 'sh-cost' + (afford ? '' : ' no'), KG.fmt(u.cost), right);
-          const b = btn(locked ? 'Khoá' : 'Mua', 'gbtn sm' + (afford && !locked ? ' primary' : ' off'), () => {
-            if (locked || !afford) { sfx('error'); UI.toast(locked ? 'Cần mua nâng cấp trước đó' : 'Không đủ tiền', 'bad'); return; }
-            if (KG.buyUpgrade(u.id)) {
-              sfx('buy'); UI.toast('Đã mua: ' + u.name, 'good');
-              KG.emit('upgrade-bought', u);
-              UI.updateBar(true); render();
-            }
+          h('b', 'sh-cost' + (chk.ok ? '' : ' no'), KG.fmt(u.cost), right);
+          btn('Mua', 'gbtn sm' + (chk.ok ? ' primary' : ' off'), () => {
+            if (!chk.ok) { sfx('error'); UI.toast(chk.why, 'bad'); return; }
+            if (SH.buy(u.id)) { sfx('buy'); UI.toast('Đã nâng cấp: ' + u.name, 'good'); KG.emit('shop-bought', u); UI.updateBar(true); render(); }
           }, right);
-          if (locked) b.disabled = true;
         }
       });
     }
@@ -356,6 +394,7 @@
     const mute = btn('', 'gbtn', () => { AU.setMuted(!AU.isMuted()); sfx('click'); refresh(); }, grid);
     const refresh = () => { mute.textContent = AU.isMuted() ? 'Âm thanh: TẮT' : 'Âm thanh: BẬT'; };
     refresh();
+    btn('Nâng cấp tiệm', 'gbtn accent', () => { m.close(); UI.shop(); }, grid);
     btn('Sổ tay sửa máy', 'gbtn', () => { m.close(); KG.mg.casebook(); }, grid);
     btn('Sổ tay kỹ thuật', 'gbtn', () => { m.close(); KG.mg.handbook(); }, grid);
     btn('Dán KuroCheck', 'gbtn', () => { m.close(); if (KG.kurocheck) KG.kurocheck.open(); }, grid);

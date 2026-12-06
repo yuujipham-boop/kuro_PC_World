@@ -368,6 +368,8 @@ body.mode-game .hint, body.mode-game .conn { display: none; }
 .sh-n { display: inline-block; margin-left: 6px; min-width: 17px; padding: 0 4px; border-radius: 9px; font-style: normal; font-size: 10.5px; line-height: 17px; text-align: center; background: #ff4da6; color: #fff; }
 .sh-list, .qs-list { display: flex; flex-direction: column; gap: 8px; }
 .sh-card { display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 12px; background: rgba(255, 255, 255, .07); border: 1px solid var(--line); }
+.sh-thumb canvas { display: block; border-radius: 8px; width: 72px; height: 72px; image-rendering: pixelated; image-rendering: crisp-edges; }
+.sh-fx { display: block; color: #7dffb0; font-style: normal; font-size: 0.85em; margin-top: 4px; }
 .sh-card.owned { background: rgba(125, 255, 176, .08); border-color: rgba(47, 191, 122, .5); }
 .sh-card.locked { opacity: .6; }
 .sh-ic { flex: none; width: 40px; height: 40px; border-radius: 11px; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 18px; color: #2a1d3e; background: linear-gradient(135deg, #ffd36b, #ff9bb9); }
