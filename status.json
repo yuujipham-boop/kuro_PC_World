@@ -1,12 +1,12 @@
 {
-  "updated_at": "2026-12-06T11:22:50+07:00",
+  "updated_at": "2026-12-06T12:14:59+07:00",
   "agents": {
     "kuro": {
       "name": "Kuro-chan",
-      "state": "working",
+      "state": "done",
       "zone": "office",
-      "task": "Giao Cursor 5 nâng cấp + trang trí theo mùa",
-      "updated_at": "2026-12-06T11:22:50+07:00"
+      "task": "Nâng cấp Kuro PC World",
+      "updated_at": "2026-12-06T12:14:59+07:00"
     },
     "yuki": {
       "name": "Yuki",
@@ -96,6 +96,11 @@
       "at": "2026-12-06T11:22:50+07:00",
       "agent": "kuro",
       "text": "Composer: luyện nghề, KuroCheck, khách quen, báo giá, Noel/Tết"
+    },
+    {
+      "at": "2026-12-06T12:14:59+07:00",
+      "agent": "kuro",
+      "text": "Xong: giá thị trường, lượng khách Biên Hòa, cửa hàng nâng cấp; tạm tắt trang trí mùa"
     }
   ]
 }
