@@ -50,6 +50,11 @@
     if (!atlasesHi[key]) atlasesHi[key] = loadImg([V2.dir + key + '@2x.webp']);
     return atlasesHi[key];
   }
+  const sleepPose = {};
+  function sleepImg(key) {
+    if (!sleepPose[key]) sleepPose[key] = loadImg(['assets/sprites-v2/sleep/' + key + '.png']);
+    return sleepPose[key];
+  }
   const IDX = {};
   V2.names.forEach((n, i) => { IDX[n] = i; });
   const BREATH = [1, 2, 3, 4, 3, 2].map((n) => 'breath' + n);
@@ -76,6 +81,7 @@
     this.blinkAt = this.phase + rnd(2, 5); this.nextSpeak = this.phase + rnd(5, 10); this.blinkEnd = 0; this.talkUntil = 0;
     this.frameName = 'idle';
     atlas(key);
+    sleepImg(key);
     ['idle', 'tea', 'work', 'think'].forEach((p) => pose(key, p));
     fallbackImg(key);
   }
@@ -167,9 +173,30 @@
     const sx = (i % V2.cols) * cw, sy = Math.floor(i / V2.cols) * ch;
     const fw = V2.frame[0] * S, fh = V2.frame[1] * S;
     if (this.lying) {
-      this.shadow(ctx, p, 22);
-      const bob = Math.sin(t * 1.7) * 0.7;
-      const breath = 1 + Math.sin(t * 1.7) * 0.02;
+      this.shadow(ctx, p, 24);
+      const bob = Math.sin(t * 1.7) * 0.85;
+      const breath = 1 + Math.sin(t * 1.7) * 0.028;
+      const rec = sleepImg(this.key);
+      if (rec.ok) {
+        const im = rec.img;
+        const len = 54;
+        const wid = len * (im.height / im.width);
+        const tilt = Math.atan2(G.TH, G.TW);
+        const c = Math.cos(tilt), s = Math.sin(tilt);
+        const face = this.key === 'yuki' ? { fx: 0.286, fy: 0.42 } : { fx: 0.343, fy: 0.41 };
+        const dx = -20, dy = -17;
+        const flx = c * dx + s * dy;
+        const fly = -s * dx + c * dy;
+        ctx.save();
+        ctx.translate(p[0], p[1] + bob);
+        ctx.rotate(tilt);
+        ctx.scale(1, breath);
+        ctx.drawImage(im, flx - face.fx * len, fly - face.fy * wid, len, wid);
+        ctx.restore();
+        this.box = [p[0] - 36, p[1] - 22, 72, 38];
+        if ((t % 8) < 2.8) this.zzz(ctx, [p[0] + dx - 4, p[1] + dy + bob - 10], 2, t);
+        return;
+      }
       const tilt = Math.atan2(-0.894427, 0.447214);
       const len = fh * 0.5, wid = fw * 0.33;
       ctx.save();
