@@ -55,6 +55,7 @@
     KG.on('reset', () => { F.afterReset(); });
     const mode = qs.get('mode') || (function () { try { return localStorage.getItem('kuro-mode'); } catch (e) { return null; } })() || 'game';
     F.setMode(mode === 'real' ? 'real' : 'game', false);
+    if (KG.sync && KG.sync.tryOpenPending) KG.sync.tryOpenPending();
   };
 
   F.setMode = function (mode, persist) {

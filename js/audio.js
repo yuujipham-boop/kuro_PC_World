@@ -587,6 +587,23 @@
       }
     }
   };
+  function reloadFromStorage() {
+    try {
+      const sv = JSON.parse(localStorage.getItem(LS) || 'null');
+      if (sv) {
+        if (typeof sv.track === 'string') curId = sv.track;
+        if (typeof sv.vol === 'number') st.vol = Math.max(0, Math.min(1, sv.vol));
+        st.shuffle = !!sv.shuffle;
+        if (sv.repeat === 'one' || sv.repeat === 'off' || sv.repeat === 'all') st.repeat = sv.repeat;
+      }
+      const od = JSON.parse(localStorage.getItem(LS + '-order') || 'null');
+      order = Array.isArray(od) ? od.filter((x) => typeof x === 'string') : [];
+      muted = localStorage.getItem('kuro-mute') === '1';
+    } catch (e) { /* ignore */ }
+    rebuild();
+    emit();
+  }
+  KuroAudio.reloadFromStorage = reloadFromStorage;
   rebuild();
   if (window.KuroLib) window.KuroLib.onChange(() => { rebuild(); emit(); });
   window.KuroAudio = KuroAudio;

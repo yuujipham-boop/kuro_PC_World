@@ -400,6 +400,7 @@
     btn('Hướng dẫn', 'gbtn', () => { m.close(); KG.flow.tutorial(true); }, grid);
     btn('Cách chơi', 'gbtn', () => { UI.howto(); }, grid);
     btn('Máy phát nhạc', 'gbtn', () => { m.close(); document.getElementById('musicBtn').click(); }, grid);
+    btn('Đồng bộ máy', 'gbtn accent', () => { m.close(); UI.syncMenu(); sfx('click'); }, grid);
     if (KG.seasons && KG.seasons.menuVisible()) {
       h('h4', null, 'Trang trí mùa', m.body);
       const dec = h('div', 'mn-grid', null, m.body);
@@ -413,23 +414,7 @@
       });
       h('p', 'gm-p small', 'Tự động theo ngày (giờ Sài Gòn) nếu chọn Mặc định.', m.body);
     }
-    h('h4', null, 'Lưu / tải', m.body);
-    h('p', 'gm-p small', 'Game tự lưu trong trình duyệt. Dùng mã lưu để chuyển sang thiết bị khác.', m.body);
-    const row = h('div', 'mn-grid', null, m.body);
-    const area = h('textarea', 'mn-code', null, m.body); area.rows = 3; area.placeholder = 'Mã lưu hiện ra ở đây, hoặc dán mã để nhập...'; area.spellcheck = false;
-    btn('Xuất mã lưu', 'gbtn', () => {
-      area.value = KG.exportCode(); area.select();
-      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(area.value).then(() => UI.toast('Đã chép mã lưu', 'good'), () => {});
-      sfx('click');
-    }, row);
-    btn('Nhập mã lưu', 'gbtn', () => {
-      try {
-        const val = area.value;
-        UI.confirm('Nhập mã sẽ ghi đè tiến trình hiện tại. Tiếp tục?', () => {
-          try { KG.importCode(val); UI.closeAll(); KG.flow.afterReset(); UI.toast('Đã nhập tiến trình', 'good'); } catch (e) { UI.toast(e.message, 'bad'); sfx('error'); }
-        }, { title: 'Nhập mã lưu', yesLabel: 'Ghi đè' });
-      } catch (e) { UI.toast(e.message, 'bad'); }
-    }, row);
+    h('p', 'gm-p small', 'Game tự lưu trong trình duyệt. Chuyển máy qua Đồng bộ máy (mã / QR).', m.body);
     h('h4', null, 'Làm lại từ đầu', m.body);
     btn('Xoá dữ liệu & chơi lại', 'gbtn danger', () => {
       UI.confirm('Xoá toàn bộ tiến trình (tiền, nâng cấp, thành tựu)? Không thể hoàn tác.', () => {

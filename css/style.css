@@ -414,6 +414,17 @@ body.mode-game .hint, body.mode-game .conn { display: none; }
 .kc-card b { font-size: 14px; }
 .kc-fix { color: #3de8ff; font-size: 12px; }
 .mn-code { width: 100%; font: 11px/1.4 ui-monospace, Menlo, Consolas, monospace; color: #e9e2ff; background: rgba(0, 0, 0, .3); border: 1px solid var(--line); border-radius: 10px; padding: 8px; resize: vertical; }
+.sync-modal .sync-qr-wrap { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 10px; border-radius: 14px; background: rgba(255, 255, 255, .06); border: 1px solid var(--line); }
+.sync-qr { display: block; max-width: 100%; height: auto; border-radius: 8px; image-rendering: pixelated; }
+.sync-qr-label { font-size: 12px; color: var(--muted); margin: 0; }
+.sync-qr-nav { display: flex; gap: 8px; }
+.sync-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.sync-preview { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin: 10px 0; }
+.sync-prev-cell { padding: 10px; border-radius: 10px; background: rgba(61, 232, 255, .08); border: 1px solid rgba(61, 232, 255, .2); }
+.sync-prev-cell span { display: block; font-size: 11px; color: var(--muted); }
+.sync-prev-cell b { font-size: 15px; }
+.sync-code { margin-top: 6px; }
+.sync-import-status { min-height: 1.2em; font-size: 12px; color: #7df8ff; }
 
 /* day summary */
 .su-big { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 12px; border-radius: 14px; background: linear-gradient(135deg, rgba(255, 77, 166, .25), rgba(157, 139, 255, .25)); border: 1px solid rgba(255, 255, 255, .2); }
