@@ -273,5 +273,5 @@
     fxSum, effectLabel, legacyEffectLabel, canBuy, buy, toggleDecor, itemsInCat, drawThumb, LEGACY_TIER
   };
 
-  KG.on('reset', migrateLegacy);
+  document.addEventListener('DOMContentLoaded', () => { if (typeof KG.on === 'function') KG.on('reset', migrateLegacy); });
 })();
