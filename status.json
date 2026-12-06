@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-06T23:06:00+07:00",
+  "updated_at": "2026-12-07T00:25:49+07:00",
   "agents": {
     "kuro": {
       "name": "Kuro-chan",
@@ -10,18 +10,13 @@
     },
     "yuki": {
       "name": "Yuki",
-      "state": "working",
+      "state": "done",
       "zone": "studio",
-      "task": "MV Kuro OS: Đang chờ live (nhạc lofi + ảnh tĩnh)",
-      "updated_at": "2026-12-06T23:06:00+07:00"
+      "task": "MV Kuro OS waiting screen: xong",
+      "updated_at": "2026-12-07T00:25:49+07:00"
     }
   },
   "log": [
-    {
-      "at": "2026-12-06T10:53:09+07:00",
-      "agent": "kuro",
-      "text": "Cursor đang thêm 80+ ca lỗi đặc trưng và tiếng bíp như thật"
-    },
     {
       "at": "2026-12-06T11:05:36+07:00",
       "agent": "kuro",
@@ -116,6 +111,11 @@
       "at": "2026-12-06T23:06:00+07:00",
       "agent": "yuki",
       "text": "Yuki bắt đầu làm MV Kuro OS waiting screen"
+    },
+    {
+      "at": "2026-12-07T00:25:49+07:00",
+      "agent": "yuki",
+      "text": "Yuki xong MV Kuro OS waiting screen, đã lên Drive"
     }
   ]
 }
