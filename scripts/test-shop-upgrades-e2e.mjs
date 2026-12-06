@@ -50,7 +50,7 @@ await shot(page, 'shop_upgrade_before.png');
 
 await page.evaluate(() => {
   const KG = window.KuroGame;
-  KG.S.money = 2500000;
+  KG.S.money = 55000000;
   KG.S.rep = 45;
   KG.shop.shopState();
   KG.save();

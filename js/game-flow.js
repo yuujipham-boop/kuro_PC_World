@@ -210,6 +210,11 @@
     if (forced) C.list.slice().forEach((c) => { if (c.state !== 'serve') C.remove(c); });
     const quiet = silent && !T.served && !T.lost && !T.revenue;
     if (quiet) { S.today = null; F.phase = 'closed'; F.collected = { ach: [], lv: [] }; return; }
+    const overhead = KG.dailyOverhead();
+    if (overhead > 0) {
+      KG.addMoney(-overhead, 'overhead');
+      T.overhead = overhead;
+    }
     const avg = T.ratings.length ? T.ratings.reduce((a, b) => a + b, 0) / T.ratings.length : 0;
     S.stats.days++;
     S.stats.fiveStreak = avg >= 4.5 && T.served >= 3 ? S.stats.fiveStreak + 1 : 0;
@@ -218,7 +223,8 @@
     const reviews = T.reviews.slice().sort((a, b) => b.rating - a.rating);
     const parts = (T.key || '').split('-');
     const rep = {
-      day: T.day, date: parts.length === 3 ? parts[2] + '/' + parts[1] : String(T.day), revenue: T.revenue, served: T.served, lost: T.lost, avg,
+      day: T.day, date: parts.length === 3 ? parts[2] + '/' + parts[1] : String(T.day), revenue: T.revenue, overhead: T.overhead || 0,
+      net: T.revenue - (T.overhead || 0), served: T.served, lost: T.lost, avg,
       repDelta: S.rep - T.repStart, best: T.best, reviews, questsDone: KG.dailyList().filter((q) => q.done).length,
       ach: F.collected.ach.slice(), levels: F.collected.lv.slice(), streak: S.login.streak
     };

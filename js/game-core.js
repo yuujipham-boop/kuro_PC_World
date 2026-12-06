@@ -213,6 +213,12 @@
     S.money += n; if (n > 0) { S.stats.earned += n; if (S.today) S.today.revenue += n; }
     KG.emit('money', { n, why }); checkAch();
   };
+  KG.dailyOverhead = function () {
+    const E = D.ECONOMY || { rentDay: 0, powerDay: 0, staffDay: 0 };
+    let o = E.rentDay + E.powerDay;
+    if (KG.has('hire_mochi')) o += E.staffDay;
+    return o;
+  };
   KG.addRep = function (d) { S.rep = clamp(S.rep + d, 0, 100); KG.emit('rep', d); };
   KG.repStars = () => S.rep / 20;
   KG.partsAvail = (slot) => D.PARTS[slot].filter((p) => p.tier <= KG.tierMax());

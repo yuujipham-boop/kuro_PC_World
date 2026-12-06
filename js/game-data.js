@@ -113,7 +113,15 @@
     { cat: 'webcam', name: 'webcam / mic', items: [{ n: 'Webcam 720p', p: 450000 }, { n: 'Webcam Full HD', p: 950000 }, { n: 'Combo webcam 4K + mic', p: 3200000 }] },
     { cat: 'pad', name: 'bàn di chuột', items: [{ n: 'Bàn di chuột nhỏ', p: 90000 }, { n: 'Bàn di chuột cỡ lớn', p: 250000 }, { n: 'Bàn di chuột Sakura RGB', p: 700000 }] }
   ];
-  const ACC_MARGIN = 0.32;
+  /** Phần lợi nhuận gộp trên giá bán lẻ phụ kiện (~28–35% sau VAT/chiết khấu nhỏ lẻ VN). */
+  const ACC_MARGIN = 0.3;
+
+  /** Chi phí vận hành/ngày (VND) — căn cứ RESEARCH.md § Shop economy. */
+  const ECONOMY = {
+    rentDay: 380000,
+    powerDay: 140000,
+    staffDay: 280000
+  };
 
   /* ================= customers ================= */
   /* weights are relative; "req" = unlock condition checked in game-core (KG.unlocked) */
@@ -156,30 +164,31 @@
     arrive: 6.5, patience: [14, 22],
     rush: [{ from: 8 * 60, to: 9 * 60 + 30, mul: 0.75 }, { from: 11 * 60 + 30, to: 13 * 60 + 30, mul: 1.5 }, { from: 14 * 60, to: 16 * 60, mul: 0.85 }, { from: 18 * 60, to: 20 * 60 + 30, mul: 1.7 }]
   };
-  const START = { money: 2000000, rep: 30 };
+  /** Vốn lưu động ban đầu: tiền mặt + một ít linh kiện (chưa tính cọc mặt bằng). */
+  const START = { money: 42000000, rep: 30 };
 
   /* effect keys: bench(+n), speed(+%, all repair-ish), star(+chance), tier(max part tier), charm(+spawn %), tip(+%), unlock(string), kuroSpeed, yukiBuild, mochi */
   const UPGRADES = [
-    { id: 'tools1', cat: 'Dụng cụ', name: 'Bộ tua vít & máy đo xịn', desc: 'Mọi công việc sửa/ráp nhanh hơn 15%.', cost: 3600000, fx: { speed: 0.15 }, icon: 'T' },
-    { id: 'tools2', cat: 'Dụng cụ', name: 'Kính hiển vi + máy hàn', desc: 'Nhanh hơn thêm 20%, tăng 5% cơ hội 3 sao.', cost: 9000000, req: ['tools1'], fx: { speed: 0.2, star: 0.05 }, icon: 'T' },
-    { id: 'tools3', cat: 'Dụng cụ', name: 'Trạm hàn khí nóng', desc: 'Nhanh hơn thêm 15%, thêm 5% cơ hội 3 sao.', cost: 21000000, req: ['tools2'], fx: { speed: 0.15, star: 0.05 }, icon: 'T' },
-    { id: 'bench2', cat: 'Bàn làm việc', name: 'Bàn làm việc thứ 2', desc: 'Làm được 2 việc cùng lúc.', cost: 6600000, fx: { bench: 1 }, icon: 'B' },
-    { id: 'bench3', cat: 'Bàn làm việc', name: 'Bàn làm việc thứ 3', desc: 'Làm được 3 việc cùng lúc.', cost: 16500000, req: ['bench2'], fx: { bench: 1 }, icon: 'B' },
-    { id: 'stock1', cat: 'Kho linh kiện', name: 'Kho linh kiện tầm trung', desc: 'Mở bán linh kiện bậc 3 (Ryzen 7600, RTX 4060 Ti...) và case Sakura itasha. Có khách ráp PC itasha.', cost: 5400000, fx: { tier: 3 }, icon: 'K' },
-    { id: 'stock2', cat: 'Kho linh kiện', name: 'Kho linh kiện cao cấp', desc: 'Mở bán linh kiện bậc 4 (RTX 4080/4090, 7800X3D...).', cost: 13500000, req: ['stock1'], fx: { tier: 4 }, icon: 'K' },
-    { id: 'decor_neon', cat: 'Trang trí', name: 'Biển neon "Where the dream come true"', desc: 'Khách đến nhiều hơn 8%, tiền boa tăng.', cost: 2700000, fx: { charm: 0.08, tip: 0.04 }, icon: 'N' },
-    { id: 'decor_plants', cat: 'Trang trí', name: 'Cây xanh trong chậu', desc: 'Khách kiên nhẫn hơn 6%.', cost: 1200000, fx: { patience: 0.06 }, icon: 'C' },
-    { id: 'decor_posters', cat: 'Trang trí', name: 'Poster anime & MV', desc: 'Khách đến nhiều hơn 5%.', cost: 1800000, fx: { charm: 0.05 }, icon: 'P' },
-    { id: 'decor_figures', cat: 'Trang trí', name: 'Tủ figure anime', desc: 'Tiền boa tăng 8%, otaku thích lắm.', cost: 4500000, fx: { tip: 0.08, charm: 0.03 }, icon: 'F' },
-    { id: 'decor_cafe', cat: 'Trang trí', name: 'Góc bánh ngọt mở rộng', desc: 'Khách kiên nhẫn hơn 10% khi đang chờ.', cost: 5400000, fx: { patience: 0.1 }, icon: 'G' },
-    { id: 'decor_cat', cat: 'Trang trí', name: 'Cây leo mèo + bát cá', desc: 'Mèo vui vẻ - tăng 4% khách, khách thích vuốt mèo.', cost: 2100000, fx: { charm: 0.04, patience: 0.03 }, icon: 'M' },
-    { id: 'kuro_tea', cat: 'Nhân sự', name: 'Trà sữa động lực cho Kuro', desc: 'Kuro làm nhanh hơn 10%.', cost: 3000000, fx: { kuroSpeed: 0.1 }, icon: 'K' },
-    { id: 'kuro_pro', cat: 'Nhân sự', name: 'Chứng chỉ kỹ thuật viên của Kuro', desc: 'Kuro thêm 10% cơ hội 3 sao khi sửa máy.', cost: 10500000, req: ['tools1'], fx: { kuroStar: 0.1 }, icon: 'K' },
-    { id: 'yuki_rgb', cat: 'Nhân sự', name: 'Bộ màu RGB của Yuki', desc: 'Yuki ráp PC đẹp hơn: thêm 10% cơ hội 3 sao, tiền công itasha cao hơn.', cost: 4500000, fx: { yukiStar: 0.1 }, icon: 'Y' },
-    { id: 'yuki_mv', cat: 'Kinh doanh', name: 'Studio MV mini + quảng cáo', desc: 'Khách đến nhiều hơn 12%, có khách streamer ráp PC.', cost: 9000000, fx: { charm: 0.12 }, unlock: 'build_stream', icon: 'Y' },
-    { id: 'hire_mochi', cat: 'Nhân sự', name: 'Thuê Mochi - nhân viên thu ngân', desc: 'Mochi tự bán phụ kiện ở quầy.', cost: 7500000, fx: { mochi: 1 }, icon: 'M' },
-    { id: 'svc_upgrade', cat: 'Kinh doanh', name: 'Dịch vụ nâng cấp tận tâm', desc: 'Mở khách hàng nâng cấp PC (RAM/SSD/card đồ họa).', cost: 3600000, fx: {}, unlock: 'upgrade', icon: 'D' },
-    { id: 'ad_fb', cat: 'Kinh doanh', name: 'Chạy quảng cáo mạng xã hội', desc: 'Khách đến nhiều hơn 15%.', cost: 6000000, fx: { charm: 0.15 }, icon: 'A' }
+    { id: 'tools1', cat: 'Dụng cụ', name: 'Bộ tua vít & máy đo xịn', desc: 'Mọi công việc sửa/ráp nhanh hơn 15%.', cost: 4800000, fx: { speed: 0.15 }, icon: 'T' },
+    { id: 'tools2', cat: 'Dụng cụ', name: 'Kính hiển vi + máy hàn Hakko', desc: 'Nhanh hơn thêm 20%, tăng 5% cơ hội 3 sao.', cost: 12500000, req: ['tools1'], fx: { speed: 0.2, star: 0.05 }, icon: 'T' },
+    { id: 'tools3', cat: 'Dụng cụ', name: 'Trạm khò 858D chính hãng/clone tốt', desc: 'Nhanh hơn thêm 15%, thêm 5% cơ hội 3 sao.', cost: 9500000, req: ['tools2'], fx: { speed: 0.15, star: 0.05 }, icon: 'T' },
+    { id: 'bench2', cat: 'Bàn làm việc', name: 'Bàn làm việc thứ 2', desc: 'Làm được 2 việc cùng lúc.', cost: 8500000, fx: { bench: 1 }, icon: 'B' },
+    { id: 'bench3', cat: 'Bàn làm việc', name: 'Bàn làm việc thứ 3', desc: 'Làm được 3 việc cùng lúc.', cost: 19500000, req: ['bench2'], fx: { bench: 1 }, icon: 'B' },
+    { id: 'stock1', cat: 'Kho linh kiện', name: 'Kho linh kiện tầm trung', desc: 'Mở bán linh kiện bậc 3 (Ryzen 7600, RTX 4060 Ti...) và case Sakura itasha. Có khách ráp PC itasha.', cost: 28000000, fx: { tier: 3 }, icon: 'K' },
+    { id: 'stock2', cat: 'Kho linh kiện', name: 'Kho linh kiện cao cấp', desc: 'Mở bán linh kiện bậc 4 (RTX 4080/4090, 7800X3D...).', cost: 58000000, req: ['stock1'], fx: { tier: 4 }, icon: 'K' },
+    { id: 'decor_neon', cat: 'Trang trí', name: 'Biển neon "Where the dream come true"', desc: 'Khách đến nhiều hơn 8%, tiền boa tăng.', cost: 7200000, fx: { charm: 0.08, tip: 0.04 }, icon: 'N' },
+    { id: 'decor_plants', cat: 'Trang trí', name: 'Cây xanh trong chậu', desc: 'Khách kiên nhẫn hơn 6%.', cost: 950000, fx: { patience: 0.06 }, icon: 'C' },
+    { id: 'decor_posters', cat: 'Trang trí', name: 'Poster anime & MV', desc: 'Khách đến nhiều hơn 5%.', cost: 180000, fx: { charm: 0.05 }, icon: 'P' },
+    { id: 'decor_figures', cat: 'Trang trí', name: 'Tủ figure anime', desc: 'Tiền boa tăng 8%, otaku thích lắm.', cost: 1950000, fx: { tip: 0.08, charm: 0.03 }, icon: 'F' },
+    { id: 'decor_cafe', cat: 'Trang trí', name: 'Góc bánh ngọt mở rộng', desc: 'Khách kiên nhẫn hơn 10% khi đang chờ.', cost: 6500000, fx: { patience: 0.1 }, icon: 'G' },
+    { id: 'decor_cat', cat: 'Trang trí', name: 'Cây leo mèo + bát cá', desc: 'Mèo vui vẻ - tăng 4% khách, khách thích vuốt mèo.', cost: 650000, fx: { charm: 0.04, patience: 0.03 }, icon: 'M' },
+    { id: 'kuro_tea', cat: 'Nhân sự', name: 'Trà sữa động lực cho Kuro', desc: 'Kuro làm nhanh hơn 10%.', cost: 850000, fx: { kuroSpeed: 0.1 }, icon: 'K' },
+    { id: 'kuro_pro', cat: 'Nhân sự', name: 'Chứng chỉ kỹ thuật viên của Kuro', desc: 'Kuro thêm 10% cơ hội 3 sao khi sửa máy.', cost: 4500000, req: ['tools1'], fx: { kuroStar: 0.1 }, icon: 'K' },
+    { id: 'yuki_rgb', cat: 'Nhân sự', name: 'Bộ màu RGB của Yuki', desc: 'Yuki ráp PC đẹp hơn: thêm 10% cơ hội 3 sao, tiền công itasha cao hơn.', cost: 3200000, fx: { yukiStar: 0.1 }, icon: 'Y' },
+    { id: 'yuki_mv', cat: 'Kinh doanh', name: 'Studio MV mini + quảng cáo', desc: 'Khách đến nhiều hơn 12%, có khách streamer ráp PC.', cost: 18000000, fx: { charm: 0.12 }, unlock: 'build_stream', icon: 'Y' },
+    { id: 'hire_mochi', cat: 'Nhân sự', name: 'Thuê Mochi - nhân viên thu ngân', desc: 'Mochi tự bán phụ kiện ở quầy (+ chi phí lương/ngày).', cost: 12000000, fx: { mochi: 1 }, icon: 'M' },
+    { id: 'svc_upgrade', cat: 'Kinh doanh', name: 'Dịch vụ nâng cấp tận tâm', desc: 'Mở khách hàng nâng cấp PC (RAM/SSD/card đồ họa).', cost: 2500000, fx: {}, unlock: 'upgrade', icon: 'D' },
+    { id: 'ad_fb', cat: 'Kinh doanh', name: 'Chạy quảng cáo mạng xã hội', desc: 'Khách đến nhiều hơn 15%.', cost: 8500000, fx: { charm: 0.15 }, icon: 'A' }
   ];
 
   /* ================= quests / achievements ================= */
@@ -341,6 +350,6 @@
 
   KG.data = {
     SLOTS, SIZE, PARTS, USES, ACCESSORIES, ACC_MARGIN, REQUESTS, TYPE_INFO, PERSONAS, NAMES, SKIN, HAIR, SHIRT, PANTS,
-    DAY, START, UPGRADES, DAILY_QUESTS, ACHIEVEMENTS, REVIEWS, LEAVE_LINES, THANKS, WORK_LINES, DONE_LINES, STORIES, EVENTS, TUTORIAL
+    DAY, START, ECONOMY, UPGRADES, DAILY_QUESTS, ACHIEVEMENTS, REVIEWS, LEAVE_LINES, THANKS, WORK_LINES, DONE_LINES, STORIES, EVENTS, TUTORIAL
   };
 })();

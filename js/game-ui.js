@@ -464,6 +464,8 @@
     h('span', null, rep.late ? 'Doanh thu (khi đóng cửa)' : 'Doanh thu hôm nay', big); h('b', null, KG.fmt(rep.revenue), big);
     const g = h('div', 'su-grid', null, m.body);
     const cell = (l, v) => { const c = h('div', 'su-cell', null, g); h('span', null, l, c); h('b', null, v, c); };
+    if (rep.overhead) cell('Chi phí cố định (thuê, điện' + (KG.has('hire_mochi') ? ', lương' : '') + ')', '-' + KG.fmt(rep.overhead));
+    if (rep.net != null && rep.overhead) cell('Thu về sau chi phí', KG.fmt(rep.net));
     cell('Khách phục vụ', String(rep.served));
     cell('Khách bỏ về', String(rep.lost));
     cell('Đánh giá TB', rep.avg ? rep.avg.toFixed(1) + ' ★' : '—');
