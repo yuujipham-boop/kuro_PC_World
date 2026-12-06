@@ -364,6 +364,19 @@
     btn('Hướng dẫn', 'gbtn', () => { m.close(); KG.flow.tutorial(true); }, grid);
     btn('Cách chơi', 'gbtn', () => { UI.howto(); }, grid);
     btn('Máy phát nhạc', 'gbtn', () => { m.close(); document.getElementById('musicBtn').click(); }, grid);
+    if (KG.seasons) {
+      h('h4', null, 'Trang trí mùa', m.body);
+      const dec = h('div', 'mn-grid', null, m.body);
+      const cur = KG.seasons.current();
+      KG.seasons.IDS.forEach((id) => {
+        btn(KG.seasons.LABELS[id] + (cur === id ? ' ✓' : ''), 'gbtn' + (cur === id ? ' primary' : ''), () => {
+          KG.seasons.setManual(id === 'default' ? null : id);
+          UI.toast('Chủ đề: ' + KG.seasons.LABELS[KG.seasons.current()], 'good');
+          sfx('click');
+        }, dec);
+      });
+      h('p', 'gm-p small', 'Tự động theo ngày (giờ Sài Gòn) nếu chọn Mặc định.', m.body);
+    }
     h('h4', null, 'Lưu / tải', m.body);
     h('p', 'gm-p small', 'Game tự lưu trong trình duyệt. Dùng mã lưu để chuyển sang thiết bị khác.', m.body);
     const row = h('div', 'mn-grid', null, m.body);

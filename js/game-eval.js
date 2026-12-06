@@ -154,7 +154,12 @@
     });
     let r = Math.random() * ws.reduce((a, b) => a + b, 0), choice = allowed[0];
     for (let i = 0; i < allowed.length; i++) { r -= ws[i]; if (r <= 0) { choice = allowed[i]; break; } }
-    return KG.genOrderOf(choice.type, persona);
+    const o = KG.genOrderOf(choice.type, persona);
+    if (KG.seasons && Math.random() < 0.2) {
+      const line = KG.seasons.seasonalOrderSay(KG.seasons.current());
+      if (line) o.say = line;
+    }
+    return o;
   };
 
   const recentCases = [];

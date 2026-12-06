@@ -54,6 +54,12 @@ async function runDesktop() {
   if (await search.count()) { await search.fill('Modern 14'); await page.waitForTimeout(300); }
   await page.screenshot({ path: path.join(ART, 'desktop_handbook_fault.png') });
   await page.evaluate(() => document.querySelector('.menu.handbook .gbtn')?.click());
+  for (const s of ['noel', 'tet', 'trungthu', 'halloween', 'valentine', 'default']) {
+    await page.goto(base + '?season=' + s, { waitUntil: 'networkidle' });
+    await page.waitForTimeout(600);
+    await page.evaluate(() => { const m = document.querySelector('#gmodal .gm-ov'); if (m) m.closest('.gmodal')?.remove(); });
+    await page.screenshot({ path: path.join(ART, 'season_' + s + '.png') });
+  }
   await browser.close();
 }
 

@@ -79,6 +79,8 @@
       notes: {}, stories: {}, tutorialDone: false, mute: false, dayKey: '', playedKey: '', pending: [], practice: { key: '', n: 0 },
       training: null,
       regulars: null,
+      decor: null,
+      weather: null,
       today: null, reviews: [], created: Date.now(), savedAt: 0
     };
   }
