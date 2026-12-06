@@ -277,6 +277,7 @@
         const finish = (q) => {
           const rep = grade(q);
           m.close();
+          if (KG.train && KG.train.record) KG.train.record(cs, st, rep, { training: cust.training || (cust.order && cust.order.training) });
           explain(cs, rep, () => done({ stars: rep.stars, note: 'Quy trình ' + rep.pts + '/100', pts: rep.pts, tests: rep.tests, wrong: st.wrongFix.length, expense: rep.expense, rep: rep.rep, dataLoss: st.dataLoss }));
         };
         if (f.theme) {

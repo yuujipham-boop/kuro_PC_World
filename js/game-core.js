@@ -77,6 +77,7 @@
       stats: { repairs: 0, builds: 0, itasha: 0, upgradeJobs: 0, sales: 0, cleans: 0, served: 0, star3: 0, earned: 0, days: 0, fiveStreak: 0, upgrades: 0, pets: 0, selfJobs: 0, vips: 0, bestDay: 0 },
       ach: {}, daily: null, login: { last: '', streak: 0 },
       notes: {}, stories: {}, tutorialDone: false, mute: false, dayKey: '', playedKey: '', pending: [], practice: { key: '', n: 0 },
+      training: null,
       today: null, reviews: [], created: Date.now(), savedAt: 0
     };
   }

@@ -365,7 +365,7 @@
     const S = KG.S;
     const persona = pick(D.PERSONAS);
     const order = KG.genOrderOf(type, persona);
-    const cust = { gname: 'Khách luyện tập', name: 'Luyện tập', order, vip: false, patience: 1, maxPatience: 1 };
+    const cust = { gname: 'Khách luyện tập', name: 'Luyện tập', order, vip: false, patience: 1, maxPatience: 1, training: type === 'repair' };
     KG.mg.run(cust, (res) => {
       if (!res) return;
       const key = KG.dayKey();

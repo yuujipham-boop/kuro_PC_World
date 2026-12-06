@@ -395,6 +395,15 @@ body.mode-game .hint, body.mode-game .conn { display: none; }
 
 /* menu */
 .mn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.trn-form { display: flex; flex-direction: column; gap: 10px; margin: 12px 0; }
+.trn-row { display: grid; grid-template-columns: 110px 1fr; gap: 8px; align-items: center; font-size: 13px; font-weight: 700; color: var(--muted); }
+.trn-sel, .trn-in { width: 100%; padding: 8px 10px; border-radius: 10px; border: 1px solid rgba(255,255,255,.12); background: rgba(12,8,28,.85); color: var(--text); font: inherit; }
+.trn-diff { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.trn-diff input[type=range] { flex: 1; min-width: 80px; }
+.trn-diff-lbl { width: 100%; font-size: 12px; color: var(--muted); }
+.trn-brand-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 8px; margin-top: 8px; }
+.trn-brand-cell { padding: 8px 10px; border-radius: 10px; background: rgba(61,232,255,.06); border: 1px solid rgba(61,232,255,.15); font-size: 12px; }
+.trn-brand-cell b { display: block; font-size: 13px; margin-bottom: 4px; }
 .mn-code { width: 100%; font: 11px/1.4 ui-monospace, Menlo, Consolas, monospace; color: #e9e2ff; background: rgba(0, 0, 0, .3); border: 1px solid var(--line); border-radius: 10px; padding: 8px; resize: vertical; }
 
 /* day summary */
