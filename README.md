@@ -200,6 +200,10 @@ Ví dụ JSON tối thiểu (tự phát minh nếu repo KuroCheck dùng tên kh�
 }
 ```
 
+### Báo giá thị trường VN (mini-game)
+
+File `js/game-parts-vn.js` chứa khoảng giá linh kiện (VNĐ), ngày `lastUpdated` và ghi chú nguồn/xu hướng (DRAM, NAND…). Một số khách sửa / vệ sinh bắt buộc **báo giá** trước (`js/game-quote.js`): trượt thanh linh kiện + công trong khoảng hợp lý; giá quá cao khách có thể bỏ đi. Cập nhật giá: sửa mảng `CATALOG.parts` và `lastUpdated`, không cần đổi code game.
+
 ### Mã đèn / tiếng bíp / mã POST và Sổ tay kỹ thuật
 
 Một số ca ("Đèn / tiếng bíp / mã POST báo lỗi", 30 ca) cho khách có máy phát tín hiệu thật của từng hãng. Trong màn chẩn đoán, phép thử **"Đọc tín hiệu báo lỗi của máy"** hiện một khung tín hiệu có hoạt ảnh (đèn LED, đèn nháy theo nhóm, mã 2 ký tự trên mainboard, hoặc tiếng bíp với nút **Phát lại / Nghe**). Người chơi phải **giải mã ý nghĩa** (chọn 1 trong 4), rồi mới kết luận nguyên nhân thật sự và chọn cách sửa: giải mã đúng ngay lần đầu +6 điểm, mỗi lần sai -4 điểm. Nút **Sổ tay kỹ thuật** (trong màn sửa máy, trong Menu và ở bảng giải thích) mở bảng tra cứu theo hãng, có ô tìm kiếm, hoạt ảnh từng mã và link nguồn.

@@ -55,7 +55,8 @@
       type: 'repair', caseId: cs.id, problem: cs, dev: cs.dev, title: def.machine + ': ' + cs.name,
       tag: opts.warranty ? 'Bảo hành' : (cs.tag || 'Khách quen'), price, diff: cs.diff,
       say: '"' + say + '" · ' + def.machine, time: Math.round((4 + cs.diff * 8) * 60),
-      regularId: def.id, warranty: !!opts.warranty, haggle: def.haggle, difficult: def.difficult
+      regularId: def.id, warranty: !!opts.warranty, haggle: def.haggle, difficult: def.difficult,
+      needsQuote: !opts.warranty && Math.random() < 0.5
     };
   }
 

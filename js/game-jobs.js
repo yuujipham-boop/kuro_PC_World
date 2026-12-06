@@ -53,13 +53,19 @@
     const g = h('div', 'od-info', null, m.body);
     const cell = (l, v) => { const c = h('div', 'su-cell', null, g); h('span', null, l, c); h('b', null, v, c); };
     cell('Loại việc', info.name + (cust.vip ? ' (VIP)' : ''));
-    if (o.type === 'repair' || o.type === 'clean') cell('Tiền công', KG.fmt(o.price) + (o.warranty ? ' (bảo hành)' : ''));
+    if (o.type === 'repair' || o.type === 'clean') cell('Tiền công', KG.fmt(o.price) + (o.warranty ? ' (bảo hành)' : '') + (o.quoted ? ' ✓' : ''));
+    else if (o.type === 'accessory') cell('Ngân sách', KG.fmt(o.budget));
+    else cell('Ngân sách', KG.fmt(o.budget));
     if (KG.regulars && o.regularId) {
       const hl = KG.regulars.haggleLine(o);
       if (hl) h('p', 'gm-p small', hl, m.body);
     }
-    else if (o.type === 'accessory') cell('Ngân sách', KG.fmt(o.budget));
-    else cell('Ngân sách', KG.fmt(o.budget));
+    if (KG.quote && KG.quote.needs(o) && !cust.quoteOk) {
+      h('p', 'gm-p', 'Khách cần báo giá linh kiện + công trước khi giao việc.', m.body);
+      btn('Lập báo giá', 'gbtn primary', () => { m.close(); KG.quote.run(cust, (r) => { if (r && r.ok) J.openOrder(cust); }); }, m.foot);
+      btn('Để sau', 'gbtn ghost', () => m.close(), m.foot);
+      return m;
+    }
     if (D.USES[o.use]) cell('Nhu cầu', D.USES[o.use].name);
     if (o.type === 'repair' && o.dev) cell('Thiết bị', o.dev === 'lap' ? 'Laptop' : 'Máy bàn');
     cell('Độ khó', o.diffLabel || (o.diff >= 1.2 ? 'khó' : o.diff >= 0.9 ? 'vừa' : 'dễ'));

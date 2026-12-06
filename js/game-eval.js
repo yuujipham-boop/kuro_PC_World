@@ -170,9 +170,9 @@
   KG.genOrderOf = function (t, persona) {
     if (t === 'repair') {
       const cs = KG.pickCase();
-      return { type: 'repair', caseId: cs.id, problem: cs, dev: cs.dev, title: cs.name, tag: cs.tag, price: round(cs.price * rnd(0.9, 1.2), 10000), diff: cs.diff, say: pick(cs.say), time: Math.round((3 + (cs.diff - 0.6) * 33.75) * rnd(0.9, 1.1) * 60) };
+      return { type: 'repair', caseId: cs.id, problem: cs, dev: cs.dev, title: cs.name, tag: cs.tag, price: round(cs.price * rnd(0.9, 1.2), 10000), diff: cs.diff, say: pick(cs.say), time: Math.round((3 + (cs.diff - 0.6) * 33.75) * rnd(0.9, 1.1) * 60), needsQuote: Math.random() < 0.4 };
     }
-    if (t === 'clean') return { type: 'clean', title: 'Vệ sinh máy', tag: 'Vệ sinh', price: round(rnd(160000, 240000), 10000), diff: 0.7, say: pick(['Máy mình nhiều bụi quá, vệ sinh giúp mình nhé!', 'Lâu rồi chưa lau chùi, nhờ tiệm làm sạch + đi lại dây giúp!']), time: 360 };
+    if (t === 'clean') return { type: 'clean', title: 'Vệ sinh máy', tag: 'Vệ sinh', price: round(rnd(160000, 240000), 10000), diff: 0.7, say: pick(['Máy mình nhiều bụi quá, vệ sinh giúp mình nhé!', 'Lâu rồi chưa lau chùi, nhờ tiệm làm sạch + đi lại dây giúp!']), time: 360, needsQuote: Math.random() < 0.35 };
     if (t === 'accessory') {
       const A = pick(D.ACCESSORIES);
       let idx = Math.random() * 1.6 * persona.money;
