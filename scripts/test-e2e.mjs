@@ -36,8 +36,8 @@ async function prepSeason(page, season) {
     if (window.__kuro) window.__kuro.resetView();
     const ch = window.__kuro && window.__kuro.chars;
     if (ch) {
-      ch.kuro.x = 13.65; ch.kuro.y = 6.55; ch.kuro.path = []; ch.kuro.walking = false;
-      ch.yuki.x = 14.45; ch.yuki.y = 6.85; ch.yuki.path = []; ch.yuki.walking = false;
+      ch.kuro.x = 13.9; ch.kuro.y = 6.85; ch.kuro.path = []; ch.kuro.walking = false;
+      ch.yuki.x = 14.65; ch.yuki.y = 7.15; ch.yuki.path = []; ch.yuki.walking = false;
     }
   }, season);
   await page.waitForTimeout(900);
@@ -53,8 +53,8 @@ async function runDesktop() {
     await page.screenshot({ path: path.join(ART, 'season_' + s + '.png') });
     await page.evaluate(() => {
       const h = window.__kuro.homeS;
-      const pt = window.KuroR.P(13.85, 6.65, 0);
-      window.__kuro.setCam(pt[0], pt[1], h * 3.1);
+      const pt = window.KuroR.P(14.2, 7.05, 0);
+      window.__kuro.setCam(pt[0], pt[1], h * 3.35);
     });
     await page.waitForTimeout(700);
     await page.screenshot({ path: path.join(ART, 'season_' + s + '_outfits.png') });
@@ -83,8 +83,8 @@ async function runMobile() {
     window.KuroGame.seasons && window.KuroGame.seasons.setManual('tet');
     const ch = window.__kuro && window.__kuro.chars;
     if (ch) {
-      ch.kuro.x = 13.65; ch.kuro.y = 6.55; ch.kuro.path = []; ch.kuro.walking = false;
-      ch.yuki.x = 14.45; ch.yuki.y = 6.85; ch.yuki.path = []; ch.yuki.walking = false;
+      ch.kuro.x = 13.9; ch.kuro.y = 6.85; ch.kuro.path = []; ch.kuro.walking = false;
+      ch.yuki.x = 14.65; ch.yuki.y = 7.15; ch.yuki.path = []; ch.yuki.walking = false;
     }
     if (window.__kuro) {
       const pt = window.KuroR.P(14.05, 6.45, 0);

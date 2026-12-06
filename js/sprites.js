@@ -203,12 +203,12 @@
       ctx.fill();
       ctx.stroke();
     } else if (kind === 'suonxam' || kind === 'aodai') {
-      const gold = '#e8b923';
-      const red = '#c1121f';
-      const neck = -top * 0.9;
-      const shoulder = neck + 20;
-      const hem = fh * 0.22;
-      const slitX = 11;
+      const gold = '#f0c040';
+      const red = '#d61f2c';
+      const neck = -top * 0.92;
+      const shoulder = neck + 18;
+      const hem = fh * 0.28;
+      const slitX = 12;
 
       ctx.globalAlpha = 0.98;
       ctx.fillStyle = red;
@@ -278,15 +278,21 @@
       ctx.moveTo(slitX, shoulder + 26);
       ctx.lineTo(slitX + 1, hem - 8);
       ctx.stroke();
-      ctx.fillStyle = 'rgba(60,10,20,.25)';
-      ctx.fillRect(slitX, shoulder + 30, 5, hem - shoulder - 28);
+      ctx.fillStyle = 'rgba(40,8,14,.35)';
+      ctx.fillRect(slitX, shoulder + 28, 6, hem - shoulder - 26);
 
       ctx.fillStyle = gold;
-      [[-8, neck + 4], [0, neck + 2], [8, neck + 4]].forEach(([bx, by]) => {
+      [[-9, neck + 5], [0, neck + 3], [9, neck + 5]].forEach(([bx, by]) => {
         ctx.beginPath();
-        ctx.arc(bx, by, 2.2, 0, 7);
+        ctx.arc(bx, by, 3, 0, 7);
         ctx.fill();
+        ctx.strokeStyle = 'rgba(60,30,0,.5)';
+        ctx.lineWidth = 0.8;
+        ctx.stroke();
       });
+      ctx.strokeStyle = gold;
+      ctx.lineWidth = 2;
+      ctx.strokeRect(-4, neck + 2, 8, 10);
     } else if (kind === 'lantern') {
       ctx.scale(2.2, 2.2);
       ctx.translate(0, -top * 0.55 / 2.2);
