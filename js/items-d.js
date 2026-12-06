@@ -17,9 +17,8 @@
   const pt = (x, y, z) => P(x, y, z);
 
   /* ----- neon sign "Where the dream come true" over the shelves on the back wall ----- */
-  const lightsTier = () => (KG.shop && KG.shop.tier ? KG.shop.tier('lights') : 1);
   onItem('shelf-pcs', (t) => {
-    if (!has('decor_neon') || lightsTier() >= 2) return;
+    if (!has('decor_neon')) return;
     const x0 = 5.7, w = 3.8, z = 117;
     planeY(x0, 0.07, z, () => {
       rr(0, -30, w * 32, 30, 6, '#17102f', 'rgba(255,255,255,.35)', 1);
@@ -32,7 +31,7 @@
       R.ctx.globalAlpha = 1;
     });
   }, (t, env) => {
-    if (!has('decor_neon') || lightsTier() >= 2) return;
+    if (!has('decor_neon')) return;
     const p = pt(7.6, 0.2, 132);
     R.glow(p[0], p[1], 78, '#ff4da6', 0.2 + 0.32 * env.k);
     R.glow(p[0] + 20, p[1], 50, '#3de8ff', 0.1 + 0.2 * env.k);
@@ -84,9 +83,9 @@
   /* ----- pastry corner on the tea bar ----- */
   onItem('tea-bar', () => {
     if (!has('decor_cafe')) return;
-    const x = 15.38, y = 1.42, z = 72;
-    const p = pt(x + 0.35, y + 0.28, z);
-    box({ x: x + 0.02, y: y + 0.08, w: 0.55, d: 0.35, h: 2.5, z, c: '#ffe1ee', top: '#fff3f8' });
+    const x = 7.3, y = 8.05, z = 80;
+    const p = pt(x + 0.5, y + 0.45, z);
+    box({ x: x + 0.05, y: y + 0.12, w: 0.9, d: 0.6, h: 2.5, z, c: '#ffe1ee', top: '#fff3f8' });
     const cakes = [['#ff9bb9', -9], ['#ffe6a8', 0], ['#b6f0d6', 9]];
     cakes.forEach((c, i) => {
       const cx = p[0] + c[1], cy = p[1] - 6;
@@ -95,7 +94,7 @@
       R.ctx.strokeStyle = R.OUT; R.ctx.lineWidth = 0.8; R.ctx.stroke();
       circ(cx, cy - 6.4, 1.4, '#ff3d70');
     });
-    box({ x: x + 0.42, y: y + 0.1, w: 0.22, d: 0.22, h: 8, z, c: '#8a5a3a' });
+    box({ x: x + 1.15, y: y + 0.18, w: 0.35, d: 0.35, h: 11, z, c: '#8a5a3a' });
   });
 
   /* ----- cat tree and fish bowl ----- */
@@ -147,16 +146,15 @@
   /* ----- stock: crates of parts on the parts-case ----- */
   onItem('parts-case', (t) => {
     const z = 44;
-    const bx = 5.55, by = 1.15;
     if (has('stock1')) {
-      box({ x: bx + 0.1, y: by + 0.28, w: 0.32, d: 0.38, h: 10, z, c: '#c7945d', top: '#e2b27a' });
-      box({ x: bx + 0.44, y: by + 0.52, w: 0.28, d: 0.35, h: 8, z, c: '#6a45b8', top: '#8a65d8' });
-      const p = pt(bx + 0.28, by + 0.48, z + 10);
+      box({ x: 15.35, y: 0.4, w: 0.75, d: 0.5, h: 10, z, c: '#c7945d', top: '#e2b27a' });
+      box({ x: 16.3, y: 0.5, w: 0.6, d: 0.45, h: 8, z, c: '#6a45b8', top: '#8a65d8' });
+      const p = pt(15.7, 0.9, z + 10);
       text('GPU', p[0], p[1] - 1, 5, '#fff', { weight: 900 });
     }
     if (has('stock2')) {
-      box({ x: bx + 0.12, y: by + 2.05, w: 0.3, d: 0.38, h: 16, z, c: '#1c1e36', top: '#3d4260' });
-      const p = pt(bx + 0.52, by + 2.35, z + 9);
+      box({ x: 16.95, y: 0.45, w: 0.65, d: 0.5, h: 16, z, c: '#1c1e36', top: '#3d4260' });
+      const p = pt(17.28, 0.97, z + 9);
       R.ctx.globalAlpha = 0.6 + 0.4 * Math.sin(t * 2.5);
       rect(p[0] - 7, p[1] - 5, 14, 2, '#3de8ff'); rect(p[0] - 7, p[1] - 1, 14, 2, '#ff4da6');
       R.ctx.globalAlpha = 1;

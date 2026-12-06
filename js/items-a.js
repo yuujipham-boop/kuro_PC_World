@@ -126,7 +126,7 @@
           priceTag(x + 1.1, y + d, z - 0.6, ['18.2tr', '25.0tr', '11.5tr'][li], '#ffb347');
         });
       });
-      planeY(x + 0.2, y + d, 86, () => { rect(0, -9, 70, 9, '#1b1730'); text('LAPTOP', 35, -2, 7, '#ffd36b', { spacing: 1, smooth: false }); });
+      planeY(x + 0.2, y + d, 100, () => { rect(0, -9, 70, 9, '#1b1730'); text('LAPTOP', 35, -2, 7, '#ffd36b', { spacing: 1 }); });
     }
   });
 
@@ -145,7 +145,7 @@
           priceTag(x + 1.1, y + d, z - 0.6, ['31.0tr', '42.0tr'][li], '#58b8ff');
         });
       });
-      planeY(x + 0.2, y + d, 86, () => { rect(0, -9, 66, 9, '#1b1730'); text('PC RGB', 33, -2, 7, '#ff7ab8', { spacing: 1, smooth: false }); });
+      planeY(x + 0.2, y + d, 100, () => { rect(0, -9, 66, 9, '#1b1730'); text('PC RGB', 33, -2, 7, '#ff7ab8', { spacing: 1 }); });
     }
   });
 
@@ -164,10 +164,9 @@
       });
       glassBox({ x: x + 0.1, y: y + d - 0.04, w: 1.8, d: 0.04, h: 26, z: 4, a: 0.2 });
       faceY(y + d, x + 2.05, x + w - 0.1, 22, 25, '#ff4da6'); faceY(y + d, x + 2.05, x + w - 0.1, 5, 20, '#e8e0f6', R.OUT);
-      planeY(x + 2.25, y + d, 8, () => {
-        text('クロ PC', 52, -2, 11, '#3de8ff', { weight: 900, spacing: 2, smooth: false });
-        rect(8, 4, 88, 1.2, 'rgba(255,77,166,.55)');
-      });
+      faceY(y + d, x + 0.12, x + w - 0.12, 32, 33.4, '#3de8ff');
+      faceY(y + d, x + 0.12, x + w - 0.12, 20.6, 21.6, '#ff4da6');
+      planeY(x + 2.25, y + d, 8, () => { text('KURO PC', 52, 0, 12, '#3a2f5e', { spacing: 1.5 }); text('Where the dream come true', 52, 7.5, 5.8, '#8b6cff', { style: 'italic' }); });
       faceX(x + w, y + 0.1, y + d - 0.1, 22, 25, '#ff4da6');
       // top: POS, printer, card reader, lucky cat
       box({ x: x + 2.4, y: y + 0.3, w: 0.2, d: 0.2, h: 8, z: 34, c: '#2c3048' });
@@ -197,109 +196,25 @@
 
   /* ---------- SALES : laptop display table ---------- */
   W.add({
-    id: 'laptop-table', minx: 7.35, miny: 9.42, maxx: 8.9, maxy: 10.22, h: 50, solid: true,
+    id: 'laptop-table', minx: 5.9, miny: 3.6, maxx: 8.9, maxy: 4.5, h: 50, solid: true,
     draw() {
-      const tx = 7.4, ty = 9.48;
-      box({ x: tx, y: ty, w: 1.5, d: 0.72, h: 20, c: '#c9996a', top: '#e8c08f' });
-      box({ x: tx + 0.05, y: ty + 0.08, w: 1.4, d: 0.56, h: 4, z: 20, c: '#2a2447', top: '#3a3260' });
-      for (let i = 0; i < 3; i++) {
-        const x = tx + 0.12 + i * 0.46;
-        Parts.laptop(x - 0.05, ty + 0.05, 24 + (i % 2) * 3, ['#c9cfdc', '#2a2d40', '#f0c9d8'][i], ['video', 'code', 'wave'][i], i + 20);
+      box({ x: 5.95, y: 3.65, w: 2.9, d: 0.8, h: 20, c: '#c9996a', top: '#e8c08f' });
+      box({ x: 6.05, y: 3.75, w: 2.7, d: 0.6, h: 4, z: 20, c: '#2a2447', top: '#3a3260' });
+      for (let i = 0; i < 4; i++) {
+        const x = 6.1 + i * 0.65;
+        box({ x, y: 3.9, w: 0.55, d: 0.3, h: 3 + (i % 2) * 3, z: 24, c: '#e9e6f5' });
+        Parts.laptop(x - 0.05, 3.72, 27 + (i % 2) * 3, ['#c9cfdc', '#2a2d40', '#f0c9d8', '#9fb8d8'][i], ['video', 'code', 'wave', 'doc'][i], i + 20);
       }
-      planeY(tx + 0.1, ty + 0.72, 8, () => { rect(0, -10, 72, 10, '#1b1730', R.OUT, 1); text('LAPTOP DEMO', 36, -3.2, 6, '#ffd36b', { weight: 800, smooth: false }); });
-      emit((t, env) => R.floorGlow(tx + 0.75, ty + 0.45, 0, 1.6, '#58b8ff', 0.06 + 0.22 * env.k));
+      planeY(6.1, 4.45, 8, () => { rect(0, -11, 94, 11, '#1b1730', R.OUT, 1); text('GAMING · VĂN PHÒNG · ĐỒ HỌA', 47, -3.5, 6.2, '#ffd36b'); });
     }
-  });
-
-  function glassPedestal(id, minx, miny, hue, label, accent) {
-    W.add({
-      id, minx, miny, maxx: minx + 0.9, maxy: miny + 0.84, h: 66, solid: true,
-      draw() {
-        const x = minx + 0.03, y = miny + 0.03, w = 0.84, d = 0.78;
-        box({ x, y, w, d, h: 4, c: '#161a30', top: '#262c4c' });
-        box({ x: x + 0.05, y: y + 0.05, w: w - 0.1, d: d - 0.1, h: 14, z: 4, c: '#232848', top: '#3a4272' });
-        faceY(y + d - 0.05, x + 0.08, x + w - 0.08, 6, 8, accent);
-        faceX(x + w - 0.05, y + 0.08, y + d - 0.08, 6, 8, '#3de8ff');
-        [[x + 0.1, y + d - 0.06], [x + w - 0.12, y + d - 0.06]].forEach((s) => { const p = P(s[0], s[1], 3); circ(p[0], p[1], 1.1, '#aab2cc', '#2a3048', 0.6); });
-        box({ x: x + 0.02, y: y + 0.02, w: w - 0.04, d: d - 0.04, h: 1.4, z: 18, c: '#0e1226', top: '#1a2040' });
-        Parts.tower(x + 0.18, y + 0.14, 19.4, 0.48, 0.48, 36, id.length * 7, { hue, c: '#15162a' });
-        const c0 = P(x + 0.44, y + 0.62, 19.4), c1 = P(x + 0.56, y + 0.7, 8);
-        R.ctx.beginPath(); R.ctx.moveTo(c0[0], c0[1]); R.ctx.bezierCurveTo(c0[0] + 7, c0[1] + 6, c1[0] + 8, c1[1] - 5, c1[0], c1[1]);
-        R.ctx.strokeStyle = '#0a0c18'; R.ctx.lineWidth = 1.6; R.ctx.stroke();
-        glassBox({ x, y, w, d, h: 42, z: 19, a: 0.12 });
-        const t0 = P(x + 0.02, y + d - 0.02, 61), t1 = P(x + w - 0.02, y + d - 0.02, 61);
-        line(t0, t1, 'rgba(230,248,255,.85)', 1.1);
-        planeY(x + 0.12, y + d, 9.4, () => { text(label, 28, -1.2, 4.6, '#fff', { weight: 800, smooth: false }); });
-        emit((t, env) => {
-          R.floorGlow(x + 0.42, y + 0.45, 0, 1.5, accent, 0.07 + 0.26 * env.k);
-          const p = P(x + 0.42, y + 0.4, 46); R.glow(p[0], p[1], 52, accent, 0.08 + 0.2 * env.k);
-          const f = W.flick(t, id.length);
-          const q = P(x + w - 0.1, y + d - 0.07, 60); R.glow(q[0], q[1], 7, '#7dffb0', 0.5 * f);
-        });
-      }
-    });
-  }
-  glassPedestal('pedestal-rgb-a', 7.2, 6.85, 300, 'RGB #A', '#ff4da6');
-  glassPedestal('pedestal-rgb-b', 9.0, 6.85, 190, 'RGB #B', '#3de8ff');
-
-  W.add({
-    id: 'figure-case', minx: 9.95, miny: 9.42, maxx: 10.95, maxy: 10.25, h: 92, solid: true,
-    draw() {
-      const x = 10.0, y = 9.47, w = 0.9, d = 0.72;
-      box({ x, y, w, d, h: 12, c: '#2a2147', top: '#3a2f66' });
-      faceY(y + d, x + 0.06, x + w - 0.06, 3, 5, '#ff4da6');
-      [0.18, 0.4, 0.62].forEach((f, i) => {
-        const z = 12 + i * 0, bx = x + 0.1 + i * 0.27;
-        box({ x: bx, y: y + 0.2, w: 0.2, d: 0.2, h: 3, z, c: '#e8e0f6', top: '#fff' });
-        const p = P(bx + 0.1, y + 0.3, z + 3);
-        const col = ['#ff7ab8', '#3de8ff', '#ffd36b'][i];
-        R.ctx.save(); R.ctx.translate(p[0], p[1]);
-        poly([[-4, 0], [4, 0], [3, -12], [-3, -12]], col, R.OUT, 0.7);
-        ell(0, -16, 4.4, 4.2, '#fde6d8', R.OUT, 0.7);
-        poly([[-4.4, -17], [-3.6, -22], [-1, -19]], '#14101e'); poly([[4.4, -17], [3.6, -22], [1, -19]], '#14101e');
-        ell(0, -18, 4.6, 2.6, '#14101e'); circ(-1.6, -15.6, 0.7, '#14101e'); circ(1.6, -15.6, 0.7, '#14101e');
-        R.ctx.restore();
-      });
-      box({ x: x + 0.04, y: y + 0.04, w: w - 0.08, d: d - 0.08, h: 1.4, z: 38, c: '#e8e0f6' });
-      [0.2, 0.45, 0.7].forEach((f, i) => { const p = P(x + 0.1 + i * 0.27, y + 0.3, 38 + 1.4); circ(p[0], p[1] - 3, 2, ['#ff4da6', '#3de8ff', '#ffd36b'][i], R.OUT, 0.5); });
-      glassBox({ x, y, w, d, h: 56, z: 12, a: 0.12 });
-      const t0 = P(x + 0.02, y + d - 0.02, 68), t1 = P(x + w - 0.02, y + d - 0.02, 68);
-      line(t0, t1, '#ff7ab8', 1.6);
-      planeY(x + 0.1, y + d, 5, () => { text('FIGURE', 28, -1.2, 5, '#ffe0f0', { weight: 800, smooth: false }); });
-      emit((t, env) => { const p = P(x + 0.45, y + 0.35, 52); R.glow(p[0], p[1], 52, '#ff7ab8', 0.08 + 0.22 * env.k); R.floorGlow(x + 0.45, y + 0.5, 0, 1.4, '#ff7ab8', 0.06 + 0.2 * env.k); });
-    }
-  });
-
-  W.add({
-    id: 'counter-holo', minx: 11.55, miny: 2.15, maxx: 12.85, maxy: 2.85, h: 120, solid: false,
-    draw() {
-      const x = 12.05, y = 2.2;
-      box({ x: x - 0.05, y: y - 0.05, w: 1.15, d: 0.08, h: 4, z: 96, c: '#2a3048' });
-      const p = P(x + 0.52, y + 0.35, 0);
-      R.ctx.save(); R.ctx.translate(p[0], p[1]);
-      rr(-38, -88, 76, 72, 4, 'rgba(12,18,48,.45)', 'rgba(61,232,255,.65)', 1.2);
-      rr(-32, -80, 64, 58, 3, 'rgba(20,30,70,.55)', 'rgba(255,77,166,.45)', 1);
-      text('KURO', 0, -62, 11, '#3de8ff', { weight: 900, smooth: false });
-      text('SUPPORT', 0, -48, 8, '#ff7ab8', { weight: 800, smooth: false });
-      for (let i = 0; i < 5; i++) {
-        R.ctx.fillStyle = 'rgba(255,255,255,' + (0.15 + (i % 2) * 0.1) + ')';
-        R.ctx.fillRect(-28 + i * 12, -38 + (i % 3) * 6, 8, 2);
-      }
-      R.ctx.restore();
-    },
-    dyns: [(t) => {
-      const p = P(12.57, 2.55, 108 + Math.sin(t * 2.5) * 5);
-      R.ctx.save(); R.ctx.globalAlpha = 0.45 + 0.25 * Math.sin(t * 3.2);
-      R.glow(p[0], p[1], 40, '#3de8ff', 0.2); R.ctx.restore();
-    }]
   });
 
   /* ---------- SALES : gaming chairs ---------- */
   W.add({
-    id: 'gaming-chairs', minx: 14.35, miny: 4.62, maxx: 15.95, maxy: 5.28, h: 70, solid: true,
+    id: 'gaming-chairs', minx: 5.3, miny: 5.3, maxx: 8.5, maxy: 6.2, h: 70, solid: true,
     draw() {
-      [['#ff4da6', '#16131f'], ['#3de8ff', '#16131f']].forEach((c, i) => {
-        const x = 14.4 + i * 0.82, y = 4.68;
+      [['#ff4da6', '#16131f'], ['#3de8ff', '#16131f'], ['#9d8bff', '#16131f']].forEach((c, i) => {
+        const x = 5.35 + i * 1.05, y = 5.35;
         const b = P(x + 0.45, y + 0.45, 0);
         ell(b[0], b[1] + 1, 15, 7, 'rgba(0,0,0,.3)');
         box({ x: x + 0.35, y: y + 0.35, w: 0.2, d: 0.2, h: 12, c: '#3a3d58' });
@@ -309,13 +224,13 @@
         box({ x: x + 0.08, y: y + 0.28, w: 0.1, d: 0.34, h: 12, z: 50, c: c[0] });
         box({ x: x + 0.05, y: y + 0.82, w: 0.8, d: 0.06, h: 3, z: 12, c: c[0] });
       });
-      priceTag(15.0, 5.05, 0, 'GHẾ GAMING', '#ff4da6');
+      priceTag(6.2, 6.2, 0, 'GHẾ GAMING', '#ff4da6');
     }
   });
 
   /* ---------- storefront bay: showcase PC with anime panel ---------- */
   W.add({
-    id: 'showcase', minx: 9.75, miny: 0.12, maxx: 11.55, maxy: 1.45, h: 100, solid: true,
+    id: 'showcase', minx: 10.1, miny: 0.15, maxx: 12.1, maxy: 1.5, h: 100, solid: true,
     draw() {
       const x = 10.2, y = 0.25;
       box({ x, y, w: 1.8, d: 1.15, h: 12, c: '#241c40', top: '#352a5c' });
@@ -354,36 +269,29 @@
 
   /* ---------- storefront bay: glass display case with parts (under window B) ---------- */
   W.add({
-    id: 'parts-case', minx: 5.52, miny: 1.12, maxx: 6.38, maxy: 4.08, h: 108, solid: true,
+    id: 'parts-case', minx: 15.1, miny: 0.15, maxx: 17.8, maxy: 1.2, h: 44, solid: true,
     draw() {
-      const x = 5.55, y = 1.15, w = 0.78, d = 2.85;
-      shelfFrame(x, y, w, d, 102, [0, 34, 68], () => {
-        const tiers = [
-          { z: 4, label: 'CPU', col: '#58b8ff' },
-          { z: 38, label: 'GPU', col: '#76b900' },
-          { z: 72, label: 'RAM', col: '#ff4d6a' }
-        ];
-        tiers.forEach((t) => {
-          for (let i = 0; i < 2; i++) {
-            box({ x: x + 0.12 + i * 0.32, y: y + 0.25 + i * 0.15, w: 0.26, d: 0.42, h: 8, z: t.z, c: '#20233a' });
-            planeY(x + 0.05, y + d, t.z - 2, () => {
-              rect(0, -9, 52, 9, '#1b1730', R.OUT, 0.6);
-              text(t.label, 26, -2, 5.5, t.col, { weight: 800, smooth: false });
-            });
-          }
-        });
-        [[x + 0.14, y + 0.22, '#2a2d44'], [x + 0.48, y + 0.55, '#3a4a7a']].forEach((s, i) => {
-          box({ x: s[0], y: s[1], w: 0.22, d: 0.18, h: 1.2, z: 92, c: s[2] });
-        });
-        planeY(x + 0.05, y + d, 88, () => { text('SSD', 26, -2, 5.5, '#ffd36b', { weight: 800 }); });
-        planeY(x + 0.42, y + d, 88, () => { text('PSU', 26, -2, 5.5, '#9d8bff', { weight: 800 }); });
-      });
-      planeX(y + d - 0.06, x + w + 0.004, 100, () => {
-        rect(0, -11, 86, 11, '#0f0b24', 'rgba(61,232,255,.55)', 0.8);
-        rect(1.5, -1.8, 83, 1, 'rgba(255,77,166,.7)');
-        text('LINH KIỆN', 43, -3, 6.2, '#c8f0ff', { weight: 800, spacing: 0.6, smooth: false });
-      });
-      emit((t, env) => R.floorGlow(x + 0.4, y + 1.6, 0, 2.2, '#9d8bff', 0.08 + 0.25 * env.k));
+      const x = 15.15, y = 0.2, w = 2.6, d = 0.95;
+      box({ x, y, w, d, h: 14, c: '#2a2447', top: '#3a3260' });
+      faceY(y + d, x + 0.1, x + w - 0.1, 3, 11, '#1c1636', R.OUT);
+      priceTag(x + 0.2, y + d, 2.5, 'GPU RTX', '#76b900'); priceTag(x + 1.1, y + d, 2.5, 'DDR5', '#ff4d6a'); priceTag(x + 2.0, y + d, 2.5, 'NVMe', '#58b8ff');
+      // GPUs
+      for (let i = 0; i < 2; i++) {
+        const gx = x + 0.15 + i * 0.7;
+        box({ x: gx, y: y + 0.3, w: 0.6, d: 0.45, h: 3.2, z: 14, c: '#20233a' });
+        box({ x: gx + 0.05, y: y + 0.3, w: 0.5, d: 0.45, h: 0.8, z: 17.2, c: '#3a3f60', noHi: true });
+        dyn((t) => { const C = R.ctx; [0.15, 0.45].forEach((fx, k) => { const q = P(gx + fx, y + 0.5, 18.4); C.save(); C.translate(q[0], q[1]); ell(0, 0, 5, 2.6, '#10122a', R.hsl(t * 80 + i * 70 + k * 40, 100, 60), 1.4); C.rotate(t * 8); C.fillStyle = 'rgba(200,215,255,.8)'; for (let b = 0; b < 5; b++) { C.rotate(1.2566); C.fillRect(0, -0.5, 4, 1); } C.restore(); }); });
+      }
+      // RAM sticks
+      for (let i = 0; i < 6; i++) {
+        const rx = x + 1.5 + i * 0.17;
+        box({ x: rx, y: y + 0.4, w: 0.1, d: 0.35, h: 10, z: 14, c: '#2a2d44' });
+        dyn((t) => { const q = P(rx + 0.05, y + 0.4, 24); R.ctx.fillStyle = R.hsl(t * 90 + i * 35, 100, 60); R.ctx.fillRect(q[0] - 1, q[1] - 1, 5, 2); });
+      }
+      // SSDs
+      for (let i = 0; i < 3; i++) box({ x: x + 2.35, y: y + 0.3 + i * 0.2, w: 0.28, d: 0.16, h: 1.4, z: 14, c: ['#2a2d44', '#3a4a7a', '#2a2d44'][i] });
+      glassBox({ x, y, w, d, h: 30, z: 14, a: 0.12 });
+      emit((t, env) => R.floorGlow(x + 1.3, y + 1.5, 0, 1.8, '#9d8bff', 0.1 + 0.3 * env.k));
     }
   });
   W.add({
@@ -398,29 +306,9 @@
   });
 
   W.add({
-    id: 'holo-mascot', minx: 11.85, miny: 2.05, maxx: 12.45, maxy: 2.62, h: 88, solid: false,
+    id: 'standee', minx: 10.55, miny: 6.65, maxx: 11.15, maxy: 7.15, h: 100, solid: true,
     draw() {
-      const p = P(12.15, 2.335, 0);
-      R.ctx.save(); R.ctx.translate(p[0], p[1]);
-      rect(-22, -2, 44, 3, '#2a3048', '#3de8ff', 0.6);
-      ell(0, -32, 16, 20, 'rgba(61,232,255,.12)');
-      rr(-14, -58, 28, 54, 4, 'rgba(30,20,60,.35)', 'rgba(61,232,255,.75)', 1.2);
-      circ(0, -44, 9, 'rgba(255,77,166,.25)', '#ff4da6', 1);
-      ell(0, -30, 10, 12, 'rgba(157,139,255,.35)', '#9d8bff', 1);
-      text('♪', 0, -28, 11, '#fff', { weight: 900 });
-      R.ctx.restore();
-    },
-    dyns: [(t) => {
-      const p = P(12.15, 2.335, 56 + Math.sin(t * 2.2) * 4);
-      R.ctx.save(); R.ctx.translate(p[0], p[1]); R.ctx.globalAlpha = 0.55 + 0.25 * Math.sin(t * 3);
-      ell(0, 0, 20, 26, 'rgba(61,232,255,.18)'); R.ctx.restore();
-    }]
-  });
-
-  W.add({
-    id: 'standee', minx: 11.72, miny: 0.88, maxx: 12.32, maxy: 1.38, h: 100, solid: true,
-    draw() {
-      const p = P(12.02, 1.13, 0);
+      const p = P(10.85, 6.9, 0);
       R.ctx.save(); R.ctx.translate(p[0], p[1]);
       ell(0, 1, 14, 6, 'rgba(0,0,0,.3)');
       rr(-18, -92, 36, 90, 6, '#fff7e8', R.OUT, 1.4);
@@ -435,24 +323,56 @@
   W.add({ id: 'plant-sales', minx: 17.0, miny: 4.6, maxx: 17.8, maxy: 5.4, h: 70, solid: true, draw() { Parts.plant(17.05, 4.65, 0.7, 0); } });
   W.add({ id: 'plant-aisle', minx: 5.2, miny: 7.1, maxx: 5.8, maxy: 7.7, h: 60, solid: true, draw() { Parts.plant(5.25, 7.15, 0.55, 0, 'white'); } });
 
-  /* ---------- primary storefront sign (left wall, single layout — no duplicate slogans) ---------- */
+  /* small figure cabinet along the front window, in the gap past the parts case */
+  W.add({
+    id: 'figure-case', minx: 16.05, miny: 2.15, maxx: 16.85, maxy: 2.95, h: 70, solid: true,
+    draw() {
+      const x = 16.08, y = 2.18, w = 0.72, d = 0.7;
+      box({ x, y, w, d, h: 8, c: '#3a2a22', top: '#5a4030' });
+      [0.12, 0.32, 0.52].forEach((f, i) => {
+        const bx = x + 0.08 + i * 0.2;
+        box({ x: bx, y: y + 0.22, w: 0.14, d: 0.16, h: 2.4, z: 8, c: '#f4efe6' });
+        const p = P(bx + 0.07, y + 0.3, 10.4);
+        const col = ['#ff7ab8', '#7ec8ff', '#ffd36b'][i];
+        R.ctx.save(); R.ctx.translate(p[0], p[1]);
+        poly([[-3, 0], [3, 0], [2.2, -9], [-2.2, -9]], col, R.OUT, 0.6);
+        ell(0, -12, 3.2, 3, '#fde6d8', R.OUT, 0.6);
+        poly([[-3.2, -13], [-2.4, -17], [-0.6, -14]], '#1a1428'); poly([[3.2, -13], [2.4, -17], [0.6, -14]], '#1a1428');
+        R.ctx.restore();
+      });
+      glassBox({ x, y, w, d, h: 36, z: 8, a: 0.14 });
+      const a = P(x + 0.04, y + d, 44), b = P(x + w - 0.04, y + d, 44);
+      line(a, b, '#ff7ab8', 1.4);
+    }
+  });
+  W.add({
+    id: 'counter-holo', minx: 12.15, miny: 2.35, maxx: 13.15, maxy: 2.85, h: 96, solid: false,
+    draw() {
+      const p = P(12.65, 2.6, 0);
+      R.ctx.save(); R.ctx.translate(p[0], p[1]);
+      rect(-2, -2, 4, 2, '#2a3048');
+      rr(-30, -78, 60, 52, 4, 'rgba(16,24,48,.4)', 'rgba(61,232,255,.7)', 1.2);
+      text('KURO', 0, -58, 9, '#7ef6ff', { weight: 800 });
+      text('OPEN', 0, -46, 7, '#ff9ad2', { weight: 800 });
+      R.ctx.restore();
+    }
+  });
+
+  /* ---------- neon signs on the interior left wall ---------- */
   (function () {
     const LX = (y) => (R.G.ROWS - y) * 32;
-    const SIGN_Y = 10.0;
     const base = (t, env, glowOnly) => {
-      const f = W.flick(t, 1), x = LX(SIGN_Y), w = 4.4 * 32, cx = x + w / 2, C = R.ctx;
-      const top = -R.G.WH + 12;
+      const f = W.flick(t, 1), x = LX(7.2), w = 5.6 * 32, C = R.ctx;
       planeX(R.G.ROWS, 0, 0, () => {
-        const a = (glowOnly ? 0.92 : 0.6 + 0.4 * env.k) * (0.4 + 0.6 * f);
+        C.globalAlpha = glowOnly ? 1 : 1;
+        const a = (glowOnly ? 0.9 : 0.55 + 0.45 * env.k) * (0.35 + 0.65 * f);
         C.globalAlpha = a;
-        if (glowOnly) { C.shadowColor = '#ff4da6'; C.shadowBlur = 14; }
-        text('クロ', cx - 18, top + 22, 22, glowOnly ? '#ff7ab8' : '#ffd0ea', { stroke: '#ff4da6', strokeW: glowOnly ? 4 : 2, weight: 900, smooth: false });
-        text('PC', cx + 22, top + 22, 22, glowOnly ? '#7df8ff' : '#d4faff', { stroke: '#3de8ff', strokeW: glowOnly ? 4 : 2, weight: 900, smooth: false });
+        if (glowOnly) { C.shadowColor = '#ff4da6'; C.shadowBlur = 18; }
+        text('KURO PC', x + w / 2, -R.G.WH + 49, 34, glowOnly ? '#ff7ab8' : '#ffd0ea', { stroke: '#ff4da6', strokeW: glowOnly ? 5 : 2.4, spacing: 3 });
         C.shadowBlur = 0;
-        text('KURO PC', cx, top + 42, 13, glowOnly ? '#fff' : '#ebe6ff', { weight: 800, spacing: 2.5, smooth: false });
-        C.globalAlpha = (glowOnly ? 0.88 : 0.55 + 0.45 * env.k) * (0.45 + 0.55 * W.flick(t, 5));
-        if (glowOnly) { C.shadowColor = '#9d8bff'; C.shadowBlur = 8; }
-        text('Where the dream come true', cx, top + 58, 9.5, glowOnly ? '#e8f4ff' : '#c8e8ff', { weight: 600, spacing: 0.4, smooth: false });
+        C.globalAlpha = (glowOnly ? 0.85 : 0.5 + 0.5 * env.k) * (0.4 + 0.6 * W.flick(t, 4));
+        if (glowOnly) { C.shadowColor = '#3de8ff'; C.shadowBlur = 12; }
+        text('Where the dream come true', x + w / 2, -R.G.WH + 63, 11.5, glowOnly ? '#3de8ff' : '#d4faff', { style: 'italic', stroke: glowOnly ? '#3de8ff' : null, strokeW: 2.2 });
         C.shadowBlur = 0; C.globalAlpha = 1;
       });
     };

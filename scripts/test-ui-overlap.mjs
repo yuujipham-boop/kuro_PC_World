@@ -19,8 +19,8 @@ async function dismiss(page) {
 async function prepSpeech(page) {
   await page.evaluate(() => {
     const ch = window.__kuro.chars;
-    ch.kuro.x = 17.2; ch.kuro.y = 12.6; ch.kuro.path = []; ch.kuro.walking = false;
-    ch.yuki.x = 16.55; ch.yuki.y = 2.15; ch.yuki.path = []; ch.yuki.walking = false;
+    ch.kuro.x = 13.5; ch.kuro.y = 1.55; ch.kuro.path = []; ch.kuro.walking = false;
+    ch.yuki.x = 15.5; ch.yuki.y = 3.15; ch.yuki.path = []; ch.yuki.walking = false;
   });
   await page.waitForTimeout(500);
   await page.evaluate(() => window.__kuro.placeBubbles && window.__kuro.placeBubbles());

@@ -27,46 +27,30 @@
   };
   W.cellType = (cx, cy) => (cx < 6 && cy >= 8 ? 'P' : cx === 6 && cy >= 11 && cy < 13 ? 'R' : 'F');
   W.zoneAtCell = (cx, cy) => {
-    if (cx < 5 && cy < 6) return 'office';
     if (cx < 6 && cy >= 8) return 'studio';
-    if (cx >= 12 && cy >= 6) return 'repair';
-    if (cy >= 6 && cx === 11) return 'repair';
-    if (cy >= 1 && cy < 4 && cx >= 14 && cx < 18) return 'cafe';
-    if (cy < 6 && cx >= 5 && cx < 12) return 'sales';
-    if (cy < 3 && cx >= 12 && cx < 17) return 'sales';
+    if (cx < 5 && cy < 6) return 'office';
+    if (cx >= 5 && cy < 7) return 'sales';
+    if (cx >= 13 && cy >= 7) return 'repair';
+    if (cx >= 7 && cx < 13 && cy >= 8) return 'cafe';
     return 'aisle';
   };
   W.SPOTS = {
     office: { stand: [[2.0, 2.2], [3.5, 2.2]] },
-    sales: { stand: [[11.4, 3.85], [13.0, 3.85]] },
+    sales: { stand: [[11.2, 2.3], [13.2, 2.3]] },
     studio: { stand: [[2.7, 9.6], [2.7, 11.6]] },
-    repair: { stand: [[15.0, 10.5], [16.4, 10.5]] },
-    cafe: {
-      stand: [[15.6, 2.05], [16.5, 2.15]],
-      sitBy: { kuro: [15.35, 2.0], yuki: [16.75, 2.1] },
-      sit: [[15.25, 1.95], [16.85, 2.05], [17.15, 1.75]]
-    }
+    repair: { stand: [[15.0, 11.0], [16.6, 11.0]] },
+    cafe: { stand: [[10.2, 12.9], [11.6, 12.4]], sitBy: { kuro: [9.8, 9.3], yuki: [11.5, 10.7] }, sit: [[9.7, 9.35], [8.35, 10.65]] }
   };
-  W.SPAWN = [13.4, 1.15];
+  W.SPAWN = [13.7, 1.0];
   W.ZONE_LABELS = {
-    office: { at: [2.8, 3.8] },
-    sales: { at: [12.9, 5.7] },
-    studio: { at: [3.0, 13.2] },
-    repair: { at: [15.4, 11.2] },
-    cafe: { at: [16.0, 2.35] }
+    office: { at: [2.4, 4.6] }, sales: { at: [14.35, 7.55] }, studio: { at: [3.0, 13.2] },
+    repair: { at: [15.6, 12.15] }, cafe: { at: [11.15, 11.35] }
   };
-
-  /** Screen-space QA: approximate readable sign footprints (tile coords). */
   W.SHOP_SIGNS = [
-    { id: 'sign-linh-kien', minx: 6.3, miny: 1.2, maxx: 6.42, maxy: 4.0, h: 104, tall: 10 },
-    { id: 'sign-laptop', minx: 5.78, miny: 0.88, maxx: 7.22, maxy: 0.96, h: 86, tall: 8 },
-    { id: 'sign-pc-rgb', minx: 7.75, miny: 0.88, maxx: 9.35, maxy: 0.96, h: 86, tall: 8 },
-    { id: 'sign-laptop-demo', minx: 7.5, miny: 10.2, maxx: 8.75, maxy: 10.3, h: 12, tall: 8 },
-    { id: 'sign-rgb-a', minx: 7.3, miny: 7.65, maxx: 8.0, maxy: 7.75, h: 12, tall: 8 },
-    { id: 'sign-rgb-b', minx: 9.1, miny: 7.65, maxx: 9.8, maxy: 7.75, h: 12, tall: 8 },
-    { id: 'sign-kuro-neon', minx: 0.08, miny: 9.62, maxx: 0.42, maxy: 10.38, h: 130, tall: 40 },
-    { id: 'sign-kuro-pc-counter', minx: 10.45, miny: 3.4, maxx: 12.45, maxy: 3.5, h: 42, tall: 8 },
-    { id: 'sign-entrance-neon', minx: 12.88, miny: 0.44, maxx: 13.48, maxy: 0.54, h: 4, tall: 6 }
+    { id: 'sign-laptop', minx: 5.7, miny: 0.85, maxx: 7.4, maxy: 0.98, h: 100, tall: 10 },
+    { id: 'sign-pc-rgb', minx: 7.7, miny: 0.88, maxx: 9.5, maxy: 1.0, h: 100, tall: 10 },
+    { id: 'sign-kuro-wall', minx: 0.02, miny: 6.4, maxx: 0.35, maxy: 8.0, h: 128, tall: 16 },
+    { id: 'sign-counter', minx: 12.45, miny: 4.42, maxx: 13.9, maxy: 4.52, h: 14, tall: 8 }
   ];
 
   /* ---------- items ---------- */
@@ -129,16 +113,13 @@
     planeF(cx, cy, z, () => {
       const C = R.ctx;
       if (zone === 'sales') {
-        const base = ev ? '#14182c' : '#121628';
-        rect(0, 0, 1, 1, base);
-        C.fillStyle = 'rgba(61,232,255,.09)'; C.fillRect(0, 0, 1, 0.04);
-        C.fillStyle = 'rgba(255,77,166,.06)'; C.fillRect(0, 0.96, 1, 0.04);
-        for (let i = 0; i < 5; i++) {
-          const ox = 0.08 + i * 0.19 + R.rnd() * 0.04;
-          C.fillStyle = 'rgba(255,255,255,' + (0.04 + R.rnd() * 0.06) + ')';
-          C.fillRect(ox, 0.12 + R.rnd() * 0.7, 0.06, 0.02);
+        for (let k = 0; k < 3; k++) {
+          rect(0, k / 3, 1, 1 / 3 + 0.004, shade(ev ? '#c99b69' : '#c19262', 0.94 + R.rnd() * 0.12));
+          const jx = R.rnd();
+          C.fillStyle = 'rgba(70,35,15,.28)'; C.fillRect(jx, k / 3, 0.012, 1 / 3);
+          C.fillStyle = 'rgba(70,35,15,.3)'; C.fillRect(0, k / 3, 1, 0.012);
+          C.fillStyle = 'rgba(255,230,190,.12)'; C.fillRect(0.05, k / 3 + 0.1, 0.5 * R.rnd() + 0.2, 0.01);
         }
-        C.fillStyle = 'rgba(0,0,0,.35)'; C.fillRect(0, 0, 1, 0.008); C.fillRect(0, 0, 0.008, 1);
       } else if (zone === 'studio') {
         for (let k = 0; k < 3; k++) {
           rect(0, k / 3, 1, 1 / 3 + 0.004, shade(ev ? '#3e3166' : '#463875', 0.92 + R.rnd() * 0.14));
@@ -149,21 +130,17 @@
         C.fillStyle = 'rgba(255,255,255,.35)'; C.fillRect(0, 0, 1, 0.05); C.fillRect(0, 0, 0.05, 1);
         C.fillStyle = 'rgba(120,60,80,.12)'; C.fillRect(0, 0.95, 1, 0.05);
       } else if (zone === 'repair') {
-        rect(0, 0, 1, 1, ev ? '#1a2438' : '#172032');
-        C.fillStyle = 'rgba(157,139,255,.08)'; C.fillRect(0, 0, 1, 0.03);
-        for (let i = 0; i < 6; i++) { C.fillStyle = 'rgba(88,208,255,.05)'; C.fillRect(R.rnd(), R.rnd(), 0.05, 0.018); }
-        C.fillStyle = 'rgba(0,0,0,.4)'; C.fillRect(0, 0, 1, 0.01); C.fillRect(0, 0, 0.01, 1);
+        rect(0, 0, 1, 1, ev ? '#8da6a8' : '#829c9e');
+        C.fillStyle = 'rgba(20,40,50,.2)'; C.fillRect(0, 0, 1, 0.025); C.fillRect(0, 0, 0.025, 1);
+        for (let i = 0; i < 4; i++) { C.fillStyle = 'rgba(255,255,255,.1)'; C.fillRect(R.rnd(), R.rnd(), 0.04, 0.04); }
       } else if (zone === 'office') {
         rect(0, 0, 1, 1, ev ? '#5e6dac' : '#5565a3');
         for (let i = 0; i < 14; i++) { C.fillStyle = 'rgba(255,255,255,' + (0.05 + R.rnd() * 0.08) + ')'; C.fillRect(R.rnd(), R.rnd(), 0.035, 0.035); }
         C.fillStyle = 'rgba(15,10,50,.22)'; C.fillRect(0, 0, 1, 0.02); C.fillRect(0, 0, 0.02, 1);
       } else {
-        rect(0, 0, 1, 1, ev ? '#262044' : '#221c3c');
-        const g = C.createLinearGradient(0, 0, 1, 1);
-        g.addColorStop(0, 'rgba(255,77,166,.04)'); g.addColorStop(0.5, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(61,232,255,.05)');
-        C.fillStyle = g; C.fillRect(0, 0, 1, 1);
-        C.fillStyle = 'rgba(255,255,255,.06)'; C.fillRect(0.08, 0.86, 0.35, 0.02);
-        C.fillStyle = 'rgba(0,0,0,.45)'; C.fillRect(0, 0, 1, 0.01); C.fillRect(0, 0, 0.01, 1);
+        rect(0, 0, 1, 1, ev ? '#c4b8dc' : '#b8acd2');
+        C.fillStyle = 'rgba(60,40,100,.16)'; C.fillRect(0, 0, 1, 0.025); C.fillRect(0, 0, 0.025, 1);
+        C.fillStyle = 'rgba(255,255,255,.1)'; C.beginPath(); C.moveTo(0.1, 0.9); C.lineTo(0.5, 0.1); C.lineTo(0.62, 0.1); C.lineTo(0.22, 0.9); C.fill();
       }
     });
   }
@@ -175,41 +152,28 @@
       R.ctx.fillStyle = 'rgba(255,255,255,.08)';
       for (let i = 0; i < 6; i++) for (let j = 0; j < 4; j++) { R.ctx.beginPath(); R.ctx.arc(0.45 + i * 0.62, 0.45 + j * 0.7, 0.07, 0, 7); R.ctx.fill(); }
     });
-    // main aisle (entrance → counter) — pink neon guide
-    planeF(6.15, 1.15, 0, () => {
-      const C = R.ctx;
-      rect(0, 0, 0.9, 5.2, 'rgba(255,77,166,.1)');
-      C.strokeStyle = 'rgba(255,77,166,.55)'; C.lineWidth = 0.04;
-      C.beginPath(); C.moveTo(0.12, 0.1); C.lineTo(0.12, 5.05); C.stroke();
-      C.strokeStyle = 'rgba(61,232,255,.45)';
-      C.beginPath(); C.moveTo(0.78, 0.1); C.lineTo(0.78, 5.05); C.stroke();
+    // sales runner
+    planeF(9.4, 4.9, 0, () => {
+      rect(0, 0, 5.2, 1.7, '#8a3a5c'); rect(0.06, 0.06, 5.08, 1.58, 'none', '#ffd36b', 0.035);
+      for (let i = 0; i < 9; i++) { R.ctx.fillStyle = i % 2 ? 'rgba(255,255,255,.1)' : 'rgba(0,0,0,.12)'; R.ctx.fillRect(0.2 + i * 0.55, 0.2, 0.3, 1.3); }
     });
-    planeF(6.95, 6.35, 0, () => {
-      const C = R.ctx;
-      rect(0, 0, 4.9, 5.4, 'rgba(255,77,166,.16)', 'rgba(255,77,166,.55)', 0.045);
-      rect(0.16, 0.16, 4.58, 5.08, 'none', 'rgba(61,232,255,.4)', 0.025);
-      C.fillStyle = 'rgba(61,232,255,.55)';
-      for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { C.fillRect(0.55 + i * 1.15, 0.55 + j * 1.25, 0.08, 0.08); }
-    });
-    planeF(9.0, 0.45, 0, () => { rect(0, 0, 3.8, 2.4, 'rgba(255,77,166,.05)', 'rgba(255,77,166,.18)', 0.02); });
-    planeY(10.2, 0.35, 2, () => { rect(0, -10, 88, 10, 'rgba(20,12,40,.55)', 'rgba(255,77,166,.3)', 0.6); text('TRƯNG BÀY', 44, -2.5, 6.5, '#ff7ab8', { weight: 800, spacing: 1, smooth: false }); });
+    planeF(15.9, 2.05, 0, () => { rect(0, 0, 1.15, 1.05, 'rgba(255,77,166,.14)', 'rgba(61,232,255,.35)', 0.03); });
     // entrance mat
     planeF(12.9, 0.35, 0, () => { rect(0, 0, 1.6, 1.3, '#2a2147'); rect(0.06, 0.06, 1.48, 1.18, 'none', '#ff4da6', 0.03); });
-    planeF(12.9, 0.35, 0, () => {
-      rect(0, 0, 1.6, 1.3, '#15102a', '#3de8ff', 0.03);
-      text('クロ', 0.8, 0.55, 0.42, '#ff7ab8', { weight: 900, smooth: false });
+    planeF(12.9, 0.35, 0, () => { R.ctx.save(); R.ctx.scale(0.02, 0.02); text('KURO', 40, 40, 20, '#ffd0ea'); R.ctx.restore(); });
+    // puddles near the door
+    [[13.6, 1.9, 0.8, 0.35], [14.9, 2.3, 0.5, 0.25], [12.4, 2.8, 0.4, 0.2]].forEach((p) => {
+      planeF(p[0], p[1], 0, () => {
+        R.ctx.beginPath(); R.ctx.ellipse(0, 0, p[2], p[3], 0.4, 0, 7); R.ctx.fillStyle = 'rgba(150,180,255,.28)'; R.ctx.fill();
+        R.ctx.strokeStyle = 'rgba(255,255,255,.35)'; R.ctx.lineWidth = 0.02; R.ctx.stroke();
+      });
     });
-    // waiting / tea nook (near counter, away from repair)
-    planeF(15.6, 1.55, 0, () => {
+    // cafe rug
+    planeF(9.7, 10.7, 0, () => {
       const C = R.ctx;
-      const rings = [[1.25, '#f4b6c9'], [1.1, '#fff0e6'], [0.95, '#e88fae']];
-      rings.forEach((r) => { C.beginPath(); C.arc(0.5, 0.55, r[0], 0, 7); C.fillStyle = r[1]; C.fill(); });
-      C.strokeStyle = 'rgba(255,77,166,.3)'; C.lineWidth = 0.025; C.stroke();
-    });
-    // repair zone boundary (cyan)
-    planeF(11.35, 6.0, 0, () => {
-      const C = R.ctx;
-      rect(0, 0, 0.22, 7.5, 'rgba(61,232,255,.12)', 'rgba(61,232,255,.45)', 0.03);
+      const rings = [[2.0, '#e57f9f'], [1.82, '#fff0e6'], [1.64, '#f4b6c9'], [1.2, '#fff0e6'], [1.05, '#e88fae']];
+      rings.forEach((r) => { C.beginPath(); C.arc(0, 0, r[0], 0, 7); C.fillStyle = r[1]; C.fill(); });
+      for (let i = 0; i < 16; i++) { const a = i / 16 * 7; C.beginPath(); C.arc(Math.cos(a) * 1.73, Math.sin(a) * 1.73, 0.07, 0, 7); C.fillStyle = '#e57f9f'; C.fill(); }
     });
     // repair mat (hazard border)
     planeF(13.4, 10.5, 0, () => {
@@ -219,11 +183,8 @@
       for (let i = -8; i < 20; i++) { C.fillStyle = i % 2 ? '#1a1a1a' : '#ffd23f'; C.beginPath(); C.moveTo(i * 0.3, 0); C.lineTo(i * 0.3 + 0.3, 0); C.lineTo(i * 0.3 + 0.3 - 2.6, 2.6); C.lineTo(i * 0.3 - 2.6, 2.6); C.fill(); }
       C.restore();
     });
-    // cat bed (tea corner)
-    planeF(16.55, 2.15, 0, () => {
-      R.ctx.beginPath(); R.ctx.ellipse(0, 0, 0.55, 0.42, 0.2, 0, 7); R.ctx.fillStyle = '#7a63c2'; R.ctx.fill();
-      R.ctx.beginPath(); R.ctx.ellipse(0, 0, 0.38, 0.28, 0.2, 0, 7); R.ctx.fillStyle = '#9a86e0'; R.ctx.fill();
-    });
+    // cat bed rug
+    planeF(11.6, 9.6, 0, () => { R.ctx.beginPath(); R.ctx.ellipse(0, 0, 0.8, 0.6, 0.3, 0, 7); R.ctx.fillStyle = '#7a63c2'; R.ctx.fill(); R.ctx.beginPath(); R.ctx.ellipse(0, 0, 0.55, 0.4, 0.3, 0, 7); R.ctx.fillStyle = '#9a86e0'; R.ctx.fill(); });
   }
 
   function floorAO() {
@@ -376,28 +337,22 @@
     });
     // ---- left wall decor (x = 0 plane, local x = (14 - y)*32)
     const LX = (y) => (G.ROWS - y) * 32;
-    // Primary neon sign mount (text drawn in items-a.js wallDyns)
+    // neon sign board
     planeX(G.ROWS, 0, 0, () => {
-      const x = LX(10.0), w = 4.4 * 32, top = -WH + 8, h = 72;
-      rect(x - 8, top - 4, w + 16, h + 8, '#0a0618', '#1a1030', 2);
-      const C = R.ctx;
-      const g = C.createLinearGradient(x, top, x + w, top + h);
-      g.addColorStop(0, '#1a1238'); g.addColorStop(0.5, '#120c28'); g.addColorStop(1, '#1a1238');
-      rect(x - 2, top, w + 4, h, g);
-      rect(x - 2, top, w + 4, h, null, 'rgba(61,232,255,.35)', 1.2);
-      rect(x + 2, top + 4, w - 4, h - 8, null, 'rgba(255,77,166,.22)', 0.8);
-      [[x - 4, top + 4], [x + w + 4, top + 4], [x - 4, top + h - 4], [x + w + 4, top + h - 4]].forEach((p) => {
-        circ(p[0], p[1], 2, '#6a7488', '#2a3048', 0.8); circ(p[0], p[1], 0.8, '#d0d6e8');
-      });
+      const x = LX(7.2), w = 5.6 * 32;
+      rect(x - 6, -WH + 14, w + 12, 56, '#120c24', '#05030d', 2);
+      rect(x - 2, -WH + 18, w + 4, 48, null, 'rgba(255,77,166,.5)', 1.5);
+      // mounting bolts
+      [[x - 3, -WH + 17], [x + w + 3, -WH + 17], [x - 3, -WH + 63], [x + w + 3, -WH + 63]].forEach((p) => circ(p[0], p[1], 1.6, '#8d98ad'));
     });
-    // staff door (moved down so it does not crowd the sign)
+    // staff door
     planeX(G.ROWS, 0, 0, () => {
-      const x = LX(4.35), w = 1.4 * 32;
+      const x = LX(6.1), w = 1.4 * 32;
       rect(x - 5, -112, w + 10, 112, '#241a3d', R.OUT, 1);
       rect(x, -108, w, 108, '#5a3d86');
       rect(x + 5, -100, w - 10, 40, '#6e4fa0', 'rgba(0,0,0,.3)', 1); rect(x + 5, -52, w - 10, 40, '#6e4fa0', 'rgba(0,0,0,.3)', 1);
       circ(x + 6, -50, 2.4, '#ffd36b', '#241a3d', 1);
-      rect(x + 4, -98, w - 8, 10, 'rgba(244,236,255,.92)', R.OUT, 0.8); text('NHÂN VIÊN', x + w / 2, -92, 6.5, '#4a3366', { weight: 700, smooth: false });
+      rect(x + 8, -131, w - 16, 12, '#f4ecff', R.OUT, 1); text('NHÂN VIÊN', x + w / 2, -122, 7, '#4a3366');
     });
     // framed art above office bookshelf
     planeX(G.ROWS, 0, 108, () => {
@@ -422,29 +377,14 @@
         text(p[4], x + w / 2, -80, 13, '#fff', { stroke: 'rgba(0,0,0,.5)', strokeW: 3 });
       });
     });
-    // large anime hero banner (SFW original art) — sales wall
-    planeY(16.2, 4.6, 118, () => {
-      const C = R.ctx, w = 2.2 * 32, h = 78;
-      rect(-4, -h - 6, w + 8, h + 8, '#0a0618', 'rgba(61,232,255,.35)', 1.2);
-      const g = C.createLinearGradient(0, -h - 4, 0, -4);
-      g.addColorStop(0, '#1a1060'); g.addColorStop(0.5, '#6a2fa8'); g.addColorStop(1, '#ff7ab8');
-      rect(0, -h - 4, w, h, g);
-      circ(w * 0.72, -h * 0.72, 12, '#fff6d0', 'rgba(255,255,255,.5)', 1.5);
-      C.fillStyle = '#0d0820';
-      C.beginPath(); C.ellipse(w * 0.38, -h * 0.55, 11, 12, 0, 0, 7); C.fill();
-      poly([[w * 0.38 - 11, -h * 0.58], [w * 0.38 - 9, -h * 0.72], [w * 0.38 - 2, -h * 0.62]], '#0d0820');
-      poly([[w * 0.38 + 11, -h * 0.58], [w * 0.38 + 9, -h * 0.72], [w * 0.38 + 2, -h * 0.62]], '#0d0820');
-      text('KURO × ANIME', w * 0.5, -14, 9, '#fff', { weight: 900, stroke: 'rgba(0,0,0,.45)', strokeW: 2, smooth: false });
-      rect(2, -h - 2, w - 4, 3, '#3de8ff'); rect(2, -5, w - 4, 2, '#ff4da6');
-    });
-    // clock face (static, clear of sign)
-    planeY(5.8, 0, 138, () => {
+    // clock face (static)
+    planeY(7.6, 0, 138, () => {
       circ(0, 0, 17, '#2a2147', '#111', 1.5); circ(0, 0, 14.5, '#fff7ee');
       for (let i = 0; i < 12; i++) { const a = i / 12 * 6.2832; line([Math.sin(a) * 11.2, -Math.cos(a) * 11.2], [Math.sin(a) * 13.4, -Math.cos(a) * 13.4], '#3a2f5e', i % 3 ? 1 : 2, 'butt'); }
     });
     W.wallDyns.push((t, env) => {
       const s = env.sec, h = (s / 3600) % 12, m = (s / 60) % 60;
-      planeY(5.8, 0, 138, () => {
+      planeY(7.6, 0, 138, () => {
         const ha = h / 12 * 6.2832, ma = m / 60 * 6.2832, sa = (s % 60) / 60 * 6.2832;
         line([0, 0], [Math.sin(ha) * 7.5, -Math.cos(ha) * 7.5], '#2a2147', 2.6);
         line([0, 0], [Math.sin(ma) * 11.5, -Math.cos(ma) * 11.5], '#2a2147', 1.8);
@@ -642,8 +582,8 @@
       line([-w * 0.3, -34], [-w * 0.3, -44], '#c9cfdc', 1); line([w * 0.3, -34], [w * 0.3, -44], '#c9cfdc', 1);
       rect(-w / 2 + 6, -34, w - 12, 30, 'rgba(10,6,24,.55)', 'rgba(255,77,166,' + (0.4 * f) + ')', 1);
       C.globalAlpha = 0.45 + 0.55 * f;
-      text('KURO PC', 0, -18, 17, '#ffd0ea', { stroke: '#ff4da6', strokeW: 2.2, smooth: false });
-      text('OPEN', 0, -6, 8, '#9dffd0', { weight: 800, smooth: false });
+      text('KURO PC', 0, -16, 19, '#ffd0ea', { stroke: '#ff4da6', strokeW: 2.4 });
+      text('MỞ CỬA · OPEN', 0, -6.5, 7.5, '#9dffd0');
       C.globalAlpha = 1; C.restore();
     });
   }
@@ -652,10 +592,10 @@
   const pendants = [];
   function ceiling() {
     const z = WH - 16;
-    // beams stay over the office and the left aisle, clear of the shelf faces and the repair signs
-    box({ x: 1.5, y: 5.15, w: 4.2, d: 0.22, h: 8, z, c: '#4a3a30', top: '#6a5240' });
-    box({ x: 2.35, y: 1.7, w: 0.22, d: 3.4, h: 8, z, c: '#4a3a30', top: '#6a5240' });
-    pendants.push({ x: 2.6, y: 4.6, col: '#ffb86a', len: 26 }, { x: 8.4, y: 2.2, col: '#ff8fd0', len: 34 }, { x: 13.6, y: 3.6, col: '#7ee8ff', len: 30 }, { x: 4.6, y: 3.0, col: '#ffd98a', len: 30 }, { x: 10.0, y: 9.0, col: '#ff7ab8', len: 36 });
+    [[2.6, 1.35, 'y', 4.25], [7.15, 1.35, 'y', 3.65], [13.15, 1.35, 'y', 3.05]].forEach((b) => box({ x: b[0] - 0.14, y: b[1], w: 0.28, d: b[3], h: 10, z, c: '#4a3a30', top: '#6a5240' }));
+    [[3.0, 0, 5.0], [10.0, 0, 4.4]].forEach((b) => box({ x: 0, y: b[0] - 0.14, w: b[2], d: 0.28, h: 10, z, c: '#4a3a30', top: '#6a5240' }));
+    // cross hangers
+    pendants.push({ x: 2.6, y: 4.6, col: '#ffb86a', len: 26 }, { x: 8.0, y: 4.0, col: '#ff8fd0', len: 34 }, { x: 13.6, y: 3.6, col: '#7ee8ff', len: 30 }, { x: 4.6, y: 3.0, col: '#ffd98a', len: 30 }, { x: 10.0, y: 9.0, col: '#ff7ab8', len: 36 });
     // hanging plants
     W.hangPlants = [{ x: 8.0, y: 1.4, len: 24 }, { x: 13.6, y: 1.0, len: 26 }, { x: 2.6, y: 1.2, len: 24 }];
   }

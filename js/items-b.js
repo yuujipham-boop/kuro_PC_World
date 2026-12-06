@@ -235,26 +235,11 @@
     }
   });
 
-  function loungeChair(id, cx, cy, col) {
-    W.add({
-      id, minx: cx - 0.1, miny: cy - 0.28, maxx: cx + 0.58, maxy: cy + 0.28, h: 62, solid: false,
-      draw() {
-        const x = cx, y = cy;
-        const sh = P(x + 0.2, y, 0); ell(sh[0], sh[1] + 1, 16, 8, 'rgba(0,0,0,.28)');
-        [[x + 0.45, y - 0.3], [x + 0.45, y + 0.3], [x - 0.0, y - 0.3], [x - 0.0, y + 0.3]].forEach((p) => box({ x: p[0] - 0.04, y: p[1] - 0.04, w: 0.08, d: 0.08, h: 13, c: '#6b4a33' }));
-        box({ x: x - 0.1, y: y - 0.4, w: 0.12, d: 0.8, h: 34, z: 13, c: '#8a5a40' });
-        box({ x: x - 0.02, y: y - 0.4, w: 0.55, d: 0.8, h: 3, z: 13, c: '#8a5a40' });
-        box({ x: x + 0.02, y: y - 0.36, w: 0.48, d: 0.72, h: 3.4, z: 16, c: col, top: shade(col, 1.15) });
-        box({ x: x - 0.06, y: y - 0.3, w: 0.08, d: 0.6, h: 20, z: 20, c: col });
-      }
-    });
-  }
-
-  /* ======================= CAFE (front window lounge) ======================= */
+  /* ======================= CAFE ======================= */
   W.add({
-    id: 'cafe-table', minx: 16.22, miny: 1.52, maxx: 17.08, maxy: 2.28, h: 56, solid: true,
+    id: 'cafe-table', minx: 9.05, miny: 9.95, maxx: 10.35, maxy: 11.25, h: 56, solid: true,
     draw() {
-      const base = P(16.65, 1.9, 0), top = P(16.65, 1.9, 30);
+      const base = P(9.7, 10.6, 0), top = P(9.7, 10.6, 30);
       ell(base[0], base[1], 15, 7.5, '#5a3d2b', R.OUT, 1);
       rect(base[0] - 3, top[1], 6, 30, '#7a5640'); R.ctx.strokeStyle = R.OUT; R.ctx.lineWidth = 1; R.ctx.strokeRect(base[0] - 3, top[1], 6, 30);
       ell(top[0], top[1] + 4, 30, 15, '#a47850', R.OUT, 1);
@@ -262,8 +247,9 @@
       ell(top[0], top[1], 25, 12, 'rgba(255,170,190,.35)');
       R.ctx.save(); R.ctx.beginPath(); R.ctx.ellipse(top[0], top[1], 30, 15, 0, 0, 7); R.ctx.clip();
       R.ctx.fillStyle = '#ffd1dc'; for (let i = 0; i < 16; i++) { const a = i / 16 * 6.283; R.ctx.beginPath(); R.ctx.arc(top[0] + Math.cos(a) * 28, top[1] + Math.sin(a) * 14, 3, 0, 7); R.ctx.fill(); } R.ctx.restore();
-      Parts.cup(16.35, 2.05, 30, '#ffffff'); Parts.cup(17.0, 1.68, 30, '#ffd7e4');
-      const tp = P(16.68, 1.98, 30);
+      Parts.cup(9.3, 10.85, 30, '#ffffff'); Parts.cup(10.1, 10.2, 30, '#ffd7e4');
+      // teapot
+      const tp = P(9.75, 10.7, 30);
       R.ctx.save(); R.ctx.translate(tp[0], tp[1]);
       ell(0, -7, 9, 7, '#7cc8e6', R.OUT, 1); ell(0, -13, 5, 2.2, '#5fa8c6', R.OUT, 1); circ(0, -16, 2.2, '#fff', R.OUT, 1);
       R.ctx.beginPath(); R.ctx.moveTo(8, -9); R.ctx.quadraticCurveTo(15, -14, 13, -17); R.ctx.strokeStyle = '#5fa8c6'; R.ctx.lineWidth = 3; R.ctx.stroke();
@@ -271,37 +257,52 @@
       R.ctx.restore();
       dyn((t) => { Parts.steamAt(tp[0] + 13, tp[1] - 18, t, 1.3, 1.2); });
       // pastry plate
-      const pp = P(16.42, 1.68, 30);
+      const pp = P(9.4, 10.2, 30);
       ell(pp[0], pp[1], 10, 4.6, '#fff', R.OUT, 1); circ(pp[0] - 3, pp[1] - 3, 3.2, '#ffb3c8', R.OUT, 0.8); circ(pp[0] + 2, pp[1] - 3, 3.2, '#9ee6c9', R.OUT, 0.8); circ(pp[0] + 6, pp[1] - 2, 3.2, '#ffe38a', R.OUT, 0.8);
       // flower vase
-      const vp = P(17.0, 2.08, 30); rr(vp[0] - 3, vp[1] - 10, 6, 10, 2, '#9ad8ff', R.OUT, 1);
+      const vp = P(10.15, 10.95, 30); rr(vp[0] - 3, vp[1] - 10, 6, 10, 2, '#9ad8ff', R.OUT, 1);
       [[-3, -16, '#ff7ab8'], [2, -18, '#ffd36b'], [4, -14, '#ff9ec4']].forEach((f) => { line([vp[0], vp[1] - 10], [vp[0] + f[0], vp[1] + f[1]], '#3cb06a', 1.2); circ(vp[0] + f[0], vp[1] + f[1], 3, f[2], R.OUT, 0.8); });
     }
   });
-  loungeChair('yuki-chair', 15.08, 2.12, '#ff9ec4');
-  loungeChair('lounge-chair-b', 16.88, 2.02, '#9ad8ff');
-  loungeChair('lounge-chair-c', 17.12, 1.55, '#ffd36b');
   W.add({
-    id: 'tea-bar', minx: 15.35, miny: 1.38, maxx: 16.12, maxy: 1.98, h: 80, solid: true,
+    id: 'yuki-chair', minx: 7.85, miny: 10.25, maxx: 8.05, maxy: 11.05, h: 62, solid: false, noShadow: false,
     draw() {
-      const x = 15.38, y = 1.42, w = 0.72, d = 0.5;
-      box({ x, y, w, d, h: 28, c: '#d7b08a', top: '#f0d3ad' });
-      faceY(y + d, x + 0.06, x + w - 0.06, 3, 24, '#b98f68', R.OUT);
-      planeY(x + 0.1, y + d, 8, () => { text('TRÀ', 18, -7, 7, '#a8445f', { weight: 800 }); });
-      const k = P(x + 0.22, y + 0.28, 28);
-      ell(k[0], k[1] - 6, 7, 6, '#c9cfdc', R.OUT, 1);
-      dyn((t) => Parts.steamAt(k[0] + 10, k[1] - 12, t, 0.45, 1));
-      for (let i = 0; i < 3; i++) {
-        const p = P(x + 0.38 + i * 0.16, y + 0.26, 28);
-        rr(p[0] - 4, p[1] - 12, 8, 12, 2, ['#9ad8a0', '#ffd36b', '#ff9ec4'][i], R.OUT, 1);
-      }
-      emit((t, env) => { const p = P(x + 0.4, y + 0.25, 52); R.glow(p[0], p[1], 40, '#ffcf8a', 0.06 + 0.28 * env.k); });
+      const x = 8.0, y = 10.65;
+      const sh = P(x + 0.2, y, 0); ell(sh[0], sh[1] + 1, 16, 8, 'rgba(0,0,0,.28)');
+      [[x + 0.45, y - 0.3], [x + 0.45, y + 0.3], [x - 0.0, y - 0.3], [x - 0.0, y + 0.3]].forEach((p) => box({ x: p[0] - 0.04, y: p[1] - 0.04, w: 0.08, d: 0.08, h: 13, c: '#6b4a33' }));
+      box({ x: x - 0.1, y: y - 0.4, w: 0.12, d: 0.8, h: 34, z: 13, c: '#8a5a40' });
+      box({ x: x - 0.02, y: y - 0.4, w: 0.55, d: 0.8, h: 3, z: 13, c: '#8a5a40' });
+      box({ x: x + 0.02, y: y - 0.36, w: 0.48, d: 0.72, h: 3.4, z: 16, c: '#ff9ec4', top: '#ffc2d8' });
+      box({ x: x - 0.06, y: y - 0.3, w: 0.08, d: 0.6, h: 20, z: 20, c: '#ff9ec4' });
     }
   });
   W.add({
-    id: 'pastry-case', minx: 15.28, miny: 2.08, maxx: 15.92, maxy: 2.68, h: 66, solid: true,
+    id: 'tea-bar', minx: 7.0, miny: 8.0, maxx: 10.6, maxy: 8.8, h: 80, solid: true,
     draw() {
-      const x = 15.32, y = 2.12, w = 0.52, d = 0.48;
+      const x = 7.0, y = 8.05, w = 3.6, d = 0.7;
+      box({ x, y, w, d, h: 32, c: '#d7b08a', top: '#f0d3ad' });
+      faceY(y + d, x + 0.1, x + w - 0.1, 3, 28, '#b98f68', R.OUT); faceY(y + d, x + 0.15, x + w - 0.15, 22, 24, '#f4e4cf');
+      for (let i = 0; i < 3; i++) faceY(y + d, x + 0.25 + i * 1.15, x + 1.25 + i * 1.15, 5, 19, 'rgba(0,0,0,.1)', 'rgba(0,0,0,.25)', 1);
+      planeY(x + 0.5, y + d, 10, () => { text('TRÀ · BÁNH', 22, -8, 8, '#a8445f'); });
+      // kettle
+      const k = P(x + 0.5, y + 0.35, 32); ell(k[0], k[1] - 8, 9, 8, '#c9cfdc', R.OUT, 1); rr(k[0] - 4, k[1] - 22, 8, 5, 2, '#3a3f55', R.OUT, 1);
+      R.ctx.beginPath(); R.ctx.moveTo(k[0] + 8, k[1] - 10); R.ctx.lineTo(k[0] + 15, k[1] - 16); R.ctx.strokeStyle = '#c9cfdc'; R.ctx.lineWidth = 3; R.ctx.stroke();
+      dyn((t) => Parts.steamAt(k[0] + 15, k[1] - 17, t, 0.5, 1));
+      // jars
+      for (let i = 0; i < 4; i++) { const p = P(x + 1.2 + i * 0.42, y + 0.35, 32); rr(p[0] - 5, p[1] - 17, 10, 17, 2, ['#9ad8a0', '#ffd36b', '#ff9ec4', '#b6a2ff'][i], R.OUT, 1); rr(p[0] - 5.5, p[1] - 20, 11, 4, 1.5, '#6b4a33', R.OUT, 1); rect(p[0] - 3, p[1] - 12, 6, 5, 'rgba(255,255,255,.7)'); }
+      // cups stack + plant + shelf above
+      for (let i = 0; i < 4; i++) { const p = P(x + 2.95, y + 0.35, 32 + i * 4); ell(p[0], p[1] - 3, 6, 2.6, '#fff', R.OUT, 1); }
+      Parts.plant(x + 3.1, y + 0.2, 0.3, 32);
+      box({ x: x + 0.2, y: y + 0.05, w: 2.8, d: 0.35, h: 1.6, z: 62, c: '#a47850' });
+      for (let i = 0; i < 6; i++) { const p = P(x + 0.4 + i * 0.45, y + 0.25, 63.6); rr(p[0] - 4, p[1] - 11, 8, 11, 2, ['#ff9ec4', '#9ad8a0', '#ffe38a', '#b6a2ff', '#7cc8e6', '#ffb36b'][i], R.OUT, 1); }
+      box({ x: x + 0.1, y: y + 0.05, w: 0.1, d: 0.35, h: 30, z: 33, c: '#8a5a40' }); box({ x: x + 3.0, y: y + 0.05, w: 0.1, d: 0.35, h: 30, z: 33, c: '#8a5a40' });
+      emit((t, env) => { const p = P(x + 1.6, y + 0.3, 66); R.glow(p[0], p[1], 50, '#ffcf8a', 0.06 + 0.3 * env.k); });
+    }
+  });
+  W.add({
+    id: 'pastry-case', minx: 10.8, miny: 8.05, maxx: 13.0, maxy: 8.9, h: 66, solid: true,
+    draw() {
+      const x = 10.85, y = 8.1, w = 2.1, d = 0.75;
       box({ x, y, w, d, h: 18, c: '#f4e4cf', top: '#fff2e0' });
       faceY(y + d, x + 0.08, x + w - 0.08, 3, 15, '#e0c9a8', R.OUT);
       planeY(x + 0.2, y + d, 5, () => { text('BÁNH NGỌT', 34, -3, 7, '#a8445f'); });
@@ -321,29 +322,27 @@
     }
   });
   W.add({
-    id: 'menu-board', minx: 14.2, miny: 0.15, maxx: 14.85, maxy: 0.65, h: 60, solid: false,
+    id: 'menu-board', minx: 7.2, miny: 12.2, maxx: 7.9, maxy: 12.6, h: 60, solid: true,
     draw() {
-      const p = P(14.52, 0.42, 0);
-      R.ctx.save(); R.ctx.translate(p[0], p[1]); line([-8, 12], [-4, -28], '#6b4a33', 2.5); line([8, 12], [4, -28], '#6b4a33', 2.5);
-      rr(-16, -34, 32, 26, 2, '#2b2a3a', '#a47850', 2.5);
-      text('TRÀ', 0, -28, 7, '#ffd36b'); text('25–45k', 0, -21, 4.5, '#fff'); text('Bánh 20k', 0, -16, 4.5, '#ff9ec4');
+      const p = P(7.5, 12.4, 0);
+      R.ctx.save(); R.ctx.translate(p[0], p[1]); line([-10, 0], [-4, -48], '#6b4a33', 3); line([10, 0], [4, -48], '#6b4a33', 3);
+      rr(-14, -50, 28, 30, 2, '#2b2a3a', '#a47850', 3);
+      text('MENU', 0, -42, 6, '#ffd36b'); line([-9, -38], [9, -38], '#ffd36b', 0.8);
+      text('Trà đào 25k', 0, -33, 4.5, '#fff'); text('Matcha 35k', 0, -27, 4.5, '#fff'); text('Bánh 20k', 0, -22, 4.5, '#ff9ec4');
       R.ctx.restore();
     }
   });
+  W.add({ id: 'plant-cafe', minx: 12.7, miny: 12.7, maxx: 13.3, maxy: 13.3, h: 60, solid: true, draw() { Parts.plant(12.72, 12.72, 0.55, 0); } });
+  W.add({ id: 'plant-cafe2', minx: 6.9, miny: 13.1, maxx: 7.5, maxy: 13.7, h: 60, solid: true, draw() { Parts.plant(6.95, 13.12, 0.5, 0, 'white'); } });
   W.add({
-    id: 'magazine-stand', minx: 16.02, miny: 2.42, maxx: 16.48, maxy: 3.02, h: 54, solid: true,
+    id: 'cushions', minx: 11.0, miny: 11.5, maxx: 12.4, maxy: 12.6, h: 18, solid: false,
     draw() {
-      const p = P(16.25, 2.72, 0);
-      R.ctx.save(); R.ctx.translate(p[0], p[1]);
-      rr(-10, -4, 20, 4, 1, '#3a3d58', R.OUT, 1); rect(-8, -28, 16, 24, '#2a2d44', R.OUT, 1);
-      ['PC WORLD', 'RGB', 'ANIME'].forEach((t, i) => {
-        rr(-7, -26 + i * 8, 14, 6, 1, ['#ff7ab8', '#58d0ff', '#ffd36b'][i], R.OUT, 0.8);
-        text(t, 0, -22 + i * 8, 3.2, '#1a1240', { weight: 800 });
+      [[11.5, 11.9, '#ff9ec4'], [12.0, 12.3, '#9ad8ff']].forEach((c) => {
+        const p = P(c[0], c[1], 0); ell(p[0], p[1] + 1, 15, 7.5, 'rgba(0,0,0,.25)');
+        ell(p[0], p[1] - 4, 14, 7, c[2], R.OUT, 1.2); ell(p[0], p[1] - 7, 10, 4.6, shade(c[2], 1.2)); circ(p[0], p[1] - 7, 1.6, shade(c[2], 0.7));
       });
-      R.ctx.restore();
     }
   });
-  W.add({ id: 'plant-cafe', minx: 17.32, miny: 1.68, maxx: 17.82, maxy: 2.18, h: 60, solid: false, draw() { Parts.plant(17.38, 1.72, 0.42, 0, 'white'); } });
 
   /* extra repair-zone mood: server rack / toolbox on the floor */
   W.add({
