@@ -238,17 +238,10 @@
     KG.save();
   };
 
-  /* arrivals: real-time pace, busier at lunch and in the evening */
-  F.rushMul = function (min) {
-    let m = 1;
-    D.DAY.rush.forEach((r) => { if (min >= r.from && min < r.to) m = r.mul; });
-    return m;
-  };
   F.nextGap = function () {
+    if (KG.traffic) return KG.traffic.nextGapSec(F.clock);
     const S = KG.S;
-    const rain = F.rainOn;
-    const wMul = (KG.regulars && KG.regulars.st().flags.spawnMul) || 1;
-    const rate = (0.78 + S.rep / 100 * 0.55 + KG.charm()) * (rain ? 0.9 : 1) * F.rushMul(F.clock) * wMul;
+    const rate = (0.78 + S.rep / 100 * 0.55 + KG.charm()) * (F.rainOn ? 0.9 : 1);
     return D.DAY.arrive * 60 * rnd(0.5, 1.5) / rate;
   };
 
@@ -268,7 +261,7 @@
     if (!T) return;
     const sc = T.sched;
     const raining = sc.rainFrom > 0 && F.clock >= sc.rainFrom && F.clock < sc.rainTo;
-    if (raining && !F.rainOn) { F.rainOn = true; F.app.setRain(true); UI.toast('Trời đổ mưa! Khách ít hơn nhưng nhiều máy hỏng', ''); }
+    if (raining && !F.rainOn) { F.rainOn = true; F.app.setRain(true); UI.toast('Trời đổ mưa!', ''); }
     if (!raining && F.rainOn) { F.rainOn = false; F.app.setRain(false); UI.toast('Mưa tạnh rồi', ''); }
     if (F.phase === 'open' && !KG.modalCount) {
       const e = sc.evs.find((x) => !x.done && F.clock >= x.at);

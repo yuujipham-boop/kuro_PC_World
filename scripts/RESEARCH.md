@@ -134,3 +134,78 @@ Notable mappings: `tools1` screwdriver/meter kit ~4.8M; `tools2` microscope + Ha
 ## Sanity check (simulator, not accounting)
 
 With overhead **520k/day** (no staff) and ~4–8 jobs/day at mixed repair/clean/accessory, **net** often **1.5–4M/day** once established — so **`repair_t2` (~3.5M)** is roughly **1–3 good days** of profit (cheap starter posters/plants same day from spare cash), while **`facade_t3` (~37M)** or **`decor_arcade` (~29M)** need **weeks** of saving. Tuning is intentional: expensive gear should feel earned.
+
+---
+
+# Customer traffic — Biên Hòa, Đồng Nai (`js/game-traffic.js`)
+
+**Player rule:** arrival pacing is invisible — no citations, foot-traffic stats, or “mùa/vì sao đông” copy in UI. Implementation only.
+
+**Setting:** neighborhood PC sales + repair (~25–35 m²), not a mega-mall chain. Comparable shops on đường nhỏ gần khu dân cư / học sinh / văn phòng khu vực Biên Hòa và ngoại TP.HCM.
+
+## Area context (2025–2026, rounded)
+
+| Fact | Band used in sim | Notes |
+|------|------------------|--------|
+| Thành phố Biên Hòa | ~1.2–1.3 triệu dân (tỉnh Đồng Nai) | Đô thị lõi ~500k+; mật độ cao hơn ngoại ô Long Thành |
+| Mật độ quận/TP lõi | ~3k–8k người/km² (ước) | Đủ đông để có vỉa hè thương mại nhỏ, không phải cao điểm Q1 |
+| Tiệm PC “mom & pop” | **10–20 lượt khách/ngày** mở cửa 08:00–21:30 | Gồm sửa, vệ sinh, mua phụ kiện, hỏi giá; không phải 100% thành job |
+| Trong đó việc sửa/chốt đơn | ~**4–10 job/ngày** | Phần còn lại chỉ xem, hỏi, hoặc mua lẻ nhỏ |
+| Thứ 7–CN | **+15–25%** walk-in | Học sinh, game thủ, gia đình ghé sau giờ làm |
+
+Calibration target at **rep 30, không charm**: **`expectedDaily` ≈ 14–17** (see `scripts/test-traffic-model.mjs`). Base mean gap **52 phút** trước nhân hệ số giờ.
+
+## Hourly pattern (Asia/Ho_Chi_Minh shop clock)
+
+Việt Nam hay ăn trưa 11:30–13:00 → **trưa chậm**, tan học / tan làm **17:00–20:30 đỉnh**.
+
+| Window | Rate mul | Reasoning |
+|--------|----------|-----------|
+| 08:00–10:00 | 0.88 | Mở cửa, ít người trên đường |
+| 10:00–11:30 | 1.06 | Bắt đầu đông |
+| 11:30–13:00 | **0.68** | **Lunch dip** |
+| 13:00–14:30 | 1.04 | Sau trưa nhẹ |
+| 14:30–17:00 | 0.90 | Chiều ổn định |
+| 17:00–20:30 | **1.72** | **Evening peak** (tan ca, học sinh, game) |
+| 20:30–21:00 | 1.14 | Tàn ca |
+
+Inter-arrival: `nextGapSec = (BASE_GAP_SEC × U(0.72,1.38)) / (hourly × calendar × weekly × upgrade × rain)`.
+
+## Calendar & seasonal multipliers
+
+| Effect | Mul | Window |
+|--------|-----|--------|
+| Cuối tuần | ×1.20 | `dow` 0 or 6 |
+| **Pre-Tết rush** | ×1.34 | 16 ngày → 2 ngày trước mùng 1 (`TET_START` table) |
+| **Tết (nghỉ nhẹ)** | ×0.55 | mùng 1 → +5 ngày (nhiều tiệm đóng bớt / khách đi) |
+| **Post-Tết lull** | ×0.76 | +6 → +20 ngày sau mùng 1 |
+| **Tựu trường** | ×1.26 | tháng 8–9 (laptop, phím, vệ sinh) |
+| Mùa mưa ĐN (nền) | ×0.97 | tháng 5–10 (ít ra đường hơn, kể cả trời khô) |
+| Mùa thi | ×1.12 | tháng 4–5 (`game-regulars.js` weekly, job mix) |
+| Mùa game | ×1.14 | tháng 11–12 |
+
+Tết dates share **`TET_START`** with `game-seasons.js` (decor only — decor does not change spawn).
+
+## Rain (Open-Meteo + local sim)
+
+- **`game-life.js`**: `latitude=11.27, longitude=106.82` (Biên Hòa), `current=rain,weather_code`.
+- **`rainMul`**: 0.87 when rain (sim `F.rainOn` or live `S.weather.rain` &lt; ~55 min); **0.74** heavy codes (63,65,66,67,82,95,96,99).
+- Random intra-day shower in `game-flow.js` `sched.rainFrom/To` still drives visuals; traffic uses either sim or API.
+
+## Upgrades & reputation (walk-in %)
+
+| Factor | Formula | Typical band |
+|--------|---------|--------------|
+| Reputation | `0.84 + rep/100 × 0.36` | rep 30 → ~0.95; rep 80 → ~1.13 |
+| Charm upgrades | `1 + Σ charm fx` | +3% … +15% per item; stacks |
+| Rush event buff | +0.9 flat via `KG.charm()` | Short viral spike |
+
+Charm lines in shop UI (“Khách vào +8%”) match **`upgradeMul`** — marketing lift (neon, studio, FB ads), not foot-traffic citations.
+
+## Dev check
+
+```bash
+node scripts/test-traffic-model.mjs
+```
+
+Expected ballpark: weekday ~16, Saturday ~19, pre-Tết ~22, post-Tết ~12, rain mul &lt; 1.

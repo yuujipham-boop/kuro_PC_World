@@ -158,11 +158,11 @@
   const PANTS = ['#2d3350', '#3b3f66', '#5a4a3a', '#2c5560', '#6a4a7a', '#44485c'];
 
   /* ================= economy / progression ================= */
-  /* Real Asia/Saigon time. Minutes since midnight; arrive = mean minutes between customers; patience in real minutes. */
+  /* Real Asia/Saigon time. Arrival pacing: js/game-traffic.js (Biên Hòa model). arrive/rush = legacy fallback only. */
   const DAY = {
     open: 8 * 60, close: 21 * 60 + 30, lastSpawn: 21 * 60, leaveAfter: 5, summaryAfter: 10, summaryMax: 60,
     arrive: 6.5, patience: [14, 22],
-    rush: [{ from: 8 * 60, to: 9 * 60 + 30, mul: 0.75 }, { from: 11 * 60 + 30, to: 13 * 60 + 30, mul: 1.5 }, { from: 14 * 60, to: 16 * 60, mul: 0.85 }, { from: 18 * 60, to: 20 * 60 + 30, mul: 1.7 }]
+    rush: []
   };
   /** Vốn lưu động ban đầu: tiền mặt + một ít linh kiện (chưa tính cọc mặt bằng). */
   const START = { money: 42000000, rep: 30 };

@@ -14,9 +14,9 @@
   ];
 
   const WEEKLY = [
-    { key: 'school', months: [8, 9], title: 'Mùa tựu trường', blurb: 'Nhiều laptop cần sửa màn/ bàn phím / vệ sinh.', spawnMul: 1.25, tags: ['lap', 'keyboard', 'clean'] },
-    { key: 'exam', months: [4, 5], title: 'Mùa thi cử', blurb: 'Khách vội, kiên nhẫn thấp; ưu tiên sửa nhanh.', spawnMul: 1.15, patienceMul: 0.82 },
-    { key: 'game', months: [11, 12], title: 'Mùa game mới', blurb: 'Nhu cầu nâng GPU / ráp PC tăng.', spawnMul: 1.2, buildBias: true }
+    { key: 'school', months: [8, 9], title: 'Mùa tựu trường', blurb: 'Nhiều laptop cần sửa màn/ bàn phím / vệ sinh.', spawnMul: 1, tags: ['lap', 'keyboard', 'clean'] },
+    { key: 'exam', months: [4, 5], title: 'Mùa thi cử', blurb: 'Khách vội — ưu tiên sửa nhanh.', spawnMul: 1.12, patienceMul: 0.82 },
+    { key: 'game', months: [11, 12], title: 'Mùa game mới', blurb: 'Nhu cầu nâng GPU / ráp PC tăng.', spawnMul: 1.14, buildBias: true }
   ];
 
   function st() {
