@@ -979,6 +979,28 @@
         ctx.restore();
       }
     };
+    /* One night mask for the back rooms, with the rest room cut out so it cannot
+       paint a second shadow over the futons or the lamp. */
+    const mask = document.createElement('canvas');
+    mask.width = G.W;
+    mask.height = G.H;
+    const m = mask.getContext('2d');
+    m.fillStyle = '#12183f';
+    (W.backPolys || []).forEach((poly) => {
+      if (!poly || poly.length < 3) return;
+      m.beginPath();
+      poly.forEach((p, i) => (i ? m.lineTo(p[0], p[1]) : m.moveTo(p[0], p[1])));
+      m.closePath();
+      m.fill();
+    });
+    if (W.restPoly && W.restPoly.length) {
+      m.globalCompositeOperation = 'destination-out';
+      m.beginPath();
+      W.restPoly.forEach((p, i) => (i ? m.lineTo(p[0], p[1]) : m.moveTo(p[0], p[1])));
+      m.closePath();
+      m.fill();
+    }
+    W.backNightMask = mask;
   }
   function convexHull(pts) {
     const p = pts.map((q) => [q[0], q[1]]).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
@@ -1192,6 +1214,13 @@
       });
     }
     W.outsideDyns.forEach((f) => f(env.t, env, dt));
+    if (env.asleep && W.backNightMask) {
+      ctx.save();
+      ctx.globalCompositeOperation = 'multiply';
+      ctx.globalAlpha = 0.78;
+      ctx.drawImage(W.backNightMask, 0, 0, G.W, G.H);
+      ctx.restore();
+    }
     ctx.drawImage(shellCv, 0, 0, G.W, G.H);
     W.wallDyns.forEach((f) => f(env.t, env));
     W.shopDyns.forEach((f) => { ctx.save(); f(env.t, env, dt); ctx.restore(); });
@@ -1247,18 +1276,6 @@
         ctx.restore();
       }
       if (env.asleep && W.backPolys) {
-        W.backPolys.forEach((poly) => {
-          ctx.save();
-          ctx.beginPath();
-          poly.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])));
-          ctx.closePath();
-          ctx.clip();
-          ctx.globalCompositeOperation = 'multiply';
-          ctx.globalAlpha = 0.78;
-          ctx.fillStyle = '#12183f';
-          ctx.fillRect(0, 0, G.W, G.H);
-          ctx.restore();
-        });
         ctx.save();
         ctx.globalCompositeOperation = 'lighter';
         (W.hallLamps || []).forEach((l, i) => {
