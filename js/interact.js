@@ -21,7 +21,7 @@
     { id: 'tv', label: 'TV sản phẩm', box: { minx: 7.2, miny: 6.5, maxx: 8.9, maxy: 7.05, h: 68 }, open: openTv },
     { id: 'bench', label: 'Bàn sửa chữa', box: { minx: 13.7, miny: 8.9, maxx: 17.6, maxy: 10.3, h: 80 }, open: openTickets },
     { id: 'counter', label: 'Quầy thu ngân', box: { minx: 10.1, miny: 3.3, maxx: 14.3, maxy: 4.5, h: 74 }, open: openPromos },
-    { id: 'sale', label: 'Biển khuyến mãi', box: { minx: 10.55, miny: 6.65, maxx: 11.15, maxy: 7.15, h: 100 }, open: openPromos },
+    { id: 'sale', label: 'Biển khuyến mãi', box: { minx: 8.7, miny: 5.25, maxx: 9.3, maxy: 5.75, h: 100 }, open: openPromos },
     { id: 'umbrella', label: 'Bật/tắt mưa', box: { minx: 14.58, miny: 0.15, maxx: 15.08, maxy: 0.7, h: 50 }, act: toggleRain }
   ];
 

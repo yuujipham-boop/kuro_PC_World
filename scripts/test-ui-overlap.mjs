@@ -19,8 +19,10 @@ async function dismiss(page) {
 async function prepSpeech(page) {
   await page.evaluate(() => {
     const ch = window.__kuro.chars;
-    ch.kuro.x = 13.5; ch.kuro.y = 1.55; ch.kuro.path = []; ch.kuro.walking = false;
-    ch.yuki.x = 15.5; ch.yuki.y = 3.15; ch.yuki.path = []; ch.yuki.walking = false;
+    const spots = window.KuroWorld.SPOTS.cafe;
+    const k = spots.sitBy.kuro, y = spots.sitBy.yuki;
+    ch.kuro.x = k[0]; ch.kuro.y = k[1]; ch.kuro.path = []; ch.kuro.walking = false;
+    ch.yuki.x = y[0]; ch.yuki.y = y[1]; ch.yuki.path = []; ch.yuki.walking = false;
   });
   await page.waitForTimeout(500);
   await page.evaluate(() => window.__kuro.placeBubbles && window.__kuro.placeBubbles());
@@ -53,23 +55,27 @@ async function signsReadableFullView(page) {
 }
 
 const browser = await chromium.launch();
-const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
-let consoleErr = [];
-page.on('console', (m) => { if (m.type() === 'error') consoleErr.push(m.text()); });
-
-await page.goto(base, { waitUntil: 'networkidle' });
-await page.click('body');
-await dismiss(page);
-
 const results = [];
-for (const pct of [100, 250]) {
-  const r = await runAtZoom(page, pct);
-  results.push({ pct, ...r });
-  if (!r.ok) console.error('overlap_fail', pct, r.hits);
-}
+let consoleErr = [];
+let readable = { ok: true };
 
-const readable = await signsReadableFullView(page);
-if (!readable.ok) console.error('sign_readable_fail', readable.bad);
+for (const viewport of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'iphone', width: 390, height: 844 }]) {
+  const page = await browser.newPage({ viewport });
+  page.on('console', (m) => { if (m.type() === 'error') consoleErr.push(viewport.name + ': ' + m.text()); });
+  await page.goto(base, { waitUntil: 'networkidle' });
+  await page.click('body');
+  await dismiss(page);
+  for (const pct of [100, 250]) {
+    const r = await runAtZoom(page, pct);
+    results.push({ viewport: viewport.name, pct, ...r });
+    if (!r.ok) console.error('overlap_fail', viewport.name, pct, r.hits);
+  }
+  if (viewport.name === 'desktop') {
+    readable = await signsReadableFullView(page);
+    if (!readable.ok) console.error('sign_readable_fail', readable.bad);
+  }
+  await page.close();
+}
 
 await browser.close();
 

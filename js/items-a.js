@@ -306,9 +306,9 @@
   });
 
   W.add({
-    id: 'standee', minx: 10.55, miny: 6.65, maxx: 11.15, maxy: 7.15, h: 100, solid: true,
+    id: 'standee', minx: 8.7, miny: 5.25, maxx: 9.3, maxy: 5.75, h: 100, solid: true,
     draw() {
-      const p = P(10.85, 6.9, 0);
+      const p = P(9.0, 5.5, 0);
       R.ctx.save(); R.ctx.translate(p[0], p[1]);
       ell(0, 1, 14, 6, 'rgba(0,0,0,.3)');
       rr(-18, -92, 36, 90, 6, '#fff7e8', R.OUT, 1.4);
@@ -346,14 +346,14 @@
     }
   });
   W.add({
-    id: 'counter-holo', minx: 12.15, miny: 2.35, maxx: 13.15, maxy: 2.85, h: 96, solid: false,
+    id: 'counter-holo', minx: 10.35, miny: 2.45, maxx: 11.15, maxy: 2.95, h: 96, solid: false,
     draw() {
-      const p = P(12.65, 2.6, 0);
+      const p = P(10.75, 2.7, 0);
       R.ctx.save(); R.ctx.translate(p[0], p[1]);
       rect(-2, -2, 4, 2, '#2a3048');
       rr(-30, -78, 60, 52, 4, 'rgba(16,24,48,.4)', 'rgba(61,232,255,.7)', 1.2);
       text('KURO', 0, -58, 9, '#7ef6ff', { weight: 800 });
-      text('OPEN', 0, -46, 7, '#ff9ad2', { weight: 800 });
+      text('support', 0, -46, 7, '#ff9ad2', { weight: 800 });
       R.ctx.restore();
     }
   });
@@ -361,40 +361,27 @@
   /* ---------- neon signs on the interior left wall ---------- */
   (function () {
     const LX = (y) => (R.G.ROWS - y) * 32;
-    const base = (t, env, glowOnly) => {
-      const f = W.flick(t, 1), x = LX(7.2), w = 5.6 * 32, C = R.ctx;
+    const base = (t, env) => {
+      const f = W.flick(t, 1), x = LX(13.95), w = 2.4 * 32, cx = x + w / 2, C = R.ctx;
       planeX(R.G.ROWS, 0, 0, () => {
-        C.globalAlpha = glowOnly ? 1 : 1;
-        const a = (glowOnly ? 0.9 : 0.55 + 0.45 * env.k) * (0.35 + 0.65 * f);
-        C.globalAlpha = a;
-        if (glowOnly) { C.shadowColor = '#ff4da6'; C.shadowBlur = 18; }
-        text('KURO PC', x + w / 2, -R.G.WH + 49, 34, glowOnly ? '#ff7ab8' : '#ffd0ea', { stroke: '#ff4da6', strokeW: glowOnly ? 5 : 2.4, spacing: 3 });
-        C.shadowBlur = 0;
-        C.globalAlpha = (glowOnly ? 0.85 : 0.5 + 0.5 * env.k) * (0.4 + 0.6 * W.flick(t, 4));
-        if (glowOnly) { C.shadowColor = '#3de8ff'; C.shadowBlur = 12; }
-        text('Where the dream come true', x + w / 2, -R.G.WH + 63, 11.5, glowOnly ? '#3de8ff' : '#d4faff', { style: 'italic', stroke: glowOnly ? '#3de8ff' : null, strokeW: 2.2 });
-        C.shadowBlur = 0; C.globalAlpha = 1;
+        C.globalAlpha = 0.85 + 0.15 * f;
+        text('クロ PC', cx, -R.G.WH + 14, 13, '#ffd0ea', { stroke: '#ff4da6', strokeW: 2, weight: 800, spacing: 1 });
+        text('Where the dream come true', cx, -R.G.WH + 25, 6, '#d4faff', { style: 'italic', weight: 600 });
+        C.globalAlpha = 1;
       });
     };
-    W.wallDyns.push((t, env) => base(t, env, false));
+    W.wallDyns.push((t, env) => base(t, env));
     W.wallEmits.push((t, env) => {
-      if (env.k > 0.2) { ctxSave(); base(t, env, true); ctxRestore(); }
       const f = W.flick(t, 1);
-      const p = P(0, 4.4, 138);
-      R.glow(p[0], p[1], 150, '#ff4da6', (0.05 + 0.4 * env.k) * f);
-      R.floorGlow(3.5, 4.4, 0, 3.5, '#ff4da6', (0.04 + 0.2 * env.k) * f);
-      // LED strips (studio wall)
-      const q = P(0, 11, 20 + 158 - 20);
-      R.glow(q[0], q[1], 120, '#3de8ff', 0.04 + 0.22 * env.k);
+      const p = P(0, 11.2, 158);
+      R.glow(p[0], p[1], 70, '#ff4da6', (0.04 + 0.2 * env.k) * f);
     });
-    function ctxSave() { R.ctx.save(); } function ctxRestore() { R.ctx.restore(); }
-    // LED cove strips on studio wall
+    // LED strip sits under the poster row, not across the sign
     W.wallDyns.push((t, env) => {
       planeX(R.G.ROWS, 0, 20, () => {
-        const C = R.ctx, g = C.createLinearGradient(LX(13.6), 0, LX(8.2), 0);
+        const C = R.ctx, g = C.createLinearGradient(LX(13.2), 0, LX(8.6), 0);
         g.addColorStop(0, R.hsl(180 + t * 20, 100, 60)); g.addColorStop(1, R.hsl(320 + t * 20, 100, 65));
-        C.fillStyle = g; C.fillRect(LX(13.6), -154, 5.4 * 32, 2.6);
-        C.globalAlpha = 0.2 + 0.3 * env.k; C.fillRect(LX(13.6), -151, 5.4 * 32, 7); C.globalAlpha = 1;
+        C.fillStyle = g; C.fillRect(LX(11.0), -66, 2.45 * 32, 2);
       });
     });
   })();

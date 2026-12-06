@@ -43,14 +43,19 @@
   };
   W.SPAWN = [13.7, 1.0];
   W.ZONE_LABELS = {
-    office: { at: [2.4, 4.6] }, sales: { at: [14.35, 7.55] }, studio: { at: [3.0, 13.2] },
-    repair: { at: [15.6, 12.15] }, cafe: { at: [11.15, 11.35] }
+    office: { at: [2.4, 4.6] }, sales: { at: [16.3, 3.4] }, studio: { at: [3.0, 13.2] },
+    repair: { at: [15.6, 12.15] }, cafe: { at: [9.15, 11.7] }
   };
   W.SHOP_SIGNS = [
     { id: 'sign-laptop', minx: 5.7, miny: 0.85, maxx: 7.4, maxy: 0.98, h: 100, tall: 10 },
     { id: 'sign-pc-rgb', minx: 7.7, miny: 0.88, maxx: 9.5, maxy: 1.0, h: 100, tall: 10 },
-    { id: 'sign-kuro-wall', minx: 0.02, miny: 6.4, maxx: 0.35, maxy: 8.0, h: 128, tall: 16 },
+    { id: 'sign-kuro-wall', minx: 0.02, miny: 11.55, maxx: 0.2, maxy: 13.95, z0: 146, z1: 174 },
     { id: 'sign-counter', minx: 12.45, miny: 4.42, maxx: 13.9, maxy: 4.52, h: 14, tall: 8 }
+  ];
+  W.SHOP_POSTERS = [
+    { id: 'poster-mv', minx: 0.02, miny: 8.55, maxx: 0.16, maxy: 9.1, z0: 90, z1: 118 },
+    { id: 'poster-yuki', minx: 0.02, miny: 9.5, maxx: 0.16, maxy: 10.05, z0: 90, z1: 118 },
+    { id: 'poster-kuro', minx: 0.02, miny: 10.45, maxx: 0.16, maxy: 11.0, z0: 90, z1: 118 }
   ];
 
   /* ---------- items ---------- */
@@ -337,13 +342,12 @@
     });
     // ---- left wall decor (x = 0 plane, local x = (14 - y)*32)
     const LX = (y) => (G.ROWS - y) * 32;
-    // neon sign board
+    // neon sign board — high on the studio wall, above the poster row
     planeX(G.ROWS, 0, 0, () => {
-      const x = LX(7.2), w = 5.6 * 32;
-      rect(x - 6, -WH + 14, w + 12, 56, '#120c24', '#05030d', 2);
-      rect(x - 2, -WH + 18, w + 4, 48, null, 'rgba(255,77,166,.5)', 1.5);
-      // mounting bolts
-      [[x - 3, -WH + 17], [x + w + 3, -WH + 17], [x - 3, -WH + 63], [x + w + 3, -WH + 63]].forEach((p) => circ(p[0], p[1], 1.6, '#8d98ad'));
+      const x = LX(13.95), w = 2.4 * 32;
+      rect(x - 4, -WH + 2, w + 8, 28, '#120c24', '#05030d', 2);
+      rect(x - 1, -WH + 5, w + 2, 22, null, 'rgba(255,77,166,.5)', 1.2);
+      [[x - 2, -WH + 4], [x + w + 2, -WH + 4], [x - 2, -WH + 28], [x + w + 2, -WH + 28]].forEach((p) => circ(p[0], p[1], 1.4, '#8d98ad'));
     });
     // staff door
     planeX(G.ROWS, 0, 0, () => {
@@ -363,18 +367,17 @@
         circ(x + f[1] * 0.8, -f[2] * 0.78, 3.4, '#ffb347');
       });
     });
-    // studio posters + LED strips
+    // studio posters: one even row, low on the wall, clear of the neon and the drawer cabinet
     planeX(G.ROWS, 0, PLAT_Z, () => {
       const C = R.ctx;
-      const posters = [[8.5, 1.5, '#ff4da6', '#3b1d7a', 'MV'], [10.4, 1.5, '#3de8ff', '#12285c', '雪'], [12.3, 1.4, '#ffd36b', '#4a1d5a', 'クロ']];
-      posters.forEach((p, i) => {
-        const x = LX(p[0]), w = p[1] * 32, h = 62;
-        rect(x - 2, -h - 74, w + 4, h + 4, '#0e0a20', R.OUT, 1);
-        const g = C.createLinearGradient(0, -h - 70, 0, -70); g.addColorStop(0, p[3]); g.addColorStop(1, p[2]);
-        rect(x, -h - 72, w, h, g);
-        circ(x + w / 2, -h - 72 + 22, 10, 'rgba(255,255,255,.9)');
-        C.fillStyle = 'rgba(10,5,40,.8)'; C.beginPath(); C.moveTo(x, -72); C.lineTo(x + w * 0.3, -h - 72 + 38); C.lineTo(x + w * 0.55, -72 - 14); C.lineTo(x + w * 0.8, -h - 72 + 42); C.lineTo(x + w, -72); C.fill();
-        text(p[4], x + w / 2, -80, 13, '#fff', { stroke: 'rgba(0,0,0,.5)', strokeW: 3 });
+      const posters = [[9.1, 0.55, '#ff4da6', '#3b1d7a', 'MV'], [10.05, 0.55, '#3de8ff', '#12285c', '雪'], [11.0, 0.55, '#ffd36b', '#4a1d5a', 'クロ']];
+      posters.forEach((p) => {
+        const x = LX(p[0]), w = p[1] * 32;
+        rect(x - 1, -100, w + 2, 32, '#0e0a20', R.OUT, 1);
+        const g = C.createLinearGradient(0, -98, 0, -70); g.addColorStop(0, p[3]); g.addColorStop(1, p[2]);
+        rect(x, -98, w, 28, g);
+        circ(x + w / 2, -88, 5, 'rgba(255,255,255,.9)');
+        text(p[4], x + w / 2, -74, 8, '#fff', { stroke: 'rgba(0,0,0,.5)', strokeW: 2 });
       });
     });
     // clock face (static)
@@ -593,9 +596,9 @@
   function ceiling() {
     const z = WH - 16;
     [[2.6, 1.35, 'y', 4.25], [7.15, 1.35, 'y', 3.65], [13.15, 1.35, 'y', 3.05]].forEach((b) => box({ x: b[0] - 0.14, y: b[1], w: 0.28, d: b[3], h: 10, z, c: '#4a3a30', top: '#6a5240' }));
-    [[3.0, 0, 5.0], [10.0, 0, 4.4]].forEach((b) => box({ x: 0, y: b[0] - 0.14, w: b[2], d: 0.28, h: 10, z, c: '#4a3a30', top: '#6a5240' }));
+    [[3.0, 0, 5.0], [7.15, 0, 4.2]].forEach((b) => box({ x: 0, y: b[0] - 0.14, w: b[2], d: 0.28, h: 10, z, c: '#4a3a30', top: '#6a5240' }));
     // cross hangers
-    pendants.push({ x: 2.6, y: 4.6, col: '#ffb86a', len: 26 }, { x: 8.0, y: 4.0, col: '#ff8fd0', len: 34 }, { x: 13.6, y: 3.6, col: '#7ee8ff', len: 30 }, { x: 4.6, y: 3.0, col: '#ffd98a', len: 30 }, { x: 10.0, y: 9.0, col: '#ff7ab8', len: 36 });
+    pendants.push({ x: 2.6, y: 4.6, col: '#ffb86a', len: 26 }, { x: 8.0, y: 4.0, col: '#ff8fd0', len: 34 }, { x: 11.4, y: 6.2, col: '#7ee8ff', len: 30 }, { x: 4.6, y: 3.0, col: '#ffd98a', len: 30 }, { x: 10.0, y: 9.0, col: '#ff7ab8', len: 36 });
     // hanging plants
     W.hangPlants = [{ x: 8.0, y: 1.4, len: 24 }, { x: 13.6, y: 1.0, len: 26 }, { x: 2.6, y: 1.2, len: 24 }];
   }

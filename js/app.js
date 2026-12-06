@@ -371,7 +371,7 @@
     ch.update(dt, vx, vy, moved);
   }
 
-  const LABEL_DY = { office: -10, sales: -12, studio: 12, repair: -16, cafe: -14 };
+  const LABEL_DY = { office: -10, sales: -12, studio: 12, repair: -16, cafe: 8 };
   function drawLabels(ctx) {
     const fs = Math.max(9, Math.min(15, 11 / scale));
     const dprSnap = scale * dpr;
@@ -470,6 +470,28 @@
     });
     const half = (o) => o.ch.bw / 2;
     items.forEach((o) => { o.left = Math.max(half(o) + 4, Math.min(cw - half(o) - 4, o.ax)); });
+    const labelBoxes = ZONES.map((z) => {
+      const L = W.ZONE_LABELS[z];
+      if (!L) return null;
+      const p = R.P(L.at[0], L.at[1], W.zAt(L.at[0], L.at[1]));
+      const dy = LABEL_DY[z] || 0;
+      const fs = Math.max(9, Math.min(15, 11 / scale));
+      const mctx = document.getElementById('world').getContext('2d');
+      mctx.font = '800 ' + fs + 'px "Segoe UI", "Trebuchet MS", Arial, sans-serif';
+      const tw = mctx.measureText(ZONE_VN[z]).width + fs * 1.2;
+      const th = fs * 1.6;
+      const px = p[0] * scale + camTx, py = (p[1] + dy) * scale + camTy;
+      return { left: px - tw / 2, top: py - th / 2, right: px + tw / 2, bottom: py + th / 2 };
+    }).filter(Boolean);
+    W.items.forEach((it) => {
+      if (!it.id) return;
+      const tall = it.id.includes('standee') ? 96 : it.id.includes('holo') ? 82 : 0;
+      if (!tall) return;
+      const p = R.P((it.minx + it.maxx) / 2, (it.miny + it.maxy) / 2, 0);
+      const px = p[0] * scale + camTx, py = p[1] * scale + camTy;
+      const hw = (it.id.includes('holo') ? 32 : 20) * scale;
+      labelBoxes.push({ left: px - hw, top: py - tall * scale, right: px + hw, bottom: py + 6 * scale });
+    });
     items.sort((a, b) => a.left - b.left);
     for (let i = 1; i < items.length; i++) {
       const A = items[i - 1], B = items[i];
@@ -486,7 +508,26 @@
       }
     }
     items.forEach((o) => {
-      const bottom = Math.max(o.ch.bh + 4, Math.min(chh - 4, o.bottom));
+      let bottom = Math.max(o.ch.bh + 4, Math.min(chh - 4, o.bottom));
+      const hitsLabel = () => {
+        const left = o.left - o.ch.bw / 2, right = left + o.ch.bw, top = bottom - o.ch.bh;
+        return labelBoxes.some((b) => !(right <= b.left || b.right <= left || bottom <= b.top || b.bottom <= top));
+      };
+      const startBottom = bottom, startLeft = o.left;
+      let guard = 0;
+      while (hitsLabel() && guard < 6) { bottom -= 16; guard++; }
+      bottom = Math.max(o.ch.bh + 4, Math.min(chh - 4, bottom));
+      if (hitsLabel()) {
+        bottom = startBottom;
+        o.left = startLeft;
+        guard = 0;
+        while (hitsLabel() && guard < 12) { o.left = Math.min(cw - half(o) - 4, o.left + 18); guard++; }
+      }
+      if (hitsLabel()) {
+        o.left = startLeft;
+        guard = 0;
+        while (hitsLabel() && guard < 12) { o.left = Math.max(half(o) + 4, o.left - 18); guard++; }
+      }
       o.ch.bubble.style.transform = 'translate(' + (o.left - o.ch.bw / 2).toFixed(1) + 'px,' + (bottom - o.ch.bh).toFixed(1) + 'px)';
       o.ch.bubble.style.setProperty('--tail', Math.max(-o.ch.bw / 2 + 12, Math.min(o.ch.bw / 2 - 12, o.ax - o.left)).toFixed(1) + 'px');
     });

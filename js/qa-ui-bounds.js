@@ -11,9 +11,9 @@
     return !(a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top);
   }
 
-  function worldFootprint(minx, miny, maxx, maxy, topH) {
+  function worldFootprint(minx, miny, maxx, maxy, z0, z1) {
     let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
-    [0, topH].forEach((z) => {
+    [z0, z1].forEach((z) => {
       [[minx, miny], [maxx, miny], [maxx, maxy], [minx, maxy]].forEach(([x, y]) => {
         const p = R.P(x, y, z);
         x0 = Math.min(x0, p[0]); y0 = Math.min(y0, p[1]);
@@ -35,8 +35,8 @@
       });
 
       const out = [];
-      const add = (id, kind, minx, miny, maxx, maxy, topH, extraH) => {
-        const fp = worldFootprint(minx, miny, maxx, maxy, topH);
+      const add = (id, kind, minx, miny, maxx, maxy, z0, z1, extraH) => {
+        const fp = worldFootprint(minx, miny, maxx, maxy, z0, z1);
         const tl = toClient(fp.x0, fp.y0);
         const br = toClient(fp.x1, fp.y1);
         const left = Math.min(tl.left, br.left);
@@ -71,12 +71,19 @@
         });
       });
 
-      (W.SHOP_SIGNS || []).forEach((s) => add(s.id, 'sign', s.minx, s.miny, s.maxx, s.maxy, s.h || 80, s.tall || 0));
+      (W.SHOP_SIGNS || []).forEach((s) => {
+        const z0 = s.z0 != null ? s.z0 : 0;
+        const z1 = s.z1 != null ? s.z1 : (s.h || 80);
+        add(s.id, 'sign', s.minx, s.miny, s.maxx, s.maxy, z0, z1, s.tall || 0);
+      });
+      (W.SHOP_POSTERS || []).forEach((s) => add(s.id, 'poster', s.minx, s.miny, s.maxx, s.maxy, s.z0 || 0, s.z1 || 80, 0));
 
-      const standees = ['standee'];
       W.items.forEach((it) => {
-        if (standees.includes(it.id) || (it.id && it.id.includes('standee'))) {
-          add(it.id, 'standee', it.minx, it.miny, it.maxx, it.maxy, it.h || 90, 42);
+        if (it.id && it.id.includes('standee')) {
+          add(it.id, 'standee', it.minx, it.miny, it.maxx, it.maxy, 0, it.h || 90, 42);
+        }
+        if (it.id && it.id.includes('holo')) {
+          add(it.id, 'holo', it.minx, it.miny, it.maxx, it.maxy, 0, it.h || 90, 20);
         }
       });
 
@@ -90,15 +97,21 @@
     },
 
     findOverlaps(rects, pad) {
-      const watch = new Set(['zone-label', 'bubble', 'standee', 'sign']);
+      const watch = new Set(['zone-label', 'bubble', 'standee', 'sign', 'poster', 'holo']);
       const hits = [];
       const a = rects.map((r) => inflate(r, pad || 2));
+      const care = (A, B) => {
+        const pair = [A.kind, B.kind].sort().join('+');
+        return pair === 'poster+sign' || pair === 'holo+standee' || pair === 'bubble+zone-label'
+          || pair === 'bubble+standee' || pair === 'bubble+holo'
+          || pair === 'sign+zone-label' || pair === 'standee+zone-label' || pair === 'sign+standee'
+          || pair === 'holo+zone-label' || pair === 'poster+poster';
+      };
       for (let i = 0; i < a.length; i++) {
         for (let j = i + 1; j < a.length; j++) {
           const A = a[i], B = a[j];
           if (!watch.has(A.kind) || !watch.has(B.kind)) continue;
-          if (A.kind === 'bubble' && B.kind === 'bubble') continue;
-          if (A.kind === 'sign' && B.kind === 'sign') continue;
+          if (!care(A, B)) continue;
           const pair = [A.kind, B.kind].sort().join('+');
           if (overlaps(A, B)) hits.push({ a: A.id, b: B.id, kinds: pair });
         }
