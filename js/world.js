@@ -658,6 +658,12 @@
   };
 
   const clipPts = [P(0, G.ROWS, WH), P(0, 0, WH), P(G.COLS, 0, WH), P(G.COLS, 0, -G.SLAB), P(G.COLS, G.ROWS, -G.SLAB), P(0, G.ROWS, -G.SLAB)];
+  W.clipInterior = function (ctx) {
+    ctx.beginPath();
+    clipPts.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])));
+    ctx.closePath();
+    ctx.clip();
+  };
 
   W.render = function (ctx, env, actors, dt) {
     R.set(ctx);
@@ -686,7 +692,6 @@
       const dy = it.dyns || [];
       for (let k = 0; k < dy.length; k++) { ctx.save(); dy[k](env.t, env); ctx.restore(); }
     }
-    (W.seasonFloorDyns || []).forEach((f) => { ctx.save(); f(env.t, env, dt); ctx.restore(); });
     ctx.drawImage(ceilCv, 0, 0, G.W, G.H);
     ctx.save(); drawCeilingDyn(env.t, env); ctx.restore();
 
@@ -726,7 +731,20 @@
       ctx.fillRect(0, 0, G.W, G.H);
       ctx.restore();
     }
-    (W.overlayDyns || []).forEach((f) => { ctx.save(); f(env.t, env, dt); ctx.restore(); });
+    (W.seasonTopDyns || []).forEach((f) => {
+      ctx.save();
+      R.set(ctx);
+      W.clipInterior(ctx);
+      f(env.t, env, dt);
+      ctx.restore();
+    });
+    (W.overlayDyns || []).forEach((f) => {
+      ctx.save();
+      R.set(ctx);
+      W.clipInterior(ctx);
+      f(env.t, env, dt);
+      ctx.restore();
+    });
     ctx.globalCompositeOperation = 'source-over';
     ctx.globalAlpha = 1;
   };

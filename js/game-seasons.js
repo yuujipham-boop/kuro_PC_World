@@ -51,9 +51,9 @@
     default: null,
     noel: [200, 230, 255, 0.1],
     tet: [255, 215, 140, 0.14],
-    trungthu: [255, 200, 120, 0.16],
-    halloween: [180, 120, 220, 0.18],
-    valentine: [255, 180, 210, 0.14]
+    trungthu: [255, 180, 90, 0.32],
+    halloween: [160, 90, 220, 0.26],
+    valentine: [255, 120, 180, 0.3]
   };
 
   function apply(id) {

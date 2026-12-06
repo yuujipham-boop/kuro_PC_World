@@ -881,6 +881,7 @@
     wrapSize: () => ({ w: wrapW, h: wrapH }),
     toScreen: (wx, wy) => [wx * scale + camTx, wy * scale + camTy]
   });
+  if (KG.seasons) KG.seasons.refresh();
   requestAnimationFrame(frame);
   window.__kuro = { KG, bake, chars, cat, env, W, buildMs, get data() { return data; }, get fps() { return fps.v; }, get lowFx() { return lowFx; }, get cost() { return frameEma; }, poll, setZoom(v) { zoomOn = v; fit(); }, zoomAt, panBy, resetView, get manual() { return manual; }, get homeS() { return homeS; }, say, get cam() { return { scale, camX, camY, camTx, camTy }; }, setCam(x, y, s) { camX = x; camY = y; if (s) scale = s; clampCam(); } };
 })();

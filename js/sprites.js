@@ -172,33 +172,63 @@
     const hw = fw * 0.3, top = V2.headTop * S;
     this.box = [p[0] - hw, p[1] - top, hw * 2, top + 4];
     if (!this.walking && this.frameName === 'sleepy') this.zzz(ctx, p, top * 0.9, t);
-    if (env && env.seasonAcc && env.seasonAcc[this.key]) this.drawSeasonAcc(ctx, p, top, env.seasonAcc[this.key], t);
+    if (env && env.seasonAcc && env.seasonAcc[this.key]) this.drawSeasonAcc(ctx, p, top, env.seasonAcc[this.key], t, fh);
     if (this.fx.length) this.drawFx(ctx, p, top, t);
   };
-  Actor.prototype.drawSeasonAcc = function (ctx, p, top, kind, t) {
-    const hy = p[1] - top * 0.88;
-    const sc = 1.65;
+  Actor.prototype.drawSeasonAcc = function (ctx, p, top, kind, t, fh) {
+    fh = fh || top * 1.05;
     ctx.save();
-    ctx.translate(p[0], hy);
-    ctx.scale(sc, sc);
-    ctx.lineWidth = 1.35;
-    ctx.strokeStyle = 'rgba(30,12,50,.78)';
+    ctx.translate(p[0], p[1]);
     ctx.lineJoin = 'round';
+    ctx.strokeStyle = 'rgba(20,8,40,.82)';
     if (kind === 'santa') {
+      const hatY = -top * 1.02;
       ctx.fillStyle = '#e63946';
-      ctx.beginPath(); ctx.moveTo(-14, 2); ctx.lineTo(14, 2); ctx.lineTo(0, -22); ctx.closePath(); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#fff';
-      ctx.fillRect(-14, 0, 28, 5);
-      ctx.beginPath(); ctx.arc(0, -20, 5, 0, 7); ctx.fill();
-      ctx.beginPath(); ctx.arc(10, -14, 4.5, 0, 7); ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(-22, hatY + 28);
+      ctx.lineTo(22, hatY + 28);
+      ctx.lineTo(0, hatY - 8);
+      ctx.closePath();
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(-22, hatY + 22, 44, 9);
+      ctx.beginPath();
+      ctx.arc(0, hatY + 4, 8, 0, 7);
+      ctx.fill();
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(16, hatY + 14, 7, 0, 7);
+      ctx.fill();
+      ctx.stroke();
     } else if (kind === 'aodai') {
       ctx.fillStyle = '#c1121f';
-      ctx.beginPath(); ctx.moveTo(-12, 8); ctx.lineTo(-10, -6); ctx.lineTo(10, -6); ctx.lineTo(12, 8); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(-22, -6);
+      ctx.lineTo(-18, -top * 0.96);
+      ctx.lineTo(18, -top * 0.96);
+      ctx.lineTo(22, -6);
+      ctx.lineTo(16, fh * 0.22);
+      ctx.lineTo(-16, fh * 0.22);
+      ctx.closePath();
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.stroke();
       ctx.fillStyle = '#ffd166';
-      ctx.fillRect(-10, -8, 20, 3);
-      ctx.fillStyle = '#ff4d6d';
-      ctx.beginPath(); ctx.moveTo(-8, 8); ctx.quadraticCurveTo(0, 18, 8, 8); ctx.lineTo(6, 12); ctx.lineTo(-6, 12); ctx.closePath(); ctx.fill();
+      ctx.fillRect(-16, -top * 0.94, 32, 10);
+      ctx.fillStyle = '#e63946';
+      ctx.beginPath();
+      ctx.moveTo(-14, fh * 0.05);
+      ctx.quadraticCurveTo(0, fh * 0.35, 14, fh * 0.05);
+      ctx.lineTo(10, fh * 0.12);
+      ctx.lineTo(-10, fh * 0.12);
+      ctx.closePath();
+      ctx.fill();
     } else if (kind === 'lantern') {
+      ctx.scale(2.2, 2.2);
+      ctx.translate(0, -top * 0.55 / 2.2);
+      ctx.lineWidth = 1.35;
       ctx.strokeStyle = '#8a5a28';
       ctx.lineWidth = 1.5;
       ctx.beginPath(); ctx.moveTo(0, -26 + Math.sin(t * 2) * 1.5); ctx.lineTo(0, -12); ctx.stroke();
@@ -206,6 +236,9 @@
       ctx.beginPath(); ctx.ellipse(0, -6, 9, 11, 0, 0, 7); ctx.fill(); ctx.stroke();
       ctx.fillStyle = 'rgba(255,230,150,.55)'; ctx.fillRect(-4, -10, 8, 8);
     } else if (kind === 'witchcat') {
+      ctx.scale(2.4, 2.4);
+      ctx.translate(0, -top * 0.55 / 2.4);
+      ctx.lineWidth = 1.35;
       ctx.fillStyle = '#3d2a66';
       ctx.beginPath(); ctx.moveTo(-15, 4); ctx.lineTo(0, -24); ctx.lineTo(15, 4); ctx.closePath(); ctx.fill(); ctx.stroke();
       ctx.fillStyle = '#2a2147';
@@ -216,6 +249,9 @@
       ctx.beginPath(); ctx.moveTo(-6, -10); ctx.lineTo(-8, -16); ctx.lineTo(-4, -14); ctx.closePath(); ctx.fill();
       ctx.beginPath(); ctx.moveTo(6, -10); ctx.lineTo(8, -16); ctx.lineTo(4, -14); ctx.closePath(); ctx.fill();
     } else if (kind === 'valentine') {
+      ctx.scale(2.5, 2.5);
+      ctx.translate(0, -top * 0.7 / 2.5);
+      ctx.lineWidth = 1.35;
       ctx.fillStyle = '#ff4d8d';
       ctx.beginPath();
       ctx.moveTo(0, 2); ctx.bezierCurveTo(-14, -10, -14, 6, 0, 14); ctx.bezierCurveTo(14, 6, 14, -10, 0, 2); ctx.fill(); ctx.stroke();

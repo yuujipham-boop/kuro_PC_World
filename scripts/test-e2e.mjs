@@ -1,7 +1,11 @@
 #!/usr/bin/env node
 import { chromium, devices } from 'playwright';
+import { spawnSync } from 'child_process';
 import fs from 'fs';
 import path from 'path';
+import { fileURLToPath } from 'url';
+
+const ROOT = path.dirname(fileURLToPath(import.meta.url)).replace(/\/scripts$/, '') || '/workspace';
 
 const ART = '/opt/cursor/artifacts';
 fs.mkdirSync(ART, { recursive: true });
@@ -32,8 +36,8 @@ async function prepSeason(page, season) {
     if (window.__kuro) window.__kuro.resetView();
     const ch = window.__kuro && window.__kuro.chars;
     if (ch) {
-      ch.kuro.x = 10.6; ch.kuro.y = 5.85; ch.kuro.path = []; ch.kuro.walking = false;
-      ch.yuki.x = 11.4; ch.yuki.y = 6.15; ch.yuki.path = []; ch.yuki.walking = false;
+      ch.kuro.x = 13.65; ch.kuro.y = 6.55; ch.kuro.path = []; ch.kuro.walking = false;
+      ch.yuki.x = 14.45; ch.yuki.y = 6.85; ch.yuki.path = []; ch.yuki.walking = false;
     }
   }, season);
   await page.waitForTimeout(900);
@@ -49,8 +53,8 @@ async function runDesktop() {
     await page.screenshot({ path: path.join(ART, 'season_' + s + '.png') });
     await page.evaluate(() => {
       const h = window.__kuro.homeS;
-      const pt = window.KuroR.P(11, 6.1, 0);
-      window.__kuro.setCam(pt[0], pt[1], h * 2.85);
+      const pt = window.KuroR.P(13.85, 6.65, 0);
+      window.__kuro.setCam(pt[0], pt[1], h * 3.1);
     });
     await page.waitForTimeout(700);
     await page.screenshot({ path: path.join(ART, 'season_' + s + '_outfits.png') });
@@ -75,8 +79,19 @@ async function runMobile() {
   await page.tap('body');
   await page.waitForTimeout(600);
   await dismissModals(page);
-  await page.evaluate(() => { window.KuroGame.seasons && window.KuroGame.seasons.setManual('tet'); });
-  await page.waitForTimeout(800);
+  await page.evaluate(() => {
+    window.KuroGame.seasons && window.KuroGame.seasons.setManual('tet');
+    const ch = window.__kuro && window.__kuro.chars;
+    if (ch) {
+      ch.kuro.x = 13.65; ch.kuro.y = 6.55; ch.kuro.path = []; ch.kuro.walking = false;
+      ch.yuki.x = 14.45; ch.yuki.y = 6.85; ch.yuki.path = []; ch.yuki.walking = false;
+    }
+    if (window.__kuro) {
+      const pt = window.KuroR.P(14.05, 6.45, 0);
+      window.__kuro.setCam(pt[0], pt[1], window.__kuro.homeS * 1.05);
+    }
+  });
+  await page.waitForTimeout(1000);
   await page.screenshot({ path: path.join(ART, 'mobile_season_tet.png') });
   await ctx.close();
   const vdir = fs.readdirSync(ART).find((f) => f.endsWith('.webm') && f !== 'mobile_jukebox_demo.webm');
@@ -86,5 +101,8 @@ async function runMobile() {
 
 await runDesktop();
 await runMobile();
+
+const diff = spawnSync('node', ['scripts/test-season-diff.mjs'], { stdio: 'inherit', cwd: ROOT });
+if (diff.status !== 0) process.exit(diff.status || 1);
 console.log('console_errors', consoleErr.length, consoleErr.slice(0, 8));
 process.exit(consoleErr.length ? 1 : 0);
