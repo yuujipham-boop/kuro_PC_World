@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-06T18:15:42+07:00",
+  "updated_at": "2026-12-06T23:06:00+07:00",
   "agents": {
     "kuro": {
       "name": "Kuro-chan",
@@ -10,18 +10,13 @@
     },
     "yuki": {
       "name": "Yuki",
-      "state": "idle",
-      "zone": "cafe",
-      "task": "Đang uống trà, chờ việc MV mới",
-      "updated_at": "2026-12-05T19:55:01+07:00"
+      "state": "working",
+      "zone": "studio",
+      "task": "MV Kuro OS: Đang chờ live (nhạc lofi + ảnh tĩnh)",
+      "updated_at": "2026-12-06T23:06:00+07:00"
     }
   },
   "log": [
-    {
-      "at": "2026-12-06T06:57:48+07:00",
-      "agent": "kuro",
-      "text": "Đã soạn xong bản tin sáng 06/12 cho Onii-Sama"
-    },
     {
       "at": "2026-12-06T10:53:09+07:00",
       "agent": "kuro",
@@ -116,6 +111,11 @@
       "at": "2026-12-06T18:15:42+07:00",
       "agent": "kuro",
       "text": "Lên web 23f5cff: lối chơi kiểu Nhà hàng vui vẻ, bỏ ghế, sửa chồng hình"
+    },
+    {
+      "at": "2026-12-06T23:06:00+07:00",
+      "agent": "yuki",
+      "text": "Yuki bắt đầu làm MV Kuro OS waiting screen"
     }
   ]
 }
