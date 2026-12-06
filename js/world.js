@@ -158,7 +158,7 @@
         for (let i = 0; i < 14; i++) { C.fillStyle = 'rgba(255,255,255,' + (0.05 + R.rnd() * 0.08) + ')'; C.fillRect(R.rnd(), R.rnd(), 0.035, 0.035); }
         C.fillStyle = 'rgba(15,10,50,.22)'; C.fillRect(0, 0, 1, 0.02); C.fillRect(0, 0, 0.02, 1);
       } else {
-        rect(0, 0, 1, 1, ev ? '#1e1834' : '#1a152e');
+        rect(0, 0, 1, 1, ev ? '#262044' : '#221c3c');
         const g = C.createLinearGradient(0, 0, 1, 1);
         g.addColorStop(0, 'rgba(255,77,166,.04)'); g.addColorStop(0.5, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(61,232,255,.05)');
         C.fillStyle = g; C.fillRect(0, 0, 1, 1);
@@ -176,15 +176,21 @@
       for (let i = 0; i < 6; i++) for (let j = 0; j < 4; j++) { R.ctx.beginPath(); R.ctx.arc(0.45 + i * 0.62, 0.45 + j * 0.7, 0.07, 0, 7); R.ctx.fill(); }
     });
     // main aisle (entrance → counter) — pink neon guide
-    planeF(6.15, 0.9, 0, () => {
+    planeF(6.15, 1.15, 0, () => {
       const C = R.ctx;
-      rect(0, 0, 1.05, 5.6, 'rgba(255,77,166,.06)');
-      C.strokeStyle = 'rgba(255,77,166,.35)'; C.lineWidth = 0.03; C.setLineDash([0.12, 0.14]);
-      C.beginPath(); C.moveTo(0.52, 0.15); C.lineTo(0.52, 5.4); C.stroke(); C.setLineDash([]);
-      text('←', 0.52, 5.2, 0.35, 'rgba(255,180,220,.7)');
+      rect(0, 0, 0.9, 5.2, 'rgba(255,77,166,.1)');
+      C.strokeStyle = 'rgba(255,77,166,.55)'; C.lineWidth = 0.04;
+      C.beginPath(); C.moveTo(0.12, 0.1); C.lineTo(0.12, 5.05); C.stroke();
+      C.strokeStyle = 'rgba(61,232,255,.45)';
+      C.beginPath(); C.moveTo(0.78, 0.1); C.lineTo(0.78, 5.05); C.stroke();
     });
-    planeF(6.95, 6.35, 0, () => { rect(0, 0, 4.9, 5.4, 'rgba(255,77,166,.13)', 'rgba(255,77,166,.45)', 0.04); rect(0.14, 0.14, 4.62, 5.12, 'none', 'rgba(61,232,255,.28)', 0.02); });
-    planeF(7.2, 11.45, 0, () => { text('SHOWCASE', 2.2, 0.28, 0.34, 'rgba(255,150,205,.8)', { weight: 800, smooth: false }); });
+    planeF(6.95, 6.35, 0, () => {
+      const C = R.ctx;
+      rect(0, 0, 4.9, 5.4, 'rgba(255,77,166,.16)', 'rgba(255,77,166,.55)', 0.045);
+      rect(0.16, 0.16, 4.58, 5.08, 'none', 'rgba(61,232,255,.4)', 0.025);
+      C.fillStyle = 'rgba(61,232,255,.55)';
+      for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { C.fillRect(0.55 + i * 1.15, 0.55 + j * 1.25, 0.08, 0.08); }
+    });
     planeF(9.0, 0.45, 0, () => { rect(0, 0, 3.8, 2.4, 'rgba(255,77,166,.05)', 'rgba(255,77,166,.18)', 0.02); });
     planeY(10.2, 0.35, 2, () => { rect(0, -10, 88, 10, 'rgba(20,12,40,.55)', 'rgba(255,77,166,.3)', 0.6); text('TRƯNG BÀY', 44, -2.5, 6.5, '#ff7ab8', { weight: 800, spacing: 1, smooth: false }); });
     // entrance mat
@@ -646,7 +652,9 @@
   const pendants = [];
   function ceiling() {
     const z = WH - 16;
-    // cross hangers
+    // beams stay over the office and the left aisle, clear of the shelf faces and the repair signs
+    box({ x: 1.5, y: 5.15, w: 4.2, d: 0.22, h: 8, z, c: '#4a3a30', top: '#6a5240' });
+    box({ x: 2.35, y: 1.7, w: 0.22, d: 3.4, h: 8, z, c: '#4a3a30', top: '#6a5240' });
     pendants.push({ x: 2.6, y: 4.6, col: '#ffb86a', len: 26 }, { x: 8.4, y: 2.2, col: '#ff8fd0', len: 34 }, { x: 13.6, y: 3.6, col: '#7ee8ff', len: 30 }, { x: 4.6, y: 3.0, col: '#ffd98a', len: 30 }, { x: 10.0, y: 9.0, col: '#ff7ab8', len: 36 });
     // hanging plants
     W.hangPlants = [{ x: 8.0, y: 1.4, len: 24 }, { x: 13.6, y: 1.0, len: 26 }, { x: 2.6, y: 1.2, len: 24 }];
