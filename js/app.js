@@ -241,7 +241,7 @@
   order.forEach(makeChar);
 
   const cat = new SP.Cat();
-  const WANDER = [[8.4, 12.9], [10.8, 12.4], [12.2, 12.9], [9.2, 9.0], [11.6, 9.6], [12.8, 10.4], [11.2, 5.4], [8.8, 6.0]];
+  const WANDER = [[8.3, 3.2], [8.9, 3.6], [7.5, 3.8], [10.5, 2.2], [12.0, 2.8], [11.8, 4.2], [10.0, 5.2], [13.2, 1.8]];
 
   /* ---------- state model ---------- */
   let data = null;
@@ -371,7 +371,7 @@
     ch.update(dt, vx, vy, moved);
   }
 
-  const LABEL_DY = { office: -12, sales: -16, studio: 14, repair: 16, cafe: -14 };
+  const LABEL_DY = { office: -12, sales: -14, studio: 14, repair: 14, cafe: -16 };
   function drawLabels(ctx) {
     const fs = Math.max(9, Math.min(15, 11 / scale));
     const dprSnap = scale * dpr;

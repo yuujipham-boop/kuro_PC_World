@@ -197,25 +197,25 @@
 
   /* ---------- SALES : laptop display table ---------- */
   W.add({
-    id: 'laptop-table', minx: 5.9, miny: 3.6, maxx: 8.9, maxy: 4.5, h: 50, solid: true,
+    id: 'laptop-table', minx: 9.75, miny: 1.05, maxx: 11.35, maxy: 1.85, h: 50, solid: true,
     draw() {
-      box({ x: 5.95, y: 3.65, w: 2.9, d: 0.8, h: 20, c: '#c9996a', top: '#e8c08f' });
-      box({ x: 6.05, y: 3.75, w: 2.7, d: 0.6, h: 4, z: 20, c: '#2a2447', top: '#3a3260' });
-      for (let i = 0; i < 4; i++) {
-        const x = 6.1 + i * 0.65;
-        box({ x, y: 3.9, w: 0.55, d: 0.3, h: 3 + (i % 2) * 3, z: 24, c: '#e9e6f5' });
-        Parts.laptop(x - 0.05, 3.72, 27 + (i % 2) * 3, ['#c9cfdc', '#2a2d40', '#f0c9d8', '#9fb8d8'][i], ['video', 'code', 'wave', 'doc'][i], i + 20);
+      const tx = 9.8, ty = 1.1;
+      box({ x: tx, y: ty, w: 1.5, d: 0.72, h: 20, c: '#c9996a', top: '#e8c08f' });
+      box({ x: tx + 0.05, y: ty + 0.08, w: 1.4, d: 0.56, h: 4, z: 20, c: '#2a2447', top: '#3a3260' });
+      for (let i = 0; i < 3; i++) {
+        const x = tx + 0.12 + i * 0.46;
+        Parts.laptop(x - 0.05, ty + 0.05, 24 + (i % 2) * 3, ['#c9cfdc', '#2a2d40', '#f0c9d8'][i], ['video', 'code', 'wave'][i], i + 20);
       }
-      planeY(6.1, 4.45, 8, () => { rect(0, -11, 94, 11, '#1b1730', R.OUT, 1); text('GAMING · VĂN PHÒNG · ĐỒ HỌA', 47, -3.5, 6.2, '#ffd36b'); });
+      planeY(tx + 0.1, ty + 0.72, 8, () => { rect(0, -10, 72, 10, '#1b1730', R.OUT, 1); text('LAPTOP DEMO', 36, -3.2, 6, '#ffd36b', { weight: 800 }); });
     }
   });
 
   /* ---------- SALES : gaming chairs ---------- */
   W.add({
-    id: 'gaming-chairs', minx: 5.3, miny: 5.3, maxx: 8.5, maxy: 6.2, h: 70, solid: true,
+    id: 'gaming-chairs', minx: 9.05, miny: 5.35, maxx: 10.75, maxy: 6.05, h: 70, solid: true,
     draw() {
-      [['#ff4da6', '#16131f'], ['#3de8ff', '#16131f'], ['#9d8bff', '#16131f']].forEach((c, i) => {
-        const x = 5.35 + i * 1.05, y = 5.35;
+      [['#ff4da6', '#16131f'], ['#3de8ff', '#16131f']].forEach((c, i) => {
+        const x = 9.1 + i * 0.82, y = 5.4;
         const b = P(x + 0.45, y + 0.45, 0);
         ell(b[0], b[1] + 1, 15, 7, 'rgba(0,0,0,.3)');
         box({ x: x + 0.35, y: y + 0.35, w: 0.2, d: 0.2, h: 12, c: '#3a3d58' });
@@ -231,7 +231,7 @@
 
   /* ---------- storefront bay: showcase PC with anime panel ---------- */
   W.add({
-    id: 'showcase', minx: 10.1, miny: 0.15, maxx: 12.1, maxy: 1.5, h: 100, solid: true,
+    id: 'showcase', minx: 9.75, miny: 0.12, maxx: 11.55, maxy: 1.45, h: 100, solid: true,
     draw() {
       const x = 10.2, y = 0.25;
       box({ x, y, w: 1.8, d: 1.15, h: 12, c: '#241c40', top: '#352a5c' });
@@ -270,29 +270,35 @@
 
   /* ---------- storefront bay: glass display case with parts (under window B) ---------- */
   W.add({
-    id: 'parts-case', minx: 15.1, miny: 0.15, maxx: 17.8, maxy: 1.2, h: 44, solid: true,
+    id: 'parts-case', minx: 5.52, miny: 1.12, maxx: 6.38, maxy: 4.08, h: 108, solid: true,
     draw() {
-      const x = 15.15, y = 0.2, w = 2.6, d = 0.95;
-      box({ x, y, w, d, h: 14, c: '#2a2447', top: '#3a3260' });
-      faceY(y + d, x + 0.1, x + w - 0.1, 3, 11, '#1c1636', R.OUT);
-      priceTag(x + 0.2, y + d, 2.5, 'GPU RTX', '#76b900'); priceTag(x + 1.1, y + d, 2.5, 'DDR5', '#ff4d6a'); priceTag(x + 2.0, y + d, 2.5, 'NVMe', '#58b8ff');
-      // GPUs
-      for (let i = 0; i < 2; i++) {
-        const gx = x + 0.15 + i * 0.7;
-        box({ x: gx, y: y + 0.3, w: 0.6, d: 0.45, h: 3.2, z: 14, c: '#20233a' });
-        box({ x: gx + 0.05, y: y + 0.3, w: 0.5, d: 0.45, h: 0.8, z: 17.2, c: '#3a3f60', noHi: true });
-        dyn((t) => { const C = R.ctx; [0.15, 0.45].forEach((fx, k) => { const q = P(gx + fx, y + 0.5, 18.4); C.save(); C.translate(q[0], q[1]); ell(0, 0, 5, 2.6, '#10122a', R.hsl(t * 80 + i * 70 + k * 40, 100, 60), 1.4); C.rotate(t * 8); C.fillStyle = 'rgba(200,215,255,.8)'; for (let b = 0; b < 5; b++) { C.rotate(1.2566); C.fillRect(0, -0.5, 4, 1); } C.restore(); }); });
-      }
-      // RAM sticks
-      for (let i = 0; i < 6; i++) {
-        const rx = x + 1.5 + i * 0.17;
-        box({ x: rx, y: y + 0.4, w: 0.1, d: 0.35, h: 10, z: 14, c: '#2a2d44' });
-        dyn((t) => { const q = P(rx + 0.05, y + 0.4, 24); R.ctx.fillStyle = R.hsl(t * 90 + i * 35, 100, 60); R.ctx.fillRect(q[0] - 1, q[1] - 1, 5, 2); });
-      }
-      // SSDs
-      for (let i = 0; i < 3; i++) box({ x: x + 2.35, y: y + 0.3 + i * 0.2, w: 0.28, d: 0.16, h: 1.4, z: 14, c: ['#2a2d44', '#3a4a7a', '#2a2d44'][i] });
-      glassBox({ x, y, w, d, h: 30, z: 14, a: 0.12 });
-      emit((t, env) => R.floorGlow(x + 1.3, y + 1.5, 0, 1.8, '#9d8bff', 0.1 + 0.3 * env.k));
+      const x = 5.55, y = 1.15, w = 0.78, d = 2.85;
+      shelfFrame(x, y, w, d, 102, [0, 34, 68], () => {
+        const tiers = [
+          { z: 4, label: 'CPU', col: '#58b8ff' },
+          { z: 38, label: 'GPU', col: '#76b900' },
+          { z: 72, label: 'RAM', col: '#ff4d6a' }
+        ];
+        tiers.forEach((t) => {
+          for (let i = 0; i < 2; i++) {
+            box({ x: x + 0.12 + i * 0.32, y: y + 0.25 + i * 0.15, w: 0.26, d: 0.42, h: 8, z: t.z, c: '#20233a' });
+            planeY(x + 0.05, y + d, t.z - 2, () => {
+              rect(0, -9, 52, 9, '#1b1730', R.OUT, 0.6);
+              text(t.label, 26, -2, 5.5, t.col, { weight: 800, smooth: false });
+            });
+          }
+        });
+        [[x + 0.14, y + 0.22, '#2a2d44'], [x + 0.48, y + 0.55, '#3a4a7a']].forEach((s, i) => {
+          box({ x: s[0], y: s[1], w: 0.22, d: 0.18, h: 1.2, z: 92, c: s[2] });
+        });
+        planeY(x + 0.05, y + d, 88, () => { text('SSD', 26, -2, 5.5, '#ffd36b', { weight: 800 }); });
+        planeY(x + 0.42, y + d, 88, () => { text('PSU', 26, -2, 5.5, '#9d8bff', { weight: 800 }); });
+      });
+      planeY(x - 0.05, y + 0.1, 96, () => {
+        rect(0, -10, 70, 10, 'rgba(20,12,40,.65)', 'rgba(157,139,255,.35)', 0.6);
+        text('LINH KIỆN', 35, -2.5, 5.8, '#c8e8ff', { weight: 800, spacing: 0.5, smooth: false });
+      });
+      emit((t, env) => R.floorGlow(x + 0.4, y + 1.6, 0, 2.2, '#9d8bff', 0.08 + 0.25 * env.k));
     }
   });
   W.add({
@@ -307,7 +313,7 @@
   });
 
   W.add({
-    id: 'holo-mascot', minx: 13.2, miny: 2.0, maxx: 13.9, maxy: 2.65, h: 88, solid: false,
+    id: 'holo-mascot', minx: 11.85, miny: 2.05, maxx: 12.45, maxy: 2.62, h: 88, solid: false,
     draw() {
       const p = P(13.55, 2.32, 0);
       R.ctx.save(); R.ctx.translate(p[0], p[1]);

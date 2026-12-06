@@ -17,7 +17,7 @@
 
   /* ================= devices (add more here) ================= */
   const DEVICES = [
-    { id: 'jukebox', label: 'Máy phát nhạc', box: { minx: 8.3, miny: 12.7, maxx: 9.15, maxy: 13.4, h: 82 }, open: openMusic },
+    { id: 'jukebox', label: 'Máy phát nhạc', box: { minx: 6.82, miny: 2.55, maxx: 7.52, maxy: 3.2, h: 82 }, open: openMusic },
     { id: 'tv', label: 'TV sản phẩm', box: { minx: 7.2, miny: 6.5, maxx: 8.9, maxy: 7.05, h: 68 }, open: openTv },
     { id: 'bench', label: 'Bàn sửa chữa', box: { minx: 13.7, miny: 8.9, maxx: 17.6, maxy: 10.3, h: 80 }, open: openTickets },
     { id: 'counter', label: 'Quầy thu ngân', box: { minx: 10.1, miny: 3.3, maxx: 14.3, maxy: 4.5, h: 74 }, open: openPromos },

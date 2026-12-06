@@ -27,24 +27,33 @@
   };
   W.cellType = (cx, cy) => (cx < 6 && cy >= 8 ? 'P' : cx === 6 && cy >= 11 && cy < 13 ? 'R' : 'F');
   W.zoneAtCell = (cx, cy) => {
-    if (cx < 6 && cy >= 8) return 'studio';
     if (cx < 5 && cy < 6) return 'office';
-    if (cx >= 5 && cy < 7) return 'sales';
-    if (cx >= 13 && cy >= 7) return 'repair';
-    if (cx >= 7 && cx < 13 && cy >= 8) return 'cafe';
+    if (cx < 6 && cy >= 8) return 'studio';
+    if (cx >= 12 && cy >= 6) return 'repair';
+    if (cy >= 6 && cx === 11) return 'repair';
+    if (cy >= 2 && cy < 5 && cx >= 7 && cx < 10) return 'cafe';
+    if (cy < 6 && cx >= 5 && cx < 12) return 'sales';
+    if (cy < 3 && cx >= 12 && cx < 17) return 'sales';
     return 'aisle';
   };
   W.SPOTS = {
     office: { stand: [[2.0, 2.2], [3.5, 2.2]] },
-    sales: { stand: [[11.2, 2.3], [13.2, 2.3]] },
+    sales: { stand: [[11.4, 3.85], [13.0, 3.85]] },
     studio: { stand: [[2.7, 9.6], [2.7, 11.6]] },
-    repair: { stand: [[15.0, 11.0], [16.6, 11.0]] },
-    cafe: { stand: [[10.2, 12.9], [11.6, 12.4]], sitBy: { kuro: [9.8, 9.3], yuki: [11.5, 10.7] }, sit: [[9.7, 9.35], [8.35, 10.65]] }
+    repair: { stand: [[15.0, 10.5], [16.4, 10.5]] },
+    cafe: {
+      stand: [[8.5, 3.15], [9.2, 3.15]],
+      sitBy: { kuro: [8.2, 3.0], yuki: [9.0, 3.35] },
+      sit: [[8.15, 3.05], [7.75, 3.45]]
+    }
   };
-  W.SPAWN = [13.7, 1.0];
+  W.SPAWN = [13.4, 1.15];
   W.ZONE_LABELS = {
-    office: { at: [4.2, 3.4] }, sales: { at: [11.8, 5.6] }, studio: { at: [3.0, 13.2] },
-    repair: { at: [15.6, 13.2] }, cafe: { at: [9.6, 13.4] }
+    office: { at: [2.8, 3.8] },
+    sales: { at: [10.2, 1.8] },
+    studio: { at: [3.0, 13.2] },
+    repair: { at: [15.4, 11.2] },
+    cafe: { at: [8.2, 4.55] }
   };
 
   /* ---------- items ---------- */
@@ -153,30 +162,33 @@
       R.ctx.fillStyle = 'rgba(255,255,255,.08)';
       for (let i = 0; i < 6; i++) for (let j = 0; j < 4; j++) { R.ctx.beginPath(); R.ctx.arc(0.45 + i * 0.62, 0.45 + j * 0.7, 0.07, 0, 7); R.ctx.fill(); }
     });
-    // sales runner
-    planeF(9.4, 4.9, 0, () => {
-      rect(0, 0, 5.2, 1.7, '#8a3a5c'); rect(0.06, 0.06, 5.08, 1.58, 'none', '#ffd36b', 0.035);
-      for (let i = 0; i < 9; i++) { R.ctx.fillStyle = i % 2 ? 'rgba(255,255,255,.1)' : 'rgba(0,0,0,.12)'; R.ctx.fillRect(0.2 + i * 0.55, 0.2, 0.3, 1.3); }
+    // main aisle (entrance → counter) — pink neon guide
+    planeF(6.15, 0.9, 0, () => {
+      const C = R.ctx;
+      rect(0, 0, 1.05, 5.6, 'rgba(255,77,166,.06)');
+      C.strokeStyle = 'rgba(255,77,166,.35)'; C.lineWidth = 0.03; C.setLineDash([0.12, 0.14]);
+      C.beginPath(); C.moveTo(0.52, 0.15); C.lineTo(0.52, 5.4); C.stroke(); C.setLineDash([]);
+      text('←', 0.52, 5.2, 0.35, 'rgba(255,180,220,.7)');
     });
+    planeF(9.0, 0.45, 0, () => { rect(0, 0, 3.8, 2.4, 'rgba(255,77,166,.05)', 'rgba(255,77,166,.18)', 0.02); });
+    planeY(10.2, 0.35, 2, () => { rect(0, -10, 88, 10, 'rgba(20,12,40,.55)', 'rgba(255,77,166,.3)', 0.6); text('TRƯNG BÀY', 44, -2.5, 6.5, '#ff7ab8', { weight: 800, spacing: 1, smooth: false }); });
     // entrance mat
     planeF(12.9, 0.35, 0, () => { rect(0, 0, 1.6, 1.3, '#2a2147'); rect(0.06, 0.06, 1.48, 1.18, 'none', '#ff4da6', 0.03); });
     planeF(12.9, 0.35, 0, () => {
       rect(0, 0, 1.6, 1.3, '#15102a', '#3de8ff', 0.03);
       text('クロ', 0.8, 0.55, 0.42, '#ff7ab8', { weight: 900, smooth: false });
     });
-    // puddles near the door
-    [[13.6, 1.9, 0.8, 0.35], [14.9, 2.3, 0.5, 0.25], [12.4, 2.8, 0.4, 0.2]].forEach((p) => {
-      planeF(p[0], p[1], 0, () => {
-        R.ctx.beginPath(); R.ctx.ellipse(0, 0, p[2], p[3], 0.4, 0, 7); R.ctx.fillStyle = 'rgba(150,180,255,.28)'; R.ctx.fill();
-        R.ctx.strokeStyle = 'rgba(255,255,255,.35)'; R.ctx.lineWidth = 0.02; R.ctx.stroke();
-      });
-    });
-    // cafe rug
-    planeF(9.7, 10.7, 0, () => {
+    // waiting / tea nook (near counter, away from repair)
+    planeF(7.35, 2.45, 0, () => {
       const C = R.ctx;
-      const rings = [[2.0, '#e57f9f'], [1.82, '#fff0e6'], [1.64, '#f4b6c9'], [1.2, '#fff0e6'], [1.05, '#e88fae']];
-      rings.forEach((r) => { C.beginPath(); C.arc(0, 0, r[0], 0, 7); C.fillStyle = r[1]; C.fill(); });
-      for (let i = 0; i < 16; i++) { const a = i / 16 * 7; C.beginPath(); C.arc(Math.cos(a) * 1.73, Math.sin(a) * 1.73, 0.07, 0, 7); C.fillStyle = '#e57f9f'; C.fill(); }
+      const rings = [[1.35, '#f4b6c9'], [1.2, '#fff0e6'], [1.05, '#e88fae']];
+      rings.forEach((r) => { C.beginPath(); C.arc(0.45, 0.55, r[0], 0, 7); C.fillStyle = r[1]; C.fill(); });
+      C.strokeStyle = 'rgba(255,77,166,.25)'; C.lineWidth = 0.025; C.stroke();
+    });
+    // repair zone boundary (cyan)
+    planeF(11.35, 6.0, 0, () => {
+      const C = R.ctx;
+      rect(0, 0, 0.22, 7.5, 'rgba(61,232,255,.12)', 'rgba(61,232,255,.45)', 0.03);
     });
     // repair mat (hazard border)
     planeF(13.4, 10.5, 0, () => {
@@ -186,8 +198,11 @@
       for (let i = -8; i < 20; i++) { C.fillStyle = i % 2 ? '#1a1a1a' : '#ffd23f'; C.beginPath(); C.moveTo(i * 0.3, 0); C.lineTo(i * 0.3 + 0.3, 0); C.lineTo(i * 0.3 + 0.3 - 2.6, 2.6); C.lineTo(i * 0.3 - 2.6, 2.6); C.fill(); }
       C.restore();
     });
-    // cat bed rug
-    planeF(11.6, 9.6, 0, () => { R.ctx.beginPath(); R.ctx.ellipse(0, 0, 0.8, 0.6, 0.3, 0, 7); R.ctx.fillStyle = '#7a63c2'; R.ctx.fill(); R.ctx.beginPath(); R.ctx.ellipse(0, 0, 0.55, 0.4, 0.3, 0, 7); R.ctx.fillStyle = '#9a86e0'; R.ctx.fill(); });
+    // cat bed (tea corner)
+    planeF(8.85, 3.55, 0, () => {
+      R.ctx.beginPath(); R.ctx.ellipse(0, 0, 0.55, 0.42, 0.2, 0, 7); R.ctx.fillStyle = '#7a63c2'; R.ctx.fill();
+      R.ctx.beginPath(); R.ctx.ellipse(0, 0, 0.38, 0.28, 0.2, 0, 7); R.ctx.fillStyle = '#9a86e0'; R.ctx.fill();
+    });
   }
 
   function floorAO() {

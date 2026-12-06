@@ -10,9 +10,9 @@
 
   /* ---------- jukebox (cafe) ---------- */
   W.add({
-    id: 'jukebox', minx: 8.3, miny: 12.7, maxx: 9.15, maxy: 13.4, h: 82, solid: true,
+    id: 'jukebox', minx: 6.82, miny: 2.55, maxx: 7.52, maxy: 3.2, h: 82, solid: true,
     draw() {
-      const x = 8.3, y = 12.7, w = 0.85, d = 0.7;
+      const x = 6.85, y = 2.6, w = 0.62, d = 0.55;
       box({ x, y, w, d, h: 50, c: '#4b2a8a', top: '#6a45b8' });
       box({ x: x + 0.04, y: y + 0.04, w: w - 0.08, d: d - 0.08, h: 16, z: 50, c: '#5b34a8', top: '#7a52c8' });
       const fy = y + d;
@@ -67,7 +67,7 @@
 
   /* ---------- product TV on a stand (sales floor) ---------- */
   W.add({
-    id: 'tv-stand', minx: 7.2, miny: 6.5, maxx: 8.9, maxy: 7.05, h: 68, solid: true,
+    id: 'tv-stand', minx: 4.5, miny: 5.0, maxx: 5.45, maxy: 5.55, h: 68, solid: false,
     draw() {
       const x = 7.2, y = 6.5;
       box({ x: x + 0.45, y: y + 0.05, w: 0.8, d: 0.45, h: 3, c: '#2c3048', top: '#3d4260' });

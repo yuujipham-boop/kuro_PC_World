@@ -112,19 +112,14 @@
   onItem('tea-bar', () => {
     const tier = T('tea');
     if (tier >= 2) {
-      box({ x: 7.25, y: 8.0, w: 1.0, d: 0.65, h: 28, z: 80, c: '#fff3f8', top: '#ffffff', alpha: 0.25, stroke: 'rgba(255,200,220,.8)', noHi: true });
-      planeY(7.55, 8.35, 108, () => {
-        [['#ff9bb9'], ['#ffe6a8'], ['#b6f0d6']].forEach((c, i) => ell(12 + i * 16, -7, 7, 3, c[0], R.OUT, 0.8));
-        text('BÁNH', 40, 0, 7, '#5a2040', { weight: 900 });
-      });
+      box({ x: 7.18, y: 2.46, w: 0.55, d: 0.42, h: 22, z: 72, c: '#fff3f8', top: '#ffffff', alpha: 0.25, stroke: 'rgba(255,200,220,.8)', noHi: true });
     }
     if (tier >= 3) {
-      box({ x: 7.0, y: 7.85, w: 1.3, d: 0.35, h: 14, z: 82, c: '#8a5a68', top: '#c08090' });
-      planeY(7.1, 8.05, 96, () => { rect(0, -12, 38, 12, '#2a1d30'); text('PHÊ TRÀ', 19, -4, 6, '#ffd36b', { weight: 900 }); });
-      R.floorGlow(8.15, 9.25, 0, 1.2, '#ffb3d1', 0.14);
+      planeY(7.12, 2.98, 74, () => { rect(0, -10, 32, 10, '#2a1d30'); text('PHÊ TRÀ', 16, -3.5, 5.5, '#ffd36b', { weight: 900 }); });
+      R.floorGlow(8.15, 3.2, 0, 1.1, '#ffb3d1', 0.12);
     }
     if (D('rug_tea')) {
-      const p = P(9.65, 10.55, 0);
+      const p = P(8.35, 3.05, 0);
       R.ctx.save();
       R.ctx.translate(p[0], p[1]);
       R.ctx.scale(1, 0.5);

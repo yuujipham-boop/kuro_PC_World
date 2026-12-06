@@ -237,9 +237,9 @@
 
   /* ======================= CAFE ======================= */
   W.add({
-    id: 'cafe-table', minx: 9.05, miny: 9.95, maxx: 10.35, maxy: 11.25, h: 56, solid: true,
+    id: 'cafe-table', minx: 8.05, miny: 2.78, maxx: 9.12, maxy: 3.58, h: 56, solid: true,
     draw() {
-      const base = P(9.7, 10.6, 0), top = P(9.7, 10.6, 30);
+      const base = P(8.58, 3.18, 0), top = P(8.58, 3.18, 30);
       ell(base[0], base[1], 15, 7.5, '#5a3d2b', R.OUT, 1);
       rect(base[0] - 3, top[1], 6, 30, '#7a5640'); R.ctx.strokeStyle = R.OUT; R.ctx.lineWidth = 1; R.ctx.strokeRect(base[0] - 3, top[1], 6, 30);
       ell(top[0], top[1] + 4, 30, 15, '#a47850', R.OUT, 1);
@@ -247,9 +247,8 @@
       ell(top[0], top[1], 25, 12, 'rgba(255,170,190,.35)');
       R.ctx.save(); R.ctx.beginPath(); R.ctx.ellipse(top[0], top[1], 30, 15, 0, 0, 7); R.ctx.clip();
       R.ctx.fillStyle = '#ffd1dc'; for (let i = 0; i < 16; i++) { const a = i / 16 * 6.283; R.ctx.beginPath(); R.ctx.arc(top[0] + Math.cos(a) * 28, top[1] + Math.sin(a) * 14, 3, 0, 7); R.ctx.fill(); } R.ctx.restore();
-      Parts.cup(9.3, 10.85, 30, '#ffffff'); Parts.cup(10.1, 10.2, 30, '#ffd7e4');
-      // teapot
-      const tp = P(9.75, 10.7, 30);
+      Parts.cup(8.28, 3.38, 30, '#ffffff'); Parts.cup(8.95, 2.95, 30, '#ffd7e4');
+      const tp = P(8.62, 3.28, 30);
       R.ctx.save(); R.ctx.translate(tp[0], tp[1]);
       ell(0, -7, 9, 7, '#7cc8e6', R.OUT, 1); ell(0, -13, 5, 2.2, '#5fa8c6', R.OUT, 1); circ(0, -16, 2.2, '#fff', R.OUT, 1);
       R.ctx.beginPath(); R.ctx.moveTo(8, -9); R.ctx.quadraticCurveTo(15, -14, 13, -17); R.ctx.strokeStyle = '#5fa8c6'; R.ctx.lineWidth = 3; R.ctx.stroke();
@@ -257,17 +256,17 @@
       R.ctx.restore();
       dyn((t) => { Parts.steamAt(tp[0] + 13, tp[1] - 18, t, 1.3, 1.2); });
       // pastry plate
-      const pp = P(9.4, 10.2, 30);
+      const pp = P(8.38, 2.95, 30);
       ell(pp[0], pp[1], 10, 4.6, '#fff', R.OUT, 1); circ(pp[0] - 3, pp[1] - 3, 3.2, '#ffb3c8', R.OUT, 0.8); circ(pp[0] + 2, pp[1] - 3, 3.2, '#9ee6c9', R.OUT, 0.8); circ(pp[0] + 6, pp[1] - 2, 3.2, '#ffe38a', R.OUT, 0.8);
       // flower vase
-      const vp = P(10.15, 10.95, 30); rr(vp[0] - 3, vp[1] - 10, 6, 10, 2, '#9ad8ff', R.OUT, 1);
+      const vp = P(9.0, 3.42, 30); rr(vp[0] - 3, vp[1] - 10, 6, 10, 2, '#9ad8ff', R.OUT, 1);
       [[-3, -16, '#ff7ab8'], [2, -18, '#ffd36b'], [4, -14, '#ff9ec4']].forEach((f) => { line([vp[0], vp[1] - 10], [vp[0] + f[0], vp[1] + f[1]], '#3cb06a', 1.2); circ(vp[0] + f[0], vp[1] + f[1], 3, f[2], R.OUT, 0.8); });
     }
   });
   W.add({
-    id: 'yuki-chair', minx: 7.85, miny: 10.25, maxx: 8.05, maxy: 11.05, h: 62, solid: false, noShadow: false,
+    id: 'yuki-chair', minx: 7.78, miny: 2.92, maxx: 7.98, maxy: 3.52, h: 62, solid: false, noShadow: false,
     draw() {
-      const x = 8.0, y = 10.65;
+      const x = 7.88, y = 3.22;
       const sh = P(x + 0.2, y, 0); ell(sh[0], sh[1] + 1, 16, 8, 'rgba(0,0,0,.28)');
       [[x + 0.45, y - 0.3], [x + 0.45, y + 0.3], [x - 0.0, y - 0.3], [x - 0.0, y + 0.3]].forEach((p) => box({ x: p[0] - 0.04, y: p[1] - 0.04, w: 0.08, d: 0.08, h: 13, c: '#6b4a33' }));
       box({ x: x - 0.1, y: y - 0.4, w: 0.12, d: 0.8, h: 34, z: 13, c: '#8a5a40' });
@@ -277,32 +276,26 @@
     }
   });
   W.add({
-    id: 'tea-bar', minx: 7.0, miny: 8.0, maxx: 10.6, maxy: 8.8, h: 80, solid: true,
+    id: 'tea-bar', minx: 7.02, miny: 2.42, maxx: 7.92, maxy: 3.02, h: 80, solid: true,
     draw() {
-      const x = 7.0, y = 8.05, w = 3.6, d = 0.7;
-      box({ x, y, w, d, h: 32, c: '#d7b08a', top: '#f0d3ad' });
-      faceY(y + d, x + 0.1, x + w - 0.1, 3, 28, '#b98f68', R.OUT); faceY(y + d, x + 0.15, x + w - 0.15, 22, 24, '#f4e4cf');
-      for (let i = 0; i < 3; i++) faceY(y + d, x + 0.25 + i * 1.15, x + 1.25 + i * 1.15, 5, 19, 'rgba(0,0,0,.1)', 'rgba(0,0,0,.25)', 1);
-      planeY(x + 0.5, y + d, 10, () => { text('TRÀ · BÁNH', 22, -8, 8, '#a8445f'); });
-      // kettle
-      const k = P(x + 0.5, y + 0.35, 32); ell(k[0], k[1] - 8, 9, 8, '#c9cfdc', R.OUT, 1); rr(k[0] - 4, k[1] - 22, 8, 5, 2, '#3a3f55', R.OUT, 1);
-      R.ctx.beginPath(); R.ctx.moveTo(k[0] + 8, k[1] - 10); R.ctx.lineTo(k[0] + 15, k[1] - 16); R.ctx.strokeStyle = '#c9cfdc'; R.ctx.lineWidth = 3; R.ctx.stroke();
-      dyn((t) => Parts.steamAt(k[0] + 15, k[1] - 17, t, 0.5, 1));
-      // jars
-      for (let i = 0; i < 4; i++) { const p = P(x + 1.2 + i * 0.42, y + 0.35, 32); rr(p[0] - 5, p[1] - 17, 10, 17, 2, ['#9ad8a0', '#ffd36b', '#ff9ec4', '#b6a2ff'][i], R.OUT, 1); rr(p[0] - 5.5, p[1] - 20, 11, 4, 1.5, '#6b4a33', R.OUT, 1); rect(p[0] - 3, p[1] - 12, 6, 5, 'rgba(255,255,255,.7)'); }
-      // cups stack + plant + shelf above
-      for (let i = 0; i < 4; i++) { const p = P(x + 2.95, y + 0.35, 32 + i * 4); ell(p[0], p[1] - 3, 6, 2.6, '#fff', R.OUT, 1); }
-      Parts.plant(x + 3.1, y + 0.2, 0.3, 32);
-      box({ x: x + 0.2, y: y + 0.05, w: 2.8, d: 0.35, h: 1.6, z: 62, c: '#a47850' });
-      for (let i = 0; i < 6; i++) { const p = P(x + 0.4 + i * 0.45, y + 0.25, 63.6); rr(p[0] - 4, p[1] - 11, 8, 11, 2, ['#ff9ec4', '#9ad8a0', '#ffe38a', '#b6a2ff', '#7cc8e6', '#ffb36b'][i], R.OUT, 1); }
-      box({ x: x + 0.1, y: y + 0.05, w: 0.1, d: 0.35, h: 30, z: 33, c: '#8a5a40' }); box({ x: x + 3.0, y: y + 0.05, w: 0.1, d: 0.35, h: 30, z: 33, c: '#8a5a40' });
-      emit((t, env) => { const p = P(x + 1.6, y + 0.3, 66); R.glow(p[0], p[1], 50, '#ffcf8a', 0.06 + 0.3 * env.k); });
+      const x = 7.05, y = 2.48, w = 0.82, d = 0.5;
+      box({ x, y, w, d, h: 28, c: '#d7b08a', top: '#f0d3ad' });
+      faceY(y + d, x + 0.06, x + w - 0.06, 3, 24, '#b98f68', R.OUT);
+      planeY(x + 0.1, y + d, 8, () => { text('TRÀ', 18, -7, 7, '#a8445f', { weight: 800 }); });
+      const k = P(x + 0.22, y + 0.28, 28);
+      ell(k[0], k[1] - 6, 7, 6, '#c9cfdc', R.OUT, 1);
+      dyn((t) => Parts.steamAt(k[0] + 10, k[1] - 12, t, 0.45, 1));
+      for (let i = 0; i < 3; i++) {
+        const p = P(x + 0.38 + i * 0.16, y + 0.26, 28);
+        rr(p[0] - 4, p[1] - 12, 8, 12, 2, ['#9ad8a0', '#ffd36b', '#ff9ec4'][i], R.OUT, 1);
+      }
+      emit((t, env) => { const p = P(x + 0.4, y + 0.25, 52); R.glow(p[0], p[1], 40, '#ffcf8a', 0.06 + 0.28 * env.k); });
     }
   });
   W.add({
-    id: 'pastry-case', minx: 10.8, miny: 8.05, maxx: 13.0, maxy: 8.9, h: 66, solid: true,
+    id: 'pastry-case', minx: 9.12, miny: 2.48, maxx: 9.72, maxy: 3.08, h: 66, solid: true,
     draw() {
-      const x = 10.85, y = 8.1, w = 2.1, d = 0.75;
+      const x = 9.15, y = 2.52, w = 0.52, d = 0.48;
       box({ x, y, w, d, h: 18, c: '#f4e4cf', top: '#fff2e0' });
       faceY(y + d, x + 0.08, x + w - 0.08, 3, 15, '#e0c9a8', R.OUT);
       planeY(x + 0.2, y + d, 5, () => { text('BÁNH NGỌT', 34, -3, 7, '#a8445f'); });
@@ -322,7 +315,7 @@
     }
   });
   W.add({
-    id: 'menu-board', minx: 7.2, miny: 12.2, maxx: 7.9, maxy: 12.6, h: 60, solid: true,
+    id: 'menu-board', minx: 7.2, miny: -1.5, maxx: 7.9, maxy: -1.1, h: 60, solid: false,
     draw() {
       const p = P(7.5, 12.4, 0);
       R.ctx.save(); R.ctx.translate(p[0], p[1]); line([-10, 0], [-4, -48], '#6b4a33', 3); line([10, 0], [4, -48], '#6b4a33', 3);
@@ -332,10 +325,9 @@
       R.ctx.restore();
     }
   });
-  W.add({ id: 'plant-cafe', minx: 12.7, miny: 12.7, maxx: 13.3, maxy: 13.3, h: 60, solid: true, draw() { Parts.plant(12.72, 12.72, 0.55, 0); } });
-  W.add({ id: 'plant-cafe2', minx: 6.9, miny: 13.1, maxx: 7.5, maxy: 13.7, h: 60, solid: true, draw() { Parts.plant(6.95, 13.12, 0.5, 0, 'white'); } });
+  W.add({ id: 'plant-cafe', minx: 6.95, miny: 3.35, maxx: 7.45, maxy: 3.85, h: 60, solid: false, draw() { Parts.plant(7.0, 3.4, 0.4, 0, 'white'); } });
   W.add({
-    id: 'cushions', minx: 11.0, miny: 11.5, maxx: 12.4, maxy: 12.6, h: 18, solid: false,
+    id: 'cushions', minx: 11.0, miny: -2.0, maxx: 12.4, maxy: -1.5, h: 18, solid: false,
     draw() {
       [[11.5, 11.9, '#ff9ec4'], [12.0, 12.3, '#9ad8ff']].forEach((c) => {
         const p = P(c[0], c[1], 0); ell(p[0], p[1] + 1, 15, 7.5, 'rgba(0,0,0,.25)');
