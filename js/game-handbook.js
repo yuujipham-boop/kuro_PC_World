@@ -10,8 +10,29 @@
   const AU = window.KuroAudio;
 
   const COLOR = { amber: '#ffb347', white: '#f4f7ff', red: '#ff4d5e', blue: '#4da3ff' };
-  const BEEP = { s: 150, l: 450, gap: 170, grp: 520 };
-  const TONES = { pc: { freq: 1000, type: 'square', vol: 0.55 }, mac: { freq: 660, type: 'triangle', vol: 0.8 }, melody: { freq: 660, type: 'triangle', vol: 0.8 } };
+  /* Default AMI/Award-style lengths (vendors rarely document ms). Dell/HP/Apple/NUC profiles use cited timings. */
+  const BEEP_PROFILE = {
+    approx: { s: 150, l: 450, gap: 170, grp: 520, freq: 896, wave: 'piezo', label: 'Minh họa (AMI/Award/Phoenix không công bố ms)' },
+    dell: { s: 300, l: 300, gap: 300, grp: 3000, freq: 896, wave: 'piezo', label: 'Theo Dell KB: bíp 300 ms, khoảng cách 300 ms, 3 s giữa chuỗi' },
+    hp: { s: 1000, l: 1000, gap: 2000, grp: 0, freq: 896, wave: 'piezo', label: 'HP legacy: 1 blink/s, nghỉ 2 s (5 chu kỳ có bíp)' },
+    apple: { s: 400, l: 1200, gap: 5000, grp: 0, freq: 660, wave: 'mac', label: 'Apple: số tiếng & khoảng nghỉ 5 s (độ dài tiếng không công bố)' },
+    nuc: { s: 1000, l: 1000, gap: 2500, grp: 0, freq: 896, wave: 'piezo', label: 'Intel NUC: LED/beep 1 s on/off, nghỉ 2,5 s' },
+    ibm: { s: 230, l: 1400, gap: 230, grp: 470, freq: 896, wave: 'piezo', label: 'IBM PC BIOS ~896 Hz (ước từ listing, ms gần đúng)' }
+  };
+  const BEEP = BEEP_PROFILE.approx;
+  const TONES = { pc: { freq: 896, type: 'square', vol: 0.55, wave: 'piezo' }, mac: { freq: 660, type: 'triangle', vol: 0.8, wave: 'mac' }, melody: { freq: 660, type: 'triangle', vol: 0.85, wave: 'mac' } };
+  function beepProfile(p) { return (p && p.profile && BEEP_PROFILE[p.profile]) || BEEP_PROFILE.approx; }
+  function timingBadge(p) {
+    if (p.k === 'beep') {
+      const pr = beepProfile(p);
+      const exact = p.timing === 'exact' || (p.profile && p.profile !== 'approx');
+      return exact ? ('⏱ ' + pr.label) : ('⏱ ' + (p.timingNote || BEEP_PROFILE.approx.label));
+    }
+    if (p.k === 'blink') {
+      return p.timing === 'exact' ? '⏱ Thời gian nháy theo tài liệu hãng' : '⏱ Nhịp nháy minh họa (hãng có thể không ghi ms)';
+    }
+    return '';
+  }
 
   /* timeline: events [{t, d, c?, f?}] in ms, plus loop length (0 = play once) */
   function timeline(p) {
@@ -28,17 +49,24 @@
       return { ev, len: t, loop, once: !!p.once };
     }
     if (p.k === 'beep') {
+      const B = beepProfile(p);
       if (p.notes) {
         p.notes.forEach((n) => { ev.push({ t, d: n[1], f: n[0] }); t += n[1] + 30; });
       } else {
         let sp = false;
-        p.s.split('').forEach((ch) => {
-          if (ch === ' ') { t += BEEP.grp - BEEP.gap; sp = true; return; }
-          ev.push({ t, d: BEEP[ch], first: sp }); sp = false; t += BEEP[ch] + BEEP.gap;
+        const parts = p.s.indexOf(' ') >= 0 ? p.s.split(' ') : [p.s];
+        parts.forEach((seg, si) => {
+          if (si > 0) { t += B.grp; sp = true; }
+          seg.split('').forEach((ch) => {
+            if (ch === 's' || ch === 'l') {
+              ev.push({ t, d: B[ch], first: sp }); sp = false; t += B[ch] + B.gap;
+            }
+          });
         });
       }
       const lastP = ev[ev.length - 1];
-      loop = p.once ? 0 : (p.loop === 0 ? Math.max(t, 1) : lastP.t + lastP.d + (p.loop || 2200));
+      const tail = p.loop === 0 ? 0 : (B.grp || p.loop || 2200);
+      loop = p.once ? 0 : (p.loop === 0 ? Math.max(t, 1) : lastP.t + lastP.d + tail);
       return { ev, len: t, loop, once: !!p.once };
     }
     return { ev, len: 0, loop: 0, once: true };
@@ -79,12 +107,15 @@
     if (tl.ev.length && tl.ev.length <= 24 && (p.k === 'beep' || p.k === 'blink')) {
       const cr = h('div', 'sg-chips', null, el);
       tl.ev.forEach((x) => {
-        const c = h('i', 'sg-c' + (p.k === 'beep' && !p.notes && x.d >= BEEP.l ? ' long' : '') + (x.first ? ' grp' : ''), null, cr);
+        const Bl = beepProfile(p);
+        const c = h('i', 'sg-c' + (p.k === 'beep' && !p.notes && x.d >= Bl.l ? ' long' : '') + (x.first ? ' grp' : ''), null, cr);
         if (x.c) c.style.setProperty('--lc', COLOR[x.c]);
         chips.push(c);
       });
     }
     h('p', 'sg-pl', e.pl, el);
+    const tb = timingBadge(p);
+    if (tb) h('p', 'sg-timing small', tb, el);
 
     const ctl = h('div', 'sg-ctl', null, el);
     let gen = 0, raf = 0;
@@ -100,7 +131,8 @@
     function sound() {
       if (!AU || !AU.sfx || !AU.sfx.beeps || p.k !== 'beep') return;
       const tn = TONES[p.tone] || TONES.pc;
-      AU.sfx.beeps(tl.ev.map((x) => [x.t / 1000, x.d / 1000, x.f || tn.freq]), { type: tn.type, vol: tn.vol });
+      const B = beepProfile(p);
+      AU.sfx.beeps(tl.ev.map((x) => [x.t / 1000, x.d / 1000, x.f || tn.freq]), { type: tn.type, vol: tn.vol, wave: B.wave || tn.wave || 'piezo' });
     }
     function play(withSound) {
       const my = ++gen;
@@ -135,14 +167,31 @@
 
   MG.handbook = function (focusId) {
     const m = UI.modal({ title: 'Sổ tay kỹ thuật', cls: 'menu handbook', accent: '#3de8ff' });
-    h('p', 'gm-p small', 'Tra cứu ý nghĩa đèn báo, tiếng bíp và mã POST theo từng hãng. Mọi mục lấy từ tài liệu chính thức của hãng (nguồn có link ở từng nhóm); mã nào không tìm được tài liệu chính thức đã được bỏ qua thay vì đoán. Luôn đối chiếu sách hướng dẫn của đúng model máy. Thời lượng tiếng bíp trong hoạt ảnh chỉ mang tính minh họa.', m.body);
+    h('p', 'gm-p small', 'Tra cứu đèn báo, tiếng bíp, mã POST và lỗi theo hãng/model. Nguồn có link ở từng nhóm. Dòng ⏱ trên mỗi mục cho biết nhịp bíp/nháy là theo tài liệu hãng hay minh họa.', m.body);
     const search = h('input', 'hb-search', null, m.body);
-    search.type = 'search'; search.placeholder = 'Tìm: ví dụ DRAM, 2,3, d6, 3 bíp, Dell...'; search.setAttribute('aria-label', 'Tìm trong sổ tay');
+    search.type = 'search'; search.placeholder = 'Tìm: Dell XPS, Modern 14, 12VHPWR, flexgate, 3 bíp...'; search.setAttribute('aria-label', 'Tìm trong sổ tay');
     const chips = h('div', 'rp-groups', null, m.body);
     const list = h('div', 'hb-list', null, m.body);
     let grp = 'all', query = '';
     const open = {};
     let focusEl = null;
+
+    function factRow(it, parent, sc) {
+      const row = h('div', 'hb-entry hb-fact', null, parent);
+      row.dataset.id = it.id;
+      const head = h('div', 'hb-eh', null, row);
+      const t = h('div', 'hb-et', null, head);
+      h('b', null, it.title, t);
+      const tags = h('span', 'hb-by', null, t);
+      if (it.brand) h('em', null, it.brand, tags);
+      if (it.model) h('em', null, it.model, tags);
+      h('p', 'hb-mean', it.symptom || '', row);
+      if (it.cause) h('p', 'hb-tip', 'Nguyên nhân: ' + it.cause, row);
+      if (it.fix) h('p', 'hb-tip', 'Sửa chuẩn: ' + it.fix, row);
+      if (it.diag) h('p', 'gm-p small', 'Chẩn đoán: ' + it.diag, row);
+      if (it.id === focusId) focusEl = row;
+      return row;
+    }
 
     function entryRow(e, parent) {
       const row = h('div', 'hb-entry', null, parent);
@@ -168,7 +217,35 @@
     function render() {
       list.textContent = '';
       const q = norm(query).trim();
-      const secIds = Object.keys(R.CODE_SECT).filter((s) => grp === 'all' || R.CODE_SECT[s].grp === grp);
+      const factKb = R.FACT_KB;
+      if (factKb && factKb.sect && (grp === 'all' || grp === 'fault')) {
+        (factKb.order || Object.keys(factKb.sect)).forEach((sid) => {
+          const sc = factKb.sect[sid];
+          if (!sc) return;
+          let items = Object.values(factKb.items || {}).filter((x) => x.sect === sid);
+          if (q) {
+            const secHit = norm(sc.name).indexOf(q) >= 0;
+            items = secHit ? items : items.filter((it) => norm([it.title, it.brand, it.model, it.symptom, it.cause, it.fix, it.diag].join(' ')).indexOf(q) >= 0);
+          }
+          if (!items.length && grp === 'fault') return;
+          if (!items.length) return;
+          const card = h('div', 'hb-sec', null, list);
+          const head = h('button', 'cb-head', null, card); head.type = 'button';
+          h('span', 'cb-n', sc.name, head);
+          h('span', 'cb-s', items.length + ' mục', head);
+          const body = h('div', 'hb-body', null, card);
+          const wantOpen = !!q || open['f_' + sid] || (focusId && factKb.items && factKb.items[focusId] && factKb.items[focusId].sect === sid);
+          body.hidden = !wantOpen;
+          h('p', 'hb-note', sc.note, body);
+          items.forEach((it) => factRow(it, body, sc));
+          const src = h('div', 'hb-src', null, body);
+          h('b', null, 'Nguồn:', src);
+          (sc.src || []).forEach((u) => { const a = h('a', null, hostOf(u), src); a.href = u; a.target = '_blank'; a.rel = 'noopener noreferrer'; });
+          head.addEventListener('click', () => { sfx('click'); body.hidden = !body.hidden; open['f_' + sid] = !body.hidden; });
+        });
+      }
+      const secIds = Object.keys(R.CODE_SECT).filter((s) => grp !== 'fault' && (grp === 'all' || R.CODE_SECT[s].grp === grp));
+      if (grp === 'fault') { if (!list.children.length) h('p', 'gm-p small', 'Không có mục nào khớp. Thử tên hãng hoặc model.', list); if (focusEl) { const f = focusEl; focusEl = null; focusId = null; setTimeout(() => { f.scrollIntoView({ block: 'center' }); f.classList.add('flash'); }, 60); } return; }
       let shown = 0;
       secIds.forEach((sid) => {
         const sc = R.CODE_SECT[sid];
@@ -203,7 +280,7 @@
     }
     function renderChips() {
       chips.textContent = '';
-      [['all', 'Tất cả']].concat(R.CODE_GRP).forEach((g) => {
+      [['all', 'Tất cả'], ['fault', 'Lỗi hãng/model']].concat(R.CODE_GRP).forEach((g) => {
         const c = btn(g[1], 'rp-chip' + (g[0] === grp ? ' on' : ''), () => { grp = g[0]; sfx('click'); renderChips(); render(); }, chips);
         c.type = 'button';
       });

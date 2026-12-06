@@ -200,7 +200,7 @@ Mọi nội dung là dữ liệu trong `js/game-data.js` (đối tượng `KuroG
 | Muốn thêm | Sửa mảng | Ghi chú |
 |---|---|---|
 | Linh kiện | `PARTS.<cpu\|board\|ram\|gpu\|ssd\|psu\|case\|cooler\|rgb>` | cần `id`, `name`, `price`, `tier` (bậc kho) và thuộc tính tương thích của loại đó (`socket`, `ddr`, `size`, `len`, `watts`...) |
-| Ca sửa máy | `js/game-repair-data.js`: `CASES`, `TESTS`, `FIXES`, `FAMILIES` | thêm một object vào `CASES` (`fam`, `dev`, `say`, `find` = kết quả đo riêng, `key` = chuỗi bằng chứng chuẩn, `cause`, `fix`, `alt`, `why` = lời giải thích của Kuro, `backup`, `clk`); cú pháp đầy đủ ở đầu file. Kết quả có dấu `!` ở đầu là phát hiện bất thường; phép thử không khai báo dùng kết quả "bình thường" mặc định. Nhắc sai id sẽ báo trong console |
+| Ca sửa máy | `js/game-repair-data.js` + `js/game-repair-faults.js` (lỗi OEM có nguồn) | thêm object vào `CASES` hoặc tái tạo qua `scripts/gen-repair-faults-*.mjs` (`fam`, `dev`, `say`, `find` = kết quả đo riêng, `key` = chuỗi bằng chứng chuẩn, `cause`, `fix`, `alt`, `why` = lời giải thích của Kuro, `backup`, `clk`); cú pháp đầy đủ ở đầu file. Kết quả có dấu `!` ở đầu là phát hiện bất thường; phép thử không khai báo dùng kết quả "bình thường" mặc định. Nhắc sai id sẽ báo trong console |
 | Phụ kiện | `ACCESSORIES` | 3 bậc giá: cơ bản, tầm trung, cao cấp |
 | Loại khách | `PERSONAS`, `REQUESTS` | `like` tăng xác suất loại yêu cầu; `req` mở khóa theo ngày hoặc nâng cấp |
 | Nâng cấp | `UPGRADES` | `cost`, `req` (điều kiện), `fx` (`speed`, `star`, `patience`, `charm` = lượng khách, `tip`, `bench`...); hiển thị trong cảnh bằng cách thêm vật vẽ có `show: () => KuroGame.has('id')` trong `js/items-d.js` |
@@ -259,7 +259,7 @@ Xem thêm [`assets/README.md`](assets/README.md).
 
 - **Nhân vật**: chạm / nhấp Kuro-chan hoặc Yuki (hoặc bong bóng thoại của họ) để mở menu nhỏ: *Chào*, *Xoa đầu*, *Hỏi đang làm gì*, *Chọc*, *Hồ sơ*. Nhân vật dừng lại, đổi biểu cảm (`happy` / `embarrassed` / `pout` / `surprised`...) kèm hiệu ứng (tim, mồ hôi, gân, lấp lánh) và nói một câu ngắn bằng tiếng Việt. Kuro là cô em gái tsundere gọi chủ nhân là "Onii-sama"; Yuki là đạo diễn MV điềm tĩnh. *Hỏi đang làm gì* trả lời bằng công việc hiện tại lấy từ `status.json`. Hết câu thoại, nhân vật quay lại hành vi theo trạng thái thật (đi, nghỉ, biểu cảm mặc định); lời thoại do `LINES` trong `js/interact.js` định nghĩa.
 - **Đồ vật trong tiệm** (rê chuột / chạm để thấy viền sáng + nhãn, bấm để mở bảng nhỏ; trên điện thoại bảng hiện dạng "sheet" dưới cảnh):
-  - **Máy phát nhạc (jukebox)** hoặc nút *♪ Nhạc*: danh sách bài, phát/tạm dừng, bài trước/sau, âm lượng, equalizer.
+  - **Máy phát nhạc (jukebox)** hoặc nút *♪ Nhạc*: playlist (4 bài tích hợp + nhạc tải lên), **Tải nhạc lên** / kéo-thả (desktop), thêm URL, shuffle/repeat, seek, **Media Session** trên điện thoại; file lưu **IndexedDB** (`js/library.js`) — không cần server.
   - **TV** ở lối vào: trình chiếu sản phẩm (tự chạy hoặc chuyển tay).
   - **Bàn sửa chữa**: danh sách phiếu sửa chữa (dữ liệu mẫu) và việc Kuro đang làm.
   - **Quầy thu ngân / biển SALE**: khuyến mãi hôm nay (bấm để chép mã).
@@ -280,7 +280,8 @@ Hộp được chiếu ra đa giác để bắt chạm/rê chuột và vẽ vi�
 
 ### Âm nhạc và giấy phép
 
-- Nhạc do chính trang này **tạo bằng WebAudio** (`js/audio.js`): 4 bản chiptune/lo-fi ngắn do dự án tự soạn (*Neon Arcade*, *Rainy Café*, *Repair Bench Groove*, *Sakura Night*), lặp vòng. **Không dùng bản thu hay mẫu âm của bên thứ ba**, không có tệp nhạc trong repo; mã và giai điệu phát hành theo **CC0 (public domain)**.
+- Nhạc tích hợp do **WebAudio** (`js/audio.js`): 4 bản chiptune/lo-fi (*Neon Arcade*, …) — **CC0**. Người chơi có thể thêm file riêng (mp3/m4a/wav/flac/ogg); dữ liệu chỉ nằm trên thiết bị.
+- Tiếng **bíp POST** dùng sóng vuông ~896 Hz + lọc piezo; nhịp **Dell/HP/Apple/NUC** theo tài liệu hãng, AMI/Award/Phoenix minh họa — xem dòng ⏱ trong **Sổ tay kỹ thuật** (`js/game-handbook.js`).
 - Âm thanh chỉ bắt đầu sau một thao tác của người dùng (quy tắc của iOS/Safari); trên iPhone, `navigator.audioSession` được đặt `playback` để vẫn nghe khi gạt công tắc im lặng.
 - Lưu trong `localStorage`: `kuro-music` = `{"track": "...", "vol": 0..1}` (bài và âm lượng) và `kuro-rain` (mưa).
 
@@ -297,7 +298,9 @@ js/items-a.js         đồ đạc: văn phòng, quầy bán hàng, biển neon
 js/items-b.js         đồ đạc: studio, sửa chữa, góc trà
 js/items-c.js         jukebox và TV sản phẩm
 js/data.js            dữ liệu mẫu (phiếu sửa chữa, khuyến mãi, slide) + vẽ slideshow
-js/audio.js           nhạc chiptune tạo bằng WebAudio + hiệu ứng âm thanh
+js/library.js         IndexedDB nhạc người dùng (tải lên / URL)
+js/audio.js           jukebox WebAudio + SFX + bíp POST
+js/game-repair-faults.js  +82 ca OEM (162 tổng), FACT_KB tra hãng/model
 js/game-*.js          mini game quản lý tiệm (xem mục Chế độ Chơi game)
 js/items-d.js         đồ vật hiện theo nâng cấp của game
 js/interact.js        danh sách đồ vật tương tác (DEVICES), popup, menu nhân vật

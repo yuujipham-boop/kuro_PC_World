@@ -69,6 +69,8 @@
     dell_opti: { grp: 'dell', name: 'Dell OptiPlex (2020-2025) - đèn nút nguồn', note: 'Đèn nút nguồn nháy hổ phách theo cặp số: nháy N lần, nghỉ ngắn, nháy M lần, nghỉ dài rồi lặp. Đèn chỉ cho biết POST đã đi tới đâu, không nhất thiết là nguyên nhân gây dừng.', src: ['https://www.dell.com/support/kbdoc/en-us/000126021/a-reference-guide-to-the-dell-optiplex-diagnostic-indicators'] },
     /* Dell PSU BIST: https://www.dell.com/support/kbdoc/en-us/000125179/how-to-run-a-power-supply-unit-self-test-on-a-dell-desktop-or-all-in-one-computer */
     dell_psu: { grp: 'dell', name: 'Dell máy bàn - tự kiểm tra nguồn (PSU BIST)', note: 'Không phải máy nào cũng có nút BIST; một số đời cũ test bằng cách rút/cắm lại dây nguồn và xem đèn.', src: ['https://www.dell.com/support/kbdoc/en-us/000125179/how-to-run-a-power-supply-unit-self-test-on-a-dell-desktop-or-all-in-one-computer'] },
+    /* Dell beep: https://www.dell.com/support/kbdoc/en-us/000132041/understanding-beep-codes-on-a-dell-notebook-pc , https://www.dell.com/support/kbdoc/en-us/000124349/understanding-beep-codes-on-a-dell-desktop-pc */
+    dell_beep: { grp: 'dell', name: 'Dell - tiếng bíp POST (laptop / máy bàn)', note: 'Bíp 300 ms, khoảng cách 300 ms, 3 giây giữa các chuỗi; lặp đến khi bấm nguồn. Tần số không được Dell công bố.', src: ['https://www.dell.com/support/kbdoc/en-us/000132041/understanding-beep-codes-on-a-dell-notebook-pc', 'https://www.dell.com/support/kbdoc/en-us/000124349/understanding-beep-codes-on-a-dell-desktop-pc'] },
     /* HP desktops: https://support.hp.com/us-en/document/ish_1997210-1528385-16 */
     hp_desk: { grp: 'hp', name: 'HP máy bàn - đèn nút nguồn đỏ (dài) rồi trắng (ngắn)', note: 'Đèn đỏ nháy = nhóm lỗi chính, nháy dài; đèn trắng nháy = nhóm phụ, nháy ngắn. Nghỉ 1 giây sau nhóm đỏ, 2 giây sau nhóm trắng rồi lặp. Không phải model nào cũng có.', src: ['https://support.hp.com/us-en/document/ish_1997210-1528385-16'] },
     /* HP notebooks: https://support.hp.com/us-en/document/ish_1997719-1528356-16
@@ -100,8 +102,9 @@
 
   /* ---------- pattern builders ---------- */
   const LED = (on) => ({ k: 'led', all: ['CPU', 'DRAM', 'VGA', 'BOOT'], on });
-  const BL = (g, o) => Object.assign({ k: 'blink', g, on: 300, off: 300, gap: 1200, loop: 2600, led: 'Đèn báo' }, o || {});
-  const BP = (s, o) => Object.assign({ k: 'beep', s, loop: 2200, tone: 'pc' }, o || {});
+  const BL = (g, o) => Object.assign({ k: 'blink', g, on: 300, off: 300, gap: 1200, loop: 2600, led: 'Đèn báo', timing: 'approx' }, o || {});
+  const BP = (s, o) => Object.assign({ k: 'beep', s, loop: 2200, tone: 'pc', profile: 'approx', timing: 'approx' }, o || {});
+  const BE = (s, o) => BP(s, Object.assign({ profile: 'dell', timing: 'exact' }, o || {}));
   const PCODE = (code) => ({ k: 'pcode', code });
   const SOLID = (c, led) => ({ k: 'solid', c, led });
   const DARK = { k: 'dark' };
@@ -155,7 +158,7 @@
   ]);
   /* ----- ASUS Q-LED Core ----- */
   sect('asus_core', [
-    ['asus_c_fast_intel', 'ASUS Q-LED Core · nháy rất nhanh (bo Intel)', BL([['white', 1, 125, 125]], { gap: 0, loop: 0, led: 'Đèn nguồn trên mainboard' }), 'Nháy rất nhanh (chu kỳ 0,25 giây, 4 lần/giây) trên bo Intel: không nhận RAM (DRAM)', 'Cắm lại RAM chắc khớp, lau chân, dùng RAM trong QVL, thử từng thanh; nếu không được thì thay RAM. Lỗi ép xung thủ công cũng gây ra nhịp này.', 'chu kỳ 0,25 giây (4 lần mỗi giây), liên tục'],
+    ['asus_c_fast_intel', 'ASUS Q-LED Core · nháy rất nhanh (bo Intel)', BL([['white', 1, 125, 125]], { gap: 0, loop: 0, led: 'Đèn nguồn trên mainboard', timing: 'exact' }), 'Nháy rất nhanh (chu kỳ 0,25 giây, 4 lần/giây) trên bo Intel: không nhận RAM (DRAM)', 'Cắm lại RAM chắc khớp, lau chân, dùng RAM trong QVL, thử từng thanh; nếu không được thì thay RAM. Lỗi ép xung thủ công cũng gây ra nhịp này.', 'chu kỳ 0,25 giây (4 lần mỗi giây), liên tục'],
     ['asus_c_fast_amd', 'ASUS Q-LED Core · nháy rất nhanh (bo AMD)', BL([['white', 1, 125, 125]], { gap: 0, loop: 0, led: 'Đèn nguồn trên mainboard' }), 'Nháy rất nhanh (chu kỳ 0,25 giây) trên bo AMD: không nhận CPU', 'Lắp lại CPU, kiểm tra bụi bẩn ở chân socket / chân CPU và chân gãy; không được thì thử CPU khác.', 'chu kỳ 0,25 giây (4 lần mỗi giây), liên tục'],
     ['asus_c_slow', 'ASUS Q-LED Core · nháy chậm', BL([['white', 1, 1000, 1000]], { gap: 0, loop: 0, led: 'Đèn nguồn trên mainboard' }), 'Nháy chậm (chu kỳ 2 giây): không nhận VGA (card đồ họa / đầu ra hình)', 'Cắm lại card rời, vệ sinh chân PCIe; nếu dùng đồ họa tích hợp hãy kiểm tra CPU có iGPU không; kiểm tra màn hình và cáp.', 'chu kỳ 2 giây (sáng 1 giây, tắt 1 giây), liên tục'],
     ['asus_c_vslow', 'ASUS Q-LED Core · nháy rất chậm', BL([['white', 1, 4000, 4000]], { gap: 0, loop: 0, led: 'Đèn nguồn trên mainboard' }), 'Nháy rất chậm (chu kỳ 8 giây: sáng 4 giây, tắt 4 giây): không nhận thiết bị khởi động', 'Cắm lại cáp SATA hoặc SSD M.2 (vặn chặt ốc M.2), lau chân vàng; thử cáp, cổng hoặc ổ khác.', 'chu kỳ 8 giây (sáng 4 giây, tắt 4 giây), liên tục'],
@@ -264,7 +267,7 @@
   ]);
 
   /* ----- Dell laptop (Latitude table) ----- */
-  const dellL = (a, b, text, tip, id) => ['dell_l_' + id, 'Dell laptop · ' + a + ',' + b, BL([['amber', a], ['white', b]], { led: 'Đèn pin / đèn nguồn' }), a + ',' + b + ': ' + text, tip];
+  const dellL = (a, b, text, tip, id) => ['dell_l_' + id, 'Dell laptop · ' + a + ',' + b, BL([['amber', a, 500, 500], ['white', b, 500, 500]], { gap: 1500, loop: 4500, led: 'Đèn pin / đèn nguồn', timing: 'exact' }), a + ',' + b + ': ' + text, tip];
   sect('dell_lap', [
     dellL(2, 1, 'lỗi CPU', 'Cập nhật BIOS, chạy chẩn đoán ePSA; nếu còn báo, CPU / mainboard cần xử lý.', '21'),
     dellL(2, 2, 'lỗi BIOS / ROM trên mainboard', 'Thử khôi phục BIOS; nếu còn báo, mainboard cần xử lý.', '22'),
@@ -279,6 +282,12 @@
     dellL(3, 4, 'tìm thấy ảnh khôi phục BIOS nhưng ảnh không hợp lệ', 'Chuẩn bị đúng bản BIOS rồi khôi phục lại.', '34'),
     ['dell_l_adapter', 'Dell laptop · hổ phách / trắng xen kẽ', BL([['amber', 1, 500, 0], ['white', 1, 500, 0]], { gap: 0, loop: 0, led: 'Đèn pin' }), 'Hổ phách và trắng nhấp nháy xen kẽ: adapter không được hỗ trợ hoặc không phải của Dell', 'Dùng adapter Dell chính hãng đúng công suất.', 'hổ phách và trắng xen kẽ liên tục'],
     ['dell_l_batfail', 'Dell laptop · hổ phách nháy, trắng sáng đều', SOLID('white', 'Đèn pin'), 'Đèn hổ phách nháy xen kẽ với đèn trắng sáng đều (khi cắm sạc): pin tạm thời hỏng', 'Thử pin khác đã biết tốt; thay pin nếu lặp lại.', 'hổ phách nháy xen kẽ với trắng sáng đều']
+  ]);
+  sect('dell_beep', [
+    ['dell_b_2', 'Dell · 2 bíp', BE('ss'), '2 bíp: không phát hiện RAM', 'Cắm lại RAM, thử từng thanh đã biết tốt.'],
+    ['dell_b_3', 'Dell · 3 bíp', BE('sss'), '3 bíp: lỗi chipset / mainboard', 'Cập nhật BIOS; nếu còn báo, mainboard cần xử lý.'],
+    ['dell_b_4', 'Dell · 4 bíp', BE('ssss'), '4 bíp: lỗi đọc/ghi RAM', 'Thử RAM khác, cắm lại khe.'],
+    ['dell_b_132', 'Dell OptiPlex · 1-3-2', BE('s sss ss'), '1-3-2: lỗi bộ nhớ (đời OptiPlex mới còn mã bíp này)', 'Cắm lại RAM, cập nhật BIOS.']
   ]);
   /* ----- Dell ePSA (last three digits = beep / LED code) ----- */
   const epsa = (code, text, tip) => {
@@ -320,7 +329,7 @@
   ]);
 
   /* ----- HP desktop ----- */
-  const hpD = (a, b, text, tip) => ['hp_d_' + a + b, 'HP máy bàn · ' + a + ' đỏ, ' + b + ' trắng', BL([['red', a, 600, 600], ['white', b, 200, 200]], { gap: 1000, loop: 2000, led: 'Đèn nút nguồn' }), a + ' đỏ + ' + b + ' trắng: ' + text, tip];
+  const hpD = (a, b, text, tip) => ['hp_d_' + a + b, 'HP máy bàn · ' + a + ' đỏ, ' + b + ' trắng', BL([['red', a, 500, 500], ['white', b, 500, 500]], { gap: 1000, loop: 4000, led: 'Đèn nút nguồn', timing: 'exact', timingNote: 'HP Sure Start: nghỉ 1 s sau nhóm đỏ, 2 s sau nhóm trắng (ms mỗi nháy không công bố)' }), a + ' đỏ + ' + b + ' trắng: ' + text, tip];
   sect('hp_desk', [
     hpD(2, 2, 'vùng BIOS chính (DXE) bị hỏng và không có ảnh khôi phục (có thể gặp khi đang cập nhật BIOS)', 'Khôi phục BIOS theo hướng dẫn của HP.'),
     hpD(2, 3, 'chính sách embedded controller yêu cầu nhập một chuỗi phím', 'Làm theo hướng dẫn của HP (reset embedded controller).'),
@@ -393,7 +402,7 @@
     ['nuc_s0', 'NUC · sáng đều', SOLID('blue', 'Đèn nút nguồn'), 'Sáng đều màu chính: máy đang bật (trạng thái S0)', 'Bình thường.'],
     ['nuc_s3', 'NUC · màu phụ nháy nhanh', BL([['amber', 1, 250, 250]], { gap: 0, loop: 0, led: 'Đèn nút nguồn' }), 'Màu phụ nháy 0,25 giây sáng / 0,25 giây tắt liên tục: máy ở chế độ ngủ S3', 'Bình thường: nhấn nút để đánh thức.', 'màu phụ nháy 0,25 giây sáng / 0,25 giây tắt, liên tục'],
     ['nuc_bios', 'NUC · nháy 0,5 giây', BL([['blue', 1, 500, 500]], { gap: 0, loop: 0, led: 'Đèn nút nguồn' }), 'Nháy 0,5 giây sáng / 0,5 giây tắt cho tới khi xong: đang cập nhật BIOS', 'Không tắt nguồn cho tới khi cập nhật BIOS xong.', 'sáng 0,5 giây, tắt 0,5 giây, cho tới khi cập nhật xong'],
-    ['nuc_mem', 'NUC · 3 nháy 1 giây', BL([['blue', 3, 1000, 1000]], { gap: 0, loop: 2500, led: 'Đèn nút nguồn' }), '3 lần sáng/tắt (mỗi lần 1 giây) rồi nghỉ 2,5 giây, lặp lại: lỗi bộ nhớ', 'Intel: nguyên nhân hay gặp nhất là RAM sai loại hoặc sai điện áp; đối chiếu yêu cầu bộ nhớ của Intel cho đúng model NUC.', '3 nháy (mỗi nháy 1 giây), nghỉ 2,5 giây, lặp lại'],
+    ['nuc_mem', 'NUC · 3 nháy 1 giây', BL([['blue', 3, 1000, 1000]], { gap: 0, loop: 2500, led: 'Đèn nút nguồn', timing: 'exact', profile: 'nuc' }), '3 lần sáng/tắt (mỗi lần 1 giây) rồi nghỉ 2,5 giây, lặp lại: lỗi bộ nhớ', 'Intel: nguyên nhân hay gặp nhất là RAM sai loại hoặc sai điện áp; đối chiếu yêu cầu bộ nhớ của Intel cho đúng model NUC.', '3 nháy (mỗi nháy 1 giây), nghỉ 2,5 giây, lặp lại'],
     ['nuc_thermal', 'NUC · 16 nháy nhanh rồi tắt', BL([['blue', 16, 250, 250]], { gap: 0, loop: 0, once: 1, led: 'Đèn nút nguồn' }), '16 lần nháy nhanh (0,25 giây) rồi máy tắt: cảnh báo CPU quá nhiệt (thermal trip)', 'Kiểm tra quạt và tản nhiệt, vệ sinh bụi, đảm bảo thoáng gió.', '16 nháy nhanh (0,25 giây), rồi máy tự tắt']
   ]);
 

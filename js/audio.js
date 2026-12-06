@@ -48,21 +48,43 @@
 
   let ctx = null, master = null, comp = null, analyser = null, fftData = null, noiseBuf = null, rainNode = null, silentEl = null;
   const waves = {};
-  const st = { track: 0, playing: false, vol: 0.6, step: 0, loop: 0, next: 0 };
+  const st = { track: 0, playing: false, vol: 0.6, step: 0, loop: 0, next: 0, shuffle: false, repeat: 'all', error: '' };
   let timer = null;
   const listeners = [];
   const smooth = new Array(7).fill(0);
+  let items = [], order = [], curId = TRACKS[0].id, hist = [];
 
   try {
     const sv = JSON.parse(localStorage.getItem(LS) || 'null');
     if (sv) {
-      const i = TRACKS.findIndex((t) => t.id === sv.track);
-      if (i >= 0) st.track = i;
+      if (typeof sv.track === 'string') curId = sv.track;
       if (typeof sv.vol === 'number') st.vol = Math.max(0, Math.min(1, sv.vol));
+      if (sv.shuffle) st.shuffle = true;
+      if (sv.repeat === 'one' || sv.repeat === 'off' || sv.repeat === 'all') st.repeat = sv.repeat;
     }
+    const od = JSON.parse(localStorage.getItem(LS + '-order') || 'null');
+    if (Array.isArray(od)) order = od.filter((x) => typeof x === 'string');
   } catch (e) { /* ignore */ }
-  function save() { try { localStorage.setItem(LS, JSON.stringify({ track: TRACKS[st.track].id, vol: st.vol })); } catch (e) { /* ignore */ } }
-  const emit = () => listeners.forEach((f) => f(KuroAudio.state()));
+  function save() {
+    try { localStorage.setItem(LS, JSON.stringify({ track: curId, vol: st.vol, shuffle: st.shuffle, repeat: st.repeat })); } catch (e) { /* ignore */ }
+  }
+  function saveOrder() { try { localStorage.setItem(LS + '-order', JSON.stringify(items.map((x) => x.id))); } catch (e) { /* ignore */ } }
+  const fmtVibe = (m) => (m.kind === 'url' ? 'Đường dẫn · ' : 'Nhạc của bạn · ') + (m.artist ? m.artist : (m.type || 'audio'));
+  function rebuild() {
+    const map = {};
+    TRACKS.forEach((t, i) => { map[t.id] = { id: t.id, name: t.name, vibe: t.vibe, kind: 'builtin', bi: i, artist: '', art: null, dur: 0 }; });
+    const lib = window.KuroLib ? window.KuroLib.list() : [];
+    const libIds = [];
+    lib.forEach((m) => { map[m.id] = { id: m.id, name: m.title, artist: m.artist || '', vibe: fmtVibe(m), kind: m.kind === 'url' ? 'url' : 'user', art: m.art, dur: m.dur || 0, size: m.size || 0, url: m.url, album: m.album || '' }; libIds.push(m.id); });
+    const ids = [];
+    order.concat(TRACKS.map((t) => t.id), libIds).forEach((id) => { if (map[id] && ids.indexOf(id) < 0) ids.push(id); });
+    items = ids.map((id) => map[id]);
+    const i = items.findIndex((x) => x.id === curId);
+    if (i >= 0) st.track = i;
+    else { st.track = 0; curId = items[0].id; if (st.playing) { stopUser(); st.playing = false; if (timer != null) { clearInterval(timer); timer = null; } } }
+  }
+  const cur = () => items[st.track] || items[0];
+  const emit = () => { session(); posState(); listeners.forEach((f) => f(KuroAudio.state())); };
   let muted = false;
   try { muted = localStorage.getItem('kuro-mute') === '1'; } catch (e) { /* ignore */ }
   const gainOf = (v) => (muted ? 0 : v * v * 0.7);
@@ -205,7 +227,8 @@
 
   function tick() {
     if (!st.playing || !ctx) return;
-    const tr = TRACKS[st.track], stepDur = 60 / tr.bpm / 4;
+    if (cur().kind !== 'builtin') return;
+    const tr = TRACKS[cur().bi], stepDur = 60 / tr.bpm / 4;
     while (st.next < ctx.currentTime + 0.14) {
       const odd = st.step % 2 === 1;
       playStep(tr, st.step, st.next + (odd ? tr.swing * stepDur : 0), stepDur);
@@ -213,16 +236,151 @@
       st.step++;
       if (st.step >= 128) {
         st.step = 0; st.loop++;
-        if (st.loop >= 2) { st.loop = 0; select((st.track + 1) % TRACKS.length, true, true); return; }
+        if (st.loop >= 2) { st.loop = 0; advance(true); return; }
       }
     }
   }
 
-  function select(i, play, keepGoing) {
-    i = ((i % TRACKS.length) + TRACKS.length) % TRACKS.length;
-    st.track = i; st.step = 0; st.loop = 0; save();
-    if (TRACKS[i].rain && st.playing) startRain(); else stopRain();
-    if (play) KuroAudio.play(keepGoing); else emit();
+  /* ---- the owner's files / URLs: one <audio> element routed through the same master bus (so the jukebox visuals react) ---- */
+  let ua = null, uaSrc = null, uaUrl = null, uaToken = 0, uaPrimed = false, uaSilent = null, sessionInit = false;
+  let lastPos = 0, uaSwitching = false;
+  function uaEl() {
+    if (ua) return ua;
+    ua = new Audio(); ua.preload = 'auto'; ua.crossOrigin = 'anonymous'; ua.setAttribute('playsinline', '');
+    ua.addEventListener('ended', () => { if (cur().kind !== 'builtin') advance(true); });
+    ua.addEventListener('error', () => {
+      if (cur().kind === 'builtin' || !ua.getAttribute('src') || ua.src === uaSilent) return;
+      st.error = cur().kind === 'url' ? 'Không phát được đường dẫn này (CORS hoặc định dạng không hỗ trợ).' : 'Trình duyệt không phát được bài này.';
+      st.playing = false; emit();
+    });
+    ua.addEventListener('play', () => { if (cur().kind !== 'builtin' && ua.src !== uaSilent) { st.playing = true; st.error = ''; emit(); } });
+    ua.addEventListener('pause', () => { if (cur().kind !== 'builtin' && st.playing && !ua.ended && ua.src !== uaSilent && !uaSwitching) { st.playing = false; emit(); } });
+    ua.addEventListener('timeupdate', () => { const n = performance.now(); if (n - lastPos > 1000) { lastPos = n; posState(); } });
+    return ua;
+  }
+  function connectUa() {
+    if (uaSrc || !ctx || !ua) return;
+    try { uaSrc = ctx.createMediaElementSource(ua); uaSrc.connect(master); } catch (e) { /* already connected */ }
+  }
+  function stopUser() {
+    uaToken++;
+    if (ua) { uaSwitching = true; try { ua.pause(); } catch (e) { /* ignore */ } uaSwitching = false; }
+  }
+  async function loadUser(item, play) {
+    const my = ++uaToken;
+    const el = uaEl();
+    uaSwitching = true; try { el.pause(); } catch (e) { /* ignore */ } uaSwitching = false;
+    let url = item.url;
+    if (item.kind !== 'url') {
+      const blob = await window.KuroLib.blobOf(item.id);
+      if (my !== uaToken) return;
+      if (!blob) { st.error = 'Không đọc được tệp này từ bộ nhớ trình duyệt.'; st.playing = false; emit(); return; }
+      url = URL.createObjectURL(blob);
+    }
+    if (uaUrl) { URL.revokeObjectURL(uaUrl); uaUrl = null; }
+    if (item.kind !== 'url') uaUrl = url;
+    st.error = '';
+    el.src = url;
+    connectUa();
+    if (play) {
+      try { await el.play(); } catch (e) {
+        if (my === uaToken) { st.playing = false; st.error = e && e.name === 'NotAllowedError' ? 'Hãy bấm nút phát một lần để cho phép âm thanh.' : 'Trình duyệt không phát được bài này.'; emit(); }
+      }
+    }
+  }
+  /* iOS: an <audio> element may only start later (after an async file read) if it was started once inside a tap */
+  function prime() {
+    if (uaPrimed) return;
+    uaPrimed = true;
+    const el = uaEl();
+    if (!uaSilent) uaSilent = silentWav();
+    if (!el.getAttribute('src')) {
+      el.src = uaSilent; el.muted = true;
+      const done = () => { if (el.src === uaSilent) { uaSwitching = true; el.pause(); uaSwitching = false; el.removeAttribute('src'); } el.muted = false; };
+      const pr = el.play();
+      if (pr && pr.then) pr.then(done, () => { el.muted = false; }); else done();
+    }
+  }
+
+  function pos() {
+    const it = cur();
+    if (it.kind === 'builtin') { const tr = TRACKS[it.bi], sd = 60 / tr.bpm / 4; return (st.loop * 128 + st.step) * sd; }
+    return ua && ua.src && ua.src !== uaSilent ? ua.currentTime || 0 : 0;
+  }
+  function dur() {
+    const it = cur();
+    if (it.kind === 'builtin') { const tr = TRACKS[it.bi]; return 256 * 60 / tr.bpm / 4; }
+    return ua && isFinite(ua.duration) && ua.duration > 0 ? ua.duration : it.dur || 0;
+  }
+
+  function pickNext(dir) {
+    const n = items.length;
+    if (n < 2) return st.track;
+    if (st.shuffle) {
+      if (dir < 0 && hist.length) { const id = hist.pop(); const k = items.findIndex((x) => x.id === id); if (k >= 0) return k; }
+      let j; do { j = Math.floor(Math.random() * n); } while (j === st.track);
+      return j;
+    }
+    return (st.track + dir + n) % n;
+  }
+  function advance(auto) {
+    if (auto && st.repeat === 'one') { select(st.track, true, true, true); return; }
+    if (auto && st.repeat === 'off' && !st.shuffle && st.track === items.length - 1) { KuroAudio.pause(); select(0, false); return; }
+    select(pickNext(1), true, true);
+  }
+
+  function select(i, play, keepGoing, replay) {
+    i = ((i % items.length) + items.length) % items.length;
+    if (!replay && i !== st.track && st.shuffle) hist.push(curId);
+    if (hist.length > 50) hist.shift();
+    st.track = i; curId = items[i].id; st.step = 0; st.loop = 0; st.error = ''; save();
+    const it = items[i];
+    if (it.kind === 'builtin') {
+      stopUser();
+      if (TRACKS[it.bi].rain && st.playing) startRain(); else stopRain();
+      if (play) KuroAudio.play(keepGoing); else emit();
+    } else {
+      if (timer != null) { clearInterval(timer); timer = null; }
+      if (ctx) stopRain();
+      if (play) {
+        if (!ensure()) return;
+        st.playing = true; if (!silentEl) keepAlive();
+        master.gain.cancelScheduledValues(ctx.currentTime); master.gain.setTargetAtTime(gainOf(st.vol), ctx.currentTime, 0.03);
+        loadUser(it, true); emit();
+      } else {
+        st.playing = false; loadUser(it, false); emit();
+      }
+    }
+  }
+
+  /* ---- lock screen / media keys ---- */
+  function posState() {
+    try {
+      const d = dur();
+      if ('mediaSession' in navigator && navigator.mediaSession.setPositionState && d > 0) navigator.mediaSession.setPositionState({ duration: d, playbackRate: 1, position: Math.min(d, pos()) });
+    } catch (e) { /* ignore */ }
+  }
+  function session() {
+    if (!('mediaSession' in navigator) || typeof MediaMetadata === 'undefined') return;
+    const ms = navigator.mediaSession, it = cur();
+    try {
+      ms.metadata = new MediaMetadata({
+        title: it.name, artist: it.artist || (it.kind === 'builtin' ? 'Kuro Radio' : 'Kuro PC World'), album: it.album || 'Kuro PC World',
+        artwork: it.art ? [{ src: it.art, sizes: '160x160', type: 'image/jpeg' }] : [{ src: new URL('assets/favicon.svg', location.href).href, sizes: '512x512', type: 'image/svg+xml' }]
+      });
+      ms.playbackState = st.playing ? 'playing' : 'paused';
+    } catch (e) { /* ignore */ }
+    if (!sessionInit) {
+      sessionInit = true;
+      const on = (a, f) => { try { ms.setActionHandler(a, f); } catch (e) { /* unsupported action */ } };
+      on('play', () => KuroAudio.play(true));
+      on('pause', () => KuroAudio.pause());
+      on('previoustrack', () => KuroAudio.prev());
+      on('nexttrack', () => KuroAudio.next());
+      on('seekto', (d) => { if (d && typeof d.seekTime === 'number') KuroAudio.seek(d.seekTime); });
+      on('seekbackward', (d) => KuroAudio.seek(pos() - ((d && d.seekOffset) || 10)));
+      on('seekforward', (d) => KuroAudio.seek(pos() + ((d && d.seekOffset) || 10)));
+    }
   }
 
   /* [freq, startOffset, dur, wave, gain, opts] - short procedural cues for the shop game */
@@ -240,32 +398,90 @@
     wipe: [[700, 0, 0.05, 'triangle', 0.3, { slide: 1100 }]]
   };
   const KuroAudio = {
-    tracks: TRACKS.map((t) => ({ id: t.id, name: t.name, vibe: t.vibe })),
-    state() { return { track: st.track, playing: st.playing, volume: st.vol, name: TRACKS[st.track].name, vibe: TRACKS[st.track].vibe }; },
+    get tracks() { return items; },
+    list() { return items; },
+    state() {
+      const it = cur();
+      return { track: st.track, id: it.id, kind: it.kind, playing: st.playing, volume: st.vol, name: it.name, vibe: it.vibe, artist: it.artist, art: it.art, shuffle: st.shuffle, repeat: st.repeat, error: st.error };
+    },
+    position() { return pos(); },
+    duration() { return dur(); },
+    seekable() { return cur().kind !== 'builtin'; },
+    seek(sec) {
+      if (cur().kind === 'builtin' || !ua || !ua.src) return;
+      const d = dur();
+      ua.currentTime = Math.max(0, d ? Math.min(d - 0.05, sec) : sec);
+      posState();
+    },
     onChange(f) { listeners.push(f); return () => { const i = listeners.indexOf(f); if (i >= 0) listeners.splice(i, 1); }; },
-    unlock() { return ensure(); },
+    unlock() { const c = ensure(); prime(); return c; },
     isPlaying() { return st.playing; },
+    setShuffle(v) { st.shuffle = !!v; hist = []; save(); emit(); },
+    setRepeat(v) { st.repeat = v === 'one' || v === 'off' ? v : 'all'; save(); emit(); },
+    move(id, delta) {
+      const i = items.findIndex((x) => x.id === id), j = i + delta;
+      if (i < 0 || j < 0 || j >= items.length) return;
+      const t = items[i]; items[i] = items[j]; items[j] = t;
+      order = items.map((x) => x.id); saveOrder();
+      st.track = items.findIndex((x) => x.id === curId);
+      emit();
+    },
+    async addFiles(files, onProg) {
+      KuroAudio.unlock();
+      const res = { added: [], errors: [] };
+      const arr = Array.from(files || []);
+      for (let i = 0; i < arr.length; i++) {
+        const f = arr[i];
+        if (onProg) onProg(i, f);
+        try { res.added.push(await window.KuroLib.add(f)); } catch (e) { res.errors.push(e.vn || ('Không thêm được "' + f.name + '".')); if (e.quota) break; }
+      }
+      return res;
+    },
+    async addUrl(u) { KuroAudio.unlock(); return window.KuroLib.addUrl(u); },
+    rename(id, title) { return window.KuroLib.rename(id, title); },
+    async remove(id) {
+      if (curId === id) {
+        stopUser(); st.playing = false;
+        if (timer != null) { clearInterval(timer); timer = null; }
+        curId = TRACKS[0].id; st.error = '';
+      }
+      order = order.filter((x) => x !== id);
+      await window.KuroLib.remove(id);
+      save(); saveOrder();
+    },
     play(keepGoing) {
       if (!ensure()) return;
       if (ctx.state === 'suspended') ctx.resume();
+      prime();
       if (!silentEl) keepAlive();
+      master.gain.cancelScheduledValues(ctx.currentTime); master.gain.setTargetAtTime(gainOf(st.vol), ctx.currentTime, 0.03);
+      const it = cur();
+      if (it.kind !== 'builtin') {
+        st.playing = true; st.error = '';
+        if (ua && ua.getAttribute('src') && ua.src !== uaSilent && !ua.error) { const pr = ua.play(); if (pr && pr.catch) pr.catch(() => { st.playing = false; emit(); }); } else loadUser(it, true);
+        emit(); return;
+      }
       if (!st.playing || !keepGoing) st.next = ctx.currentTime + 0.06;
       st.playing = true;
       if (timer == null) timer = setInterval(tick, 25);
-      if (TRACKS[st.track].rain) startRain(); else stopRain();
-      master.gain.cancelScheduledValues(ctx.currentTime); master.gain.setTargetAtTime(gainOf(st.vol), ctx.currentTime, 0.03);
+      if (TRACKS[it.bi].rain) startRain(); else stopRain();
       tick(); emit();
     },
     pause() {
       st.playing = false;
       if (timer != null) { clearInterval(timer); timer = null; }
       if (ctx) stopRain();
+      if (ua) { uaSwitching = true; try { ua.pause(); } catch (e) { /* ignore */ } uaSwitching = false; }
       emit();
     },
     toggle() { if (st.playing) this.pause(); else this.play(); },
-    next() { select(st.track + 1, st.playing || true); },
-    prev() { select(st.track - 1, st.playing || true); },
+    next() { select(pickNext(1), true); },
+    prev() {
+      if (cur().kind !== 'builtin' && ua && ua.currentTime > 3) { ua.currentTime = 0; return; }
+      select(pickNext(-1), true);
+    },
     select(i, play) { select(i, play !== false); },
+    selectId(id, play) { const i = items.findIndex((x) => x.id === id); if (i >= 0) select(i, play !== false); },
     setVolume(v) {
       st.vol = Math.max(0, Math.min(1, v)); save();
       if (master) master.gain.setTargetAtTime(gainOf(st.vol), ctx.currentTime, 0.03);
@@ -303,10 +519,46 @@
         o = o || {};
         if (!ensure()) return 0;
         const vol = sfxVol() * (o.vol || 0.6);
-        const t = ctx.currentTime + 0.04;
+        const t0 = ctx.currentTime + 0.04;
         let end = 0;
+        const wave = o.wave || 'piezo';
+        const freq = o.freq || 896;
         list.forEach((e) => {
-          if (vol) tone(e[2] || o.freq || 1000, t + e[0], e[1], o.type || 'square', vol * 0.3, { dest: comp, attack: 0.004 });
+          if (!vol) return;
+          const st = t0 + e[0];
+          const dur = e[1];
+          const f = e[2] || freq;
+          if (wave === 'mac' || o.type === 'triangle') {
+            tone(f, st, dur, o.type || 'triangle', vol * 0.35, { dest: comp, attack: 0.008 });
+          } else {
+            const osc = ctx.createOscillator();
+            const g = ctx.createGain();
+            const filt = ctx.createBiquadFilter();
+            filt.type = 'bandpass';
+            filt.frequency.value = Math.min(3600, Math.max(1800, f * 2.8));
+            filt.Q.value = 4.5;
+            osc.setPeriodicWave(pulse(0.22));
+            osc.frequency.setValueAtTime(f, st);
+            g.gain.setValueAtTime(0.0001, st);
+            g.gain.linearRampToValueAtTime(vol * 0.42, st + 0.003);
+            g.gain.exponentialRampToValueAtTime(0.0001, st + dur);
+            const buzz = ctx.createOscillator();
+            const bg = ctx.createGain();
+            buzz.type = 'sawtooth';
+            buzz.frequency.setValueAtTime(f * 0.03, st);
+            bg.gain.setValueAtTime(0.0001, st);
+            bg.gain.linearRampToValueAtTime(vol * 0.06, st + 0.002);
+            bg.gain.exponentialRampToValueAtTime(0.0001, st + dur * 0.9);
+            osc.connect(filt);
+            filt.connect(g);
+            buzz.connect(bg);
+            g.connect(comp);
+            bg.connect(comp);
+            osc.start(st);
+            buzz.start(st);
+            osc.stop(st + dur + 0.02);
+            buzz.stop(st + dur + 0.02);
+          }
           end = Math.max(end, e[0] + e[1]);
         });
         return end;
@@ -328,6 +580,8 @@
       }
     }
   };
+  rebuild();
+  if (window.KuroLib) window.KuroLib.onChange(() => { rebuild(); emit(); });
   window.KuroAudio = KuroAudio;
 
 })();

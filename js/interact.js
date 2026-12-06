@@ -106,39 +106,141 @@
   }
 
   /* ================= device panels ================= */
+  /* ---- music player: built-in CC0 tracks + the owner's own files (IndexedDB) ---- */
+  let musicUI = null;
+  const fmtT = (s) => { s = Math.max(0, Math.round(s || 0)); return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2); };
+  const fmtMB = (b) => (b >= 1e9 ? (b / 1e9).toFixed(2) + ' GB' : (b / 1e6).toFixed(b >= 1e8 ? 0 : 1) + ' MB').replace('.', ',');
+  const hasFiles = (e) => !!(e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types || [], 'Files') >= 0);
+
+  async function addFilesUI(files) {
+    const arr = Array.prototype.slice.call(files || []);
+    if (!arr.length) return;
+    if (!musicUI) openMusic(null);
+    const say = (t, k) => { if (musicUI) musicUI.say(t, k); };
+    say('Đang thêm ' + arr.length + ' tệp...', '');
+    const res = await AU.addFiles(arr, (i, f) => say('Đang xử lý ' + (i + 1) + '/' + arr.length + ': ' + f.name, ''));
+    const parts = [];
+    if (res.added.length) parts.push('Đã thêm ' + res.added.length + ' bài vào danh sách.');
+    res.errors.forEach((e) => parts.push(e));
+    say(parts.join(' '), res.errors.length ? 'bad' : 'good');
+    if (res.added.length && !AU.isPlaying()) AU.selectId(res.added[0].id, true);
+    if (musicUI) musicUI.refreshUsage();
+  }
+
   function openMusic(dev) {
     const body = openShell('Máy phát nhạc · Kuro Radio', 'music');
     popupKind = 'music'; popupDev = dev || null;
-    const np = h('div', 'mu-now', null, body);
-    const npName = h('b', null, '', np), npVibe = h('span', null, '', np);
+    const np = h('div', 'mu-nowrow', null, body);
+    const cover = h('div', 'mu-cover', null, np);
+    const np2 = h('div', 'mu-now', null, np);
+    const npName = h('b', null, '', np2), npVibe = h('span', null, '', np2);
     const eq = h('canvas', 'mu-eq', null, body); eq.width = 280; eq.height = 44;
+    const seekRow = h('div', 'mu-seek', null, body);
+    const tCur = h('span', null, '0:00', seekRow);
+    const seek = h('input', null, null, seekRow); seek.type = 'range'; seek.min = 0; seek.max = 1000; seek.value = 0; seek.setAttribute('aria-label', 'Tua bài');
+    const tTot = h('span', null, '0:00', seekRow);
     const ctrl = h('div', 'mu-ctrl', null, body);
-    const mk = (cls, html, label, fn) => { const b = h('button', 'ppb ' + cls, null, ctrl); b.type = 'button'; b.innerHTML = html; b.setAttribute('aria-label', label); b.addEventListener('click', fn); return b; };
+    const mk = (cls, html, label, fn) => { const b = h('button', 'ppb ' + cls, null, ctrl); b.type = 'button'; b.innerHTML = html; b.setAttribute('aria-label', label); b.addEventListener('click', () => { AU.unlock(); fn(); }); return b; };
+    const bShuf = mk('sm', '&#8644;', 'Phát ngẫu nhiên', () => AU.setShuffle(!AU.state().shuffle));
     mk('', '&#9664;&#9664;', 'Bài trước', () => AU.prev());
     const bPlay = mk('big', '&#9654;', 'Phát / tạm dừng', () => AU.toggle());
     mk('', '&#9654;&#9654;', 'Bài kế', () => AU.next());
+    const bRep = mk('sm', '&#8635;', 'Lặp lại', () => { const r = AU.state().repeat; AU.setRepeat(r === 'all' ? 'one' : r === 'one' ? 'off' : 'all'); });
     const vol = h('div', 'mu-vol', null, body);
     h('span', null, 'Âm lượng', vol);
     const rng = h('input', null, null, vol); rng.type = 'range'; rng.min = 0; rng.max = 100; rng.step = 1; rng.setAttribute('aria-label', 'Âm lượng');
     const vtxt = h('span', 'mu-vp', '', vol);
     rng.addEventListener('input', () => { AU.unlock(); AU.setVolume(rng.value / 100); });
+
+    const acts = h('div', 'mu-acts2', null, body);
+    const fi = h('input', null, null, acts); fi.type = 'file'; fi.multiple = true; fi.style.display = 'none';
+    fi.accept = 'audio/*,.mp3,.m4a,.aac,.wav,.ogg,.oga,.opus,.flac';
+    fi.addEventListener('change', () => { const f = fi.files; addFilesUI(f); setTimeout(() => { try { fi.value = ''; } catch (e) { /* ignore */ } }, 0); });
+    const bUp = h('button', 'ppb act pink', '+ Tải nhạc lên', acts); bUp.type = 'button';
+    bUp.addEventListener('click', () => { AU.unlock(); fi.click(); });
+    const bUrl = h('button', 'ppb act', 'Thêm URL', acts); bUrl.type = 'button';
+    const bEdit = h('button', 'ppb act', 'Sửa danh sách', acts); bEdit.type = 'button';
+    const urlRow = h('div', 'mu-url', null, body); urlRow.hidden = true;
+    const ui = h('input', null, null, urlRow); ui.type = 'url'; ui.placeholder = 'https://.../bai-hat.mp3'; ui.setAttribute('aria-label', 'Đường dẫn file nhạc'); ui.autocapitalize = 'off'; ui.spellcheck = false;
+    const uGo = h('button', 'ppb act', 'Thêm', urlRow); uGo.type = 'button';
+    const status = h('div', 'mu-status', '', body);
+    const usage = h('div', 'mu-usage', null, body);
+    const ubar = h('div', 'mu-ubar', null, usage); const ufill = h('i', null, null, ubar);
+    const utxt = h('span', null, '', usage);
     const list = h('div', 'mu-list', null, body);
-    const rows = AU.tracks.map((t, i) => {
-      const b = h('button', 'mu-track', null, list); b.type = 'button';
-      h('b', null, t.name, b); h('span', null, t.vibe, b);
-      b.addEventListener('click', () => AU.select(i, true));
-      return b;
-    });
-    h('p', 'mu-note', 'Nhạc chiptune do trang tự tạo bằng WebAudio (CC0). Bài chọn và âm lượng được ghi nhớ.', body);
+    h('p', 'mu-note', 'Nhạc của bạn chỉ lưu trong trình duyệt này (IndexedDB), không tải lên máy chủ nào. Hỗ trợ mp3, m4a/AAC, wav, ogg, flac tùy trình duyệt. Có thể kéo thả file vào trang (máy tính). Nhạc chiptune có sẵn do trang tự tạo bằng WebAudio (CC0).', body);
+
+    let editing = false;
+    const say = (t, k) => { status.textContent = t || ''; status.className = 'mu-status' + (k ? ' ' + k : ''); status.hidden = !t; };
+    say('');
+    const refreshUsage = () => {
+      if (!window.KuroLib) return;
+      window.KuroLib.usage().then((u) => {
+        if (!musicUI) return;
+        let t = u.count ? 'Nhạc của bạn: ' + u.count + ' mục · ' + fmtMB(u.own) : 'Chưa có nhạc của bạn.';
+        if (u.quota) t += ' · Trình duyệt: đã dùng ' + fmtMB(u.used) + ' / ' + fmtMB(u.quota);
+        if (!u.persistent) t += ' · Không lưu lâu dài được (chế độ riêng tư?): nhạc sẽ mất khi đóng trang.';
+        utxt.textContent = t;
+        ufill.style.width = (u.quota ? Math.max(u.own ? 2 : 0, Math.min(100, u.own / u.quota * 100)) : 0) + '%';
+      });
+    };
+    bUrl.addEventListener('click', () => { urlRow.hidden = !urlRow.hidden; if (!urlRow.hidden) ui.focus(); });
+    const goUrl = async () => {
+      const v = ui.value.trim(); if (!v) return;
+      say('Đang kiểm tra đường dẫn...', ''); uGo.disabled = true;
+      try { const m = await AU.addUrl(v); ui.value = ''; urlRow.hidden = true; say('Đã thêm "' + m.title + '".', 'good'); if (!AU.isPlaying()) AU.selectId(m.id, true); } catch (e) { say(e.vn || 'Không thêm được đường dẫn.', 'bad'); }
+      uGo.disabled = false; refreshUsage();
+    };
+    uGo.addEventListener('click', goUrl);
+    ui.addEventListener('keydown', (e) => { if (e.key === 'Enter') goUrl(); });
+    bEdit.addEventListener('click', () => { editing = !editing; list.classList.toggle('editing', editing); bEdit.classList.toggle('on', editing); bEdit.textContent = editing ? 'Xong' : 'Sửa danh sách'; });
+
+    const thumb = (el, it) => {
+      el.textContent = ''; el.style.backgroundImage = '';
+      el.className = el.className.replace(/ ?(k-\w+)/g, '') + ' k-' + it.kind;
+      if (it.art) el.style.backgroundImage = 'url(' + it.art + ')'; else el.textContent = it.kind === 'builtin' ? '\u266B' : it.kind === 'url' ? '\u2601' : '\u266A';
+    };
+    const buildList = () => {
+      list.textContent = '';
+      const items = AU.list(), cur = AU.state().id;
+      items.forEach((it, i) => {
+        const row = h('div', 'mu-row' + (it.id === cur ? ' on' : ''), null, list);
+        const b = h('button', 'mu-track', null, row); b.type = 'button';
+        const th = h('span', 'mu-th', null, b); thumb(th, it);
+        const tx = h('span', 'mu-tx', null, b);
+        h('b', null, it.name, tx);
+        h('span', null, (it.kind === 'builtin' ? it.vibe : (it.artist || (it.kind === 'url' ? 'Đường dẫn' : 'Nhạc của bạn'))) + (it.dur ? ' · ' + fmtT(it.dur) : ''), tx);
+        b.addEventListener('click', () => { AU.unlock(); AU.selectId(it.id, true); });
+        const ac = h('span', 'mu-rowacts', null, row);
+        const sb = (txt, label, fn, dis) => { const x = h('button', 'mu-mini', txt, ac); x.type = 'button'; x.setAttribute('aria-label', label); x.disabled = !!dis; x.addEventListener('click', (e) => { e.stopPropagation(); fn(); }); return x; };
+        sb('\u25B2', 'Đưa lên', () => AU.move(it.id, -1), i === 0);
+        sb('\u25BC', 'Đưa xuống', () => AU.move(it.id, 1), i === items.length - 1);
+        if (it.kind !== 'builtin') {
+          sb('\u270E', 'Đổi tên', () => { const n = window.prompt('Tên bài hát', it.name); if (n && n.trim()) AU.rename(it.id, n.trim()); });
+          sb('\u2715', 'Xóa', () => { if (window.confirm('Xóa "' + it.name + '" khỏi máy phát nhạc?')) AU.remove(it.id).then(refreshUsage); });
+        }
+      });
+    };
+    let lastKey = '';
     const render = (s) => {
-      npName.textContent = s.name; npVibe.textContent = s.vibe + (s.playing ? ' · đang phát' : ' · tạm dừng');
+      npName.textContent = s.name;
+      npVibe.textContent = (s.kind === 'builtin' ? s.vibe : (s.artist || s.vibe)) + (s.playing ? ' · đang phát' : ' · tạm dừng');
+      const it = AU.list().find((x) => x.id === s.id); if (it) thumb(cover, it);
       bPlay.innerHTML = s.playing ? '&#10074;&#10074;' : '&#9654;';
       rng.value = Math.round(s.volume * 100); vtxt.textContent = Math.round(s.volume * 100) + '%';
-      rows.forEach((r, i) => r.classList.toggle('on', i === s.track));
+      bShuf.classList.toggle('on', s.shuffle);
+      bRep.innerHTML = s.repeat === 'one' ? '&#8635;1' : s.repeat === 'off' ? '&#8594;' : '&#8635;';
+      bRep.classList.toggle('on', s.repeat !== 'off');
+      bRep.setAttribute('aria-label', 'Lặp lại: ' + (s.repeat === 'one' ? 'một bài' : s.repeat === 'off' ? 'tắt' : 'cả danh sách'));
+      seek.disabled = !AU.seekable();
+      if (s.error) say(s.error, 'bad');
+      const key = AU.list().map((x) => x.id + '|' + x.name + '|' + x.kind).join(',') + '#' + s.id;
+      if (key !== lastKey) { lastKey = key; buildList(); }
     };
     render(AU.state());
     const off = AU.onChange(render);
-    let raf = 0;
+    seek.addEventListener('input', () => { const d = AU.duration(); if (d) AU.seek(seek.value / 1000 * d); });
+    let raf = 0, lastT = 0;
     const ec = eq.getContext('2d');
     const loop = () => {
       raf = requestAnimationFrame(loop);
@@ -151,9 +253,34 @@
         ec.fillStyle = 'hsl(' + (320 - i * 4.5) + ',90%,' + (L ? 62 : 45) + '%)';
         ec.fillRect(i * 10 + 1, 44 - hh, 7, hh);
       }
+      if (t - lastT > 0.2 && document.activeElement !== seek) {
+        lastT = t;
+        const d = AU.duration(), p = AU.position();
+        seek.value = d ? Math.min(1000, p / d * 1000) : 0;
+        tCur.textContent = fmtT(p); tTot.textContent = d ? fmtT(d) : '--:--';
+      }
     };
     loop();
-    cleanup = () => { cancelAnimationFrame(raf); off(); };
+    refreshUsage();
+    musicUI = { say, refreshUsage };
+    cleanup = () => { cancelAnimationFrame(raf); off(); musicUI = null; };
+  }
+
+  function installDrop() {
+    let zone = null, depth = 0;
+    const show = (v) => {
+      if (v && !zone) { zone = document.createElement('div'); zone.className = 'drop-zone'; zone.textContent = 'Thả file nhạc vào đây để thêm vào máy phát nhạc'; document.body.appendChild(zone); }
+      if (zone) zone.hidden = !v;
+    };
+    document.addEventListener('dragenter', (e) => { if (hasFiles(e)) { depth++; e.preventDefault(); show(true); } });
+    document.addEventListener('dragover', (e) => { if (hasFiles(e)) { e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; } });
+    document.addEventListener('dragleave', (e) => { if (hasFiles(e)) { depth = Math.max(0, depth - 1); if (!depth) show(false); } });
+    document.addEventListener('drop', (e) => {
+      if (!hasFiles(e)) return;
+      e.preventDefault(); depth = 0; show(false);
+      const files = Array.prototype.filter.call(e.dataTransfer.files, (f) => window.KuroLib && window.KuroLib.isAudioFile(f));
+      if (files.length) { AU.unlock(); addFilesUI(files); }
+    });
   }
 
   function openTv(dev) {
@@ -336,6 +463,7 @@
       popup = document.getElementById('popup');
       document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !popup.hidden) closePopup(); });
       popup.addEventListener('pointerdown', (e) => e.stopPropagation());
+      installDrop();
       const mb = document.getElementById('musicBtn');
       if (mb) mb.addEventListener('click', () => { if (popupKind === 'music' && !popupDev) closePopup(); else openMusic(null); });
       const hint = document.getElementById('hint');
