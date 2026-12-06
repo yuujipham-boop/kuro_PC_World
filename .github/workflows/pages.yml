@@ -1,3 +1,4 @@
+# Pages deploy (concurrency queue avoids overlapping deploy-pages failures)
 name: Deploy GitHub Pages
 
 on:
