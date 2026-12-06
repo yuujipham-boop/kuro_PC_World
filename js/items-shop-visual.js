@@ -199,13 +199,13 @@
   /* ----- ĐÈN / NEON ----- */
   W.wallDyns.push((t, env) => {
     if (T('lights') >= 2) {
-      planeY(7.6, 0.07, 132, () => {
-        rr(0, -30, 3.8 * 32, 30, 6, '#17102f', 'rgba(255,255,255,.35)', 1);
-        const on = 0.82 + 0.18 * Math.sin(t * 3.1);
-        R.ctx.globalAlpha = on;
-        text('WHERE THE DREAM', 1.9 * 32, -17.5, 10.5, '#ffe3f3', { weight: 900, stroke: '#ff4da6', strokeW: 3.4 });
-        text('COME TRUE', 1.9 * 32, -5.2, 10.5, '#c8f8ff', { weight: 900, stroke: '#3de8ff', strokeW: 3.2 });
-        R.ctx.globalAlpha = 1;
+      planeY(2.1, 0.07, 118, () => {
+        const C = R.ctx;
+        rr(0, -12, 5.2 * 32, 12, 3, '#0c1020', 'rgba(61,232,255,.4)', 1);
+        const on = 0.7 + 0.3 * Math.sin(t * 2.8);
+        C.globalAlpha = on;
+        for (let i = 0; i < 22; i++) rect(i * 7.4 + 2, -10, 5, 6, ['#ff4da6', '#3de8ff', '#ffd36b', '#9d8bff'][i % 4]);
+        C.globalAlpha = 1;
       });
       for (let x = 1.0; x < 16; x += 1.1) {
         planeY(x, 0.03, WH - 24, () => {

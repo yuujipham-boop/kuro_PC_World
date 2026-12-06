@@ -107,13 +107,16 @@
     planeF(cx, cy, z, () => {
       const C = R.ctx;
       if (zone === 'sales') {
-        for (let k = 0; k < 3; k++) {
-          rect(0, k / 3, 1, 1 / 3 + 0.004, shade(ev ? '#c99b69' : '#c19262', 0.94 + R.rnd() * 0.12));
-          const jx = R.rnd();
-          C.fillStyle = 'rgba(70,35,15,.28)'; C.fillRect(jx, k / 3, 0.012, 1 / 3);
-          C.fillStyle = 'rgba(70,35,15,.3)'; C.fillRect(0, k / 3, 1, 0.012);
-          C.fillStyle = 'rgba(255,230,190,.12)'; C.fillRect(0.05, k / 3 + 0.1, 0.5 * R.rnd() + 0.2, 0.01);
+        const base = ev ? '#14182c' : '#121628';
+        rect(0, 0, 1, 1, base);
+        C.fillStyle = 'rgba(61,232,255,.09)'; C.fillRect(0, 0, 1, 0.04);
+        C.fillStyle = 'rgba(255,77,166,.06)'; C.fillRect(0, 0.96, 1, 0.04);
+        for (let i = 0; i < 5; i++) {
+          const ox = 0.08 + i * 0.19 + R.rnd() * 0.04;
+          C.fillStyle = 'rgba(255,255,255,' + (0.04 + R.rnd() * 0.06) + ')';
+          C.fillRect(ox, 0.12 + R.rnd() * 0.7, 0.06, 0.02);
         }
+        C.fillStyle = 'rgba(0,0,0,.35)'; C.fillRect(0, 0, 1, 0.008); C.fillRect(0, 0, 0.008, 1);
       } else if (zone === 'studio') {
         for (let k = 0; k < 3; k++) {
           rect(0, k / 3, 1, 1 / 3 + 0.004, shade(ev ? '#3e3166' : '#463875', 0.92 + R.rnd() * 0.14));
@@ -124,17 +127,21 @@
         C.fillStyle = 'rgba(255,255,255,.35)'; C.fillRect(0, 0, 1, 0.05); C.fillRect(0, 0, 0.05, 1);
         C.fillStyle = 'rgba(120,60,80,.12)'; C.fillRect(0, 0.95, 1, 0.05);
       } else if (zone === 'repair') {
-        rect(0, 0, 1, 1, ev ? '#8da6a8' : '#829c9e');
-        C.fillStyle = 'rgba(20,40,50,.2)'; C.fillRect(0, 0, 1, 0.025); C.fillRect(0, 0, 0.025, 1);
-        for (let i = 0; i < 4; i++) { C.fillStyle = 'rgba(255,255,255,.1)'; C.fillRect(R.rnd(), R.rnd(), 0.04, 0.04); }
+        rect(0, 0, 1, 1, ev ? '#1a2438' : '#172032');
+        C.fillStyle = 'rgba(157,139,255,.08)'; C.fillRect(0, 0, 1, 0.03);
+        for (let i = 0; i < 6; i++) { C.fillStyle = 'rgba(88,208,255,.05)'; C.fillRect(R.rnd(), R.rnd(), 0.05, 0.018); }
+        C.fillStyle = 'rgba(0,0,0,.4)'; C.fillRect(0, 0, 1, 0.01); C.fillRect(0, 0, 0.01, 1);
       } else if (zone === 'office') {
         rect(0, 0, 1, 1, ev ? '#5e6dac' : '#5565a3');
         for (let i = 0; i < 14; i++) { C.fillStyle = 'rgba(255,255,255,' + (0.05 + R.rnd() * 0.08) + ')'; C.fillRect(R.rnd(), R.rnd(), 0.035, 0.035); }
         C.fillStyle = 'rgba(15,10,50,.22)'; C.fillRect(0, 0, 1, 0.02); C.fillRect(0, 0, 0.02, 1);
       } else {
-        rect(0, 0, 1, 1, ev ? '#c4b8dc' : '#b8acd2');
-        C.fillStyle = 'rgba(60,40,100,.16)'; C.fillRect(0, 0, 1, 0.025); C.fillRect(0, 0, 0.025, 1);
-        C.fillStyle = 'rgba(255,255,255,.1)'; C.beginPath(); C.moveTo(0.1, 0.9); C.lineTo(0.5, 0.1); C.lineTo(0.62, 0.1); C.lineTo(0.22, 0.9); C.fill();
+        rect(0, 0, 1, 1, ev ? '#1e1834' : '#1a152e');
+        const g = C.createLinearGradient(0, 0, 1, 1);
+        g.addColorStop(0, 'rgba(255,77,166,.04)'); g.addColorStop(0.5, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(61,232,255,.05)');
+        C.fillStyle = g; C.fillRect(0, 0, 1, 1);
+        C.fillStyle = 'rgba(255,255,255,.06)'; C.fillRect(0.08, 0.86, 0.35, 0.02);
+        C.fillStyle = 'rgba(0,0,0,.45)'; C.fillRect(0, 0, 1, 0.01); C.fillRect(0, 0, 0.01, 1);
       }
     });
   }
@@ -153,7 +160,10 @@
     });
     // entrance mat
     planeF(12.9, 0.35, 0, () => { rect(0, 0, 1.6, 1.3, '#2a2147'); rect(0.06, 0.06, 1.48, 1.18, 'none', '#ff4da6', 0.03); });
-    planeF(12.9, 0.35, 0, () => { R.ctx.save(); R.ctx.scale(0.02, 0.02); text('KURO', 40, 40, 20, '#ffd0ea'); R.ctx.restore(); });
+    planeF(12.9, 0.35, 0, () => {
+      rect(0, 0, 1.6, 1.3, '#15102a', '#3de8ff', 0.03);
+      text('クロ', 0.8, 0.55, 0.42, '#ff7ab8', { weight: 900, smooth: false });
+    });
     // puddles near the door
     [[13.6, 1.9, 0.8, 0.35], [14.9, 2.3, 0.5, 0.25], [12.4, 2.8, 0.4, 0.2]].forEach((p) => {
       planeF(p[0], p[1], 0, () => {
@@ -330,17 +340,23 @@
     });
     // ---- left wall decor (x = 0 plane, local x = (14 - y)*32)
     const LX = (y) => (G.ROWS - y) * 32;
-    // neon sign board
+    // Primary neon sign mount (text drawn in items-a.js wallDyns)
     planeX(G.ROWS, 0, 0, () => {
-      const x = LX(7.2), w = 5.6 * 32;
-      rect(x - 6, -WH + 14, w + 12, 56, '#120c24', '#05030d', 2);
-      rect(x - 2, -WH + 18, w + 4, 48, null, 'rgba(255,77,166,.5)', 1.5);
-      // mounting bolts
-      [[x - 3, -WH + 17], [x + w + 3, -WH + 17], [x - 3, -WH + 63], [x + w + 3, -WH + 63]].forEach((p) => circ(p[0], p[1], 1.6, '#8d98ad'));
+      const x = LX(8.05), w = 4.4 * 32, top = -WH + 8, h = 72;
+      rect(x - 8, top - 4, w + 16, h + 8, '#0a0618', '#1a1030', 2);
+      const C = R.ctx;
+      const g = C.createLinearGradient(x, top, x + w, top + h);
+      g.addColorStop(0, '#1a1238'); g.addColorStop(0.5, '#120c28'); g.addColorStop(1, '#1a1238');
+      rect(x - 2, top, w + 4, h, g);
+      rect(x - 2, top, w + 4, h, null, 'rgba(61,232,255,.35)', 1.2);
+      rect(x + 2, top + 4, w - 4, h - 8, null, 'rgba(255,77,166,.22)', 0.8);
+      [[x - 4, top + 4], [x + w + 4, top + 4], [x - 4, top + h - 4], [x + w + 4, top + h - 4]].forEach((p) => {
+        circ(p[0], p[1], 2, '#6a7488', '#2a3048', 0.8); circ(p[0], p[1], 0.8, '#d0d6e8');
+      });
     });
-    // staff door
+    // staff door (moved down so it does not crowd the sign)
     planeX(G.ROWS, 0, 0, () => {
-      const x = LX(6.1), w = 1.4 * 32;
+      const x = LX(5.0), w = 1.4 * 32;
       rect(x - 5, -112, w + 10, 112, '#241a3d', R.OUT, 1);
       rect(x, -108, w, 108, '#5a3d86');
       rect(x + 5, -100, w - 10, 40, '#6e4fa0', 'rgba(0,0,0,.3)', 1); rect(x + 5, -52, w - 10, 40, '#6e4fa0', 'rgba(0,0,0,.3)', 1);
@@ -370,14 +386,14 @@
         text(p[4], x + w / 2, -80, 13, '#fff', { stroke: 'rgba(0,0,0,.5)', strokeW: 3 });
       });
     });
-    // clock face (static)
-    planeY(7.6, 0, 138, () => {
+    // clock face (static, clear of sign)
+    planeY(5.8, 0, 138, () => {
       circ(0, 0, 17, '#2a2147', '#111', 1.5); circ(0, 0, 14.5, '#fff7ee');
       for (let i = 0; i < 12; i++) { const a = i / 12 * 6.2832; line([Math.sin(a) * 11.2, -Math.cos(a) * 11.2], [Math.sin(a) * 13.4, -Math.cos(a) * 13.4], '#3a2f5e', i % 3 ? 1 : 2, 'butt'); }
     });
     W.wallDyns.push((t, env) => {
       const s = env.sec, h = (s / 3600) % 12, m = (s / 60) % 60;
-      planeY(7.6, 0, 138, () => {
+      planeY(5.8, 0, 138, () => {
         const ha = h / 12 * 6.2832, ma = m / 60 * 6.2832, sa = (s % 60) / 60 * 6.2832;
         line([0, 0], [Math.sin(ha) * 7.5, -Math.cos(ha) * 7.5], '#2a2147', 2.6);
         line([0, 0], [Math.sin(ma) * 11.5, -Math.cos(ma) * 11.5], '#2a2147', 1.8);
@@ -575,8 +591,8 @@
       line([-w * 0.3, -34], [-w * 0.3, -44], '#c9cfdc', 1); line([w * 0.3, -34], [w * 0.3, -44], '#c9cfdc', 1);
       rect(-w / 2 + 6, -34, w - 12, 30, 'rgba(10,6,24,.55)', 'rgba(255,77,166,' + (0.4 * f) + ')', 1);
       C.globalAlpha = 0.45 + 0.55 * f;
-      text('KURO PC', 0, -16, 19, '#ffd0ea', { stroke: '#ff4da6', strokeW: 2.4 });
-      text('MỞ CỬA · OPEN', 0, -6.5, 7.5, '#9dffd0');
+      text('KURO PC', 0, -18, 17, '#ffd0ea', { stroke: '#ff4da6', strokeW: 2.2, smooth: false });
+      text('OPEN', 0, -6, 8, '#9dffd0', { weight: 800, smooth: false });
       C.globalAlpha = 1; C.restore();
     });
   }

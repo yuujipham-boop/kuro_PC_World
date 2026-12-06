@@ -17,8 +17,9 @@
   const pt = (x, y, z) => P(x, y, z);
 
   /* ----- neon sign "Where the dream come true" over the shelves on the back wall ----- */
+  const lightsTier = () => (KG.shop && KG.shop.tier ? KG.shop.tier('lights') : 1);
   onItem('shelf-pcs', (t) => {
-    if (!has('decor_neon')) return;
+    if (!has('decor_neon') || lightsTier() >= 2) return;
     const x0 = 5.7, w = 3.8, z = 117;
     planeY(x0, 0.07, z, () => {
       rr(0, -30, w * 32, 30, 6, '#17102f', 'rgba(255,255,255,.35)', 1);
@@ -31,7 +32,7 @@
       R.ctx.globalAlpha = 1;
     });
   }, (t, env) => {
-    if (!has('decor_neon')) return;
+    if (!has('decor_neon') || lightsTier() >= 2) return;
     const p = pt(7.6, 0.2, 132);
     R.glow(p[0], p[1], 78, '#ff4da6', 0.2 + 0.32 * env.k);
     R.glow(p[0] + 20, p[1], 50, '#3de8ff', 0.1 + 0.2 * env.k);

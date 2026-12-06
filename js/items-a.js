@@ -164,7 +164,10 @@
       });
       glassBox({ x: x + 0.1, y: y + d - 0.04, w: 1.8, d: 0.04, h: 26, z: 4, a: 0.2 });
       faceY(y + d, x + 2.05, x + w - 0.1, 22, 25, '#ff4da6'); faceY(y + d, x + 2.05, x + w - 0.1, 5, 20, '#e8e0f6', R.OUT);
-      planeY(x + 2.25, y + d, 8, () => { text('KURO PC', 52, 0, 12, '#3a2f5e', { spacing: 1.5 }); text('Where the dream come true', 52, 7.5, 5.8, '#8b6cff', { style: 'italic' }); });
+      planeY(x + 2.25, y + d, 8, () => {
+        text('クロ PC', 52, -2, 11, '#3de8ff', { weight: 900, spacing: 2, smooth: false });
+        rect(8, 4, 88, 1.2, 'rgba(255,77,166,.55)');
+      });
       faceX(x + w, y + 0.1, y + d - 0.1, 22, 25, '#ff4da6');
       // top: POS, printer, card reader, lucky cat
       box({ x: x + 2.4, y: y + 0.3, w: 0.2, d: 0.2, h: 8, z: 34, c: '#2c3048' });
@@ -304,6 +307,26 @@
   });
 
   W.add({
+    id: 'holo-mascot', minx: 13.2, miny: 2.0, maxx: 13.9, maxy: 2.65, h: 88, solid: false,
+    draw() {
+      const p = P(13.55, 2.32, 0);
+      R.ctx.save(); R.ctx.translate(p[0], p[1]);
+      rect(-22, -2, 44, 3, '#2a3048', '#3de8ff', 0.6);
+      ell(0, -32, 16, 20, 'rgba(61,232,255,.12)');
+      rr(-14, -58, 28, 54, 4, 'rgba(30,20,60,.35)', 'rgba(61,232,255,.75)', 1.2);
+      circ(0, -44, 9, 'rgba(255,77,166,.25)', '#ff4da6', 1);
+      ell(0, -30, 10, 12, 'rgba(157,139,255,.35)', '#9d8bff', 1);
+      text('♪', 0, -28, 11, '#fff', { weight: 900 });
+      R.ctx.restore();
+    },
+    dyns: [(t) => {
+      const p = P(13.55, 2.32, 56 + Math.sin(t * 2.2) * 4);
+      R.ctx.save(); R.ctx.translate(p[0], p[1]); R.ctx.globalAlpha = 0.55 + 0.25 * Math.sin(t * 3);
+      ell(0, 0, 20, 26, 'rgba(61,232,255,.18)'); R.ctx.restore();
+    }]
+  });
+
+  W.add({
     id: 'standee', minx: 8.9, miny: 5.5, maxx: 9.5, maxy: 6.0, h: 100, solid: true,
     draw() {
       const p = P(9.2, 5.8, 0);
@@ -321,21 +344,24 @@
   W.add({ id: 'plant-sales', minx: 17.0, miny: 4.6, maxx: 17.8, maxy: 5.4, h: 70, solid: true, draw() { Parts.plant(17.05, 4.65, 0.7, 0); } });
   W.add({ id: 'plant-aisle', minx: 5.2, miny: 7.1, maxx: 5.8, maxy: 7.7, h: 60, solid: true, draw() { Parts.plant(5.25, 7.15, 0.55, 0, 'white'); } });
 
-  /* ---------- neon signs on the interior left wall ---------- */
+  /* ---------- primary storefront sign (left wall, single layout — no duplicate slogans) ---------- */
   (function () {
     const LX = (y) => (R.G.ROWS - y) * 32;
+    const SIGN_Y = 8.05;
     const base = (t, env, glowOnly) => {
-      const f = W.flick(t, 1), x = LX(7.2), w = 5.6 * 32, C = R.ctx;
+      const f = W.flick(t, 1), x = LX(SIGN_Y), w = 4.4 * 32, cx = x + w / 2, C = R.ctx;
+      const top = -R.G.WH + 12;
       planeX(R.G.ROWS, 0, 0, () => {
-        C.globalAlpha = glowOnly ? 1 : 1;
-        const a = (glowOnly ? 0.9 : 0.55 + 0.45 * env.k) * (0.35 + 0.65 * f);
+        const a = (glowOnly ? 0.92 : 0.6 + 0.4 * env.k) * (0.4 + 0.6 * f);
         C.globalAlpha = a;
-        if (glowOnly) { C.shadowColor = '#ff4da6'; C.shadowBlur = 18; }
-        text('KURO PC', x + w / 2, -R.G.WH + 49, 34, glowOnly ? '#ff7ab8' : '#ffd0ea', { stroke: '#ff4da6', strokeW: glowOnly ? 5 : 2.4, spacing: 3 });
+        if (glowOnly) { C.shadowColor = '#ff4da6'; C.shadowBlur = 14; }
+        text('クロ', cx - 18, top + 22, 22, glowOnly ? '#ff7ab8' : '#ffd0ea', { stroke: '#ff4da6', strokeW: glowOnly ? 4 : 2, weight: 900, smooth: false });
+        text('PC', cx + 22, top + 22, 22, glowOnly ? '#7df8ff' : '#d4faff', { stroke: '#3de8ff', strokeW: glowOnly ? 4 : 2, weight: 900, smooth: false });
         C.shadowBlur = 0;
-        C.globalAlpha = (glowOnly ? 0.85 : 0.5 + 0.5 * env.k) * (0.4 + 0.6 * W.flick(t, 4));
-        if (glowOnly) { C.shadowColor = '#3de8ff'; C.shadowBlur = 12; }
-        text('Where the dream come true', x + w / 2, -R.G.WH + 63, 11.5, glowOnly ? '#3de8ff' : '#d4faff', { style: 'italic', stroke: glowOnly ? '#3de8ff' : null, strokeW: 2.2 });
+        text('KURO PC', cx, top + 42, 13, glowOnly ? '#fff' : '#ebe6ff', { weight: 800, spacing: 2.5, smooth: false });
+        C.globalAlpha = (glowOnly ? 0.88 : 0.55 + 0.45 * env.k) * (0.45 + 0.55 * W.flick(t, 5));
+        if (glowOnly) { C.shadowColor = '#9d8bff'; C.shadowBlur = 8; }
+        text('Where the dream come true', cx, top + 58, 9.5, glowOnly ? '#e8f4ff' : '#c8e8ff', { weight: 600, spacing: 0.4, smooth: false });
         C.shadowBlur = 0; C.globalAlpha = 1;
       });
     };

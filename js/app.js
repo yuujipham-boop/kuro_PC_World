@@ -56,7 +56,7 @@
   const dprNow = Math.min(2, window.devicePixelRatio || 1);
   const wr0 = $('stageWrap').getBoundingClientRect();
   const effScale = Math.max(wr0.width < 700 ? Math.max(wr0.width / G.W * 2.0, wr0.height / G.H) : Math.min(wr0.width / G.W, wr0.height / G.H), 0.3) * dprNow;
-  const bake = Math.max(1.25, Math.min(2, Math.round(effScale * 1.5 * 4) / 4));
+  const bake = Math.max(1.5, Math.min(2, Math.round(effScale * 1.65 * 4) / 4));
   W.build(bake);
   const buildMs = Math.round(performance.now() - t0);
 
@@ -371,23 +371,29 @@
     ch.update(dt, vx, vy, moved);
   }
 
+  const LABEL_DY = { office: -18, sales: -16, studio: 14, repair: 16, cafe: -14 };
   function drawLabels(ctx) {
     const fs = Math.max(9, Math.min(15, 11 / scale));
+    const dprSnap = scale * dpr;
     ctx.save();
-    ctx.font = '800 ' + fs + 'px "Trebuchet MS", "Segoe UI", Arial, sans-serif';
+    ctx.imageSmoothingEnabled = true;
+    ctx.font = '800 ' + fs + 'px "Segoe UI", "Trebuchet MS", Arial, sans-serif';
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ZONES.forEach((z) => {
       const L = W.ZONE_LABELS[z]; if (!L) return;
       const p = R.P(L.at[0], L.at[1], W.zAt(L.at[0], L.at[1]));
+      const dy = LABEL_DY[z] || 0;
+      const px = Math.round((p[0] + dy * 0.02) * dprSnap) / dprSnap;
+      const py = Math.round((p[1] + dy) * dprSnap) / dprSnap;
       const label = ZONE_VN[z], tw = ctx.measureText(label).width + fs * 1.2, th = fs * 1.6;
       const on = labelOcc[z];
       ctx.globalAlpha = on ? 1 : 0.78;
       ctx.fillStyle = on ? 'rgba(255,77,166,.9)' : 'rgba(26,14,56,.72)';
       ctx.beginPath();
-      if (ctx.roundRect) ctx.roundRect(p[0] - tw / 2, p[1] - th / 2, tw, th, th / 2); else ctx.rect(p[0] - tw / 2, p[1] - th / 2, tw, th);
+      if (ctx.roundRect) ctx.roundRect(px - tw / 2, py - th / 2, tw, th, th / 2); else ctx.rect(px - tw / 2, py - th / 2, tw, th);
       ctx.fill();
-      ctx.strokeStyle = on ? '#ffd0ea' : 'rgba(255,255,255,.35)'; ctx.lineWidth = 1 / scale * 1.2; ctx.stroke();
-      ctx.fillStyle = '#fff'; ctx.fillText(label, p[0], p[1] + 0.5);
+      ctx.strokeStyle = on ? '#ffd0ea' : 'rgba(255,255,255,.35)'; ctx.lineWidth = Math.max(1, 1.2 / scale); ctx.stroke();
+      ctx.fillStyle = '#fff'; ctx.fillText(label, px, py + 0.5);
     });
     ctx.restore();
   }

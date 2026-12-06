@@ -107,13 +107,20 @@
   }
   function text(str, x, y, size, fill, opt) {
     opt = opt || {};
-    C.font = (opt.style || '') + ' ' + (opt.weight || 700) + ' ' + size + 'px ' + (opt.family || '"Trebuchet MS","Segoe UI",system-ui,Arial,sans-serif');
+    const px = opt.snap !== false;
+    const tx = px ? Math.round(x * 2) / 2 : x;
+    const ty = px ? Math.round(y * 2) / 2 : y;
+    const smooth = opt.smooth != null ? opt.smooth : size >= 15;
+    const prev = C.imageSmoothingEnabled;
+    if (!smooth) C.imageSmoothingEnabled = false;
+    C.font = (opt.style || '') + ' ' + (opt.weight || 700) + ' ' + size + 'px ' + (opt.family || '"Segoe UI",system-ui,"Trebuchet MS",Arial,sans-serif');
     C.textAlign = opt.align || 'center';
     C.textBaseline = opt.base || 'alphabetic';
     if (opt.spacing && 'letterSpacing' in C) C.letterSpacing = opt.spacing + 'px';
-    if (opt.stroke) { C.lineWidth = opt.strokeW || 2; C.strokeStyle = opt.stroke; C.lineJoin = 'round'; C.strokeText(str, x, y); }
-    C.fillStyle = fill; C.fillText(str, x, y);
+    if (opt.stroke) { C.lineWidth = opt.strokeW || 2; C.strokeStyle = opt.stroke; C.lineJoin = 'round'; C.miterLimit = 2; C.strokeText(str, tx, ty); }
+    C.fillStyle = fill; C.fillText(str, tx, ty);
     if (opt.spacing && 'letterSpacing' in C) C.letterSpacing = '0px';
+    C.imageSmoothingEnabled = prev;
   }
 
   /* ---------- lighting helpers ---------- */
