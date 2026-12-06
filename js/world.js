@@ -594,6 +594,7 @@
   }
   function drawCeilingDyn(t, env) {
     const C = R.ctx, zt = WH - 16;
+    (W.seasonCeilingDyns || []).forEach((f) => { f(t, env); });
     pendants.forEach((p, i) => {
       const top = P(p.x, p.y, zt), sway = Math.sin(t * 0.8 + i * 1.7) * 2;
       line(top, [top[0] + sway * 0.5, top[1] + p.len], '#2a2438', 1.4);
@@ -682,8 +683,10 @@
       if (view && (it.bx > view.x1 || it.bx + it.bw < view.x0 || it.by > view.y1 || it.by + it.bh < view.y0)) continue;
       if (it.show && !it.show()) continue;
       ctx.drawImage(it.cv, it.bx, it.by, it.bw, it.bh);
-      for (let k = 0; k < it.dyns.length; k++) { ctx.save(); it.dyns[k](env.t, env); ctx.restore(); }
+      const dy = it.dyns || [];
+      for (let k = 0; k < dy.length; k++) { ctx.save(); dy[k](env.t, env); ctx.restore(); }
     }
+    (W.seasonFloorDyns || []).forEach((f) => { ctx.save(); f(env.t, env, dt); ctx.restore(); });
     ctx.drawImage(ceilCv, 0, 0, G.W, G.H);
     ctx.save(); drawCeilingDyn(env.t, env); ctx.restore();
 
@@ -713,6 +716,17 @@
     ceilingEmit(env.t, env);
     actors.forEach((a) => { if (a.emit) a.emit(ctx, env); });
     ctx.restore();
+    if (env.seasonTint && env.seasonTint[3] > 0.004) {
+      ctx.save();
+      ctx.beginPath(); clipPts.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.closePath(); ctx.clip();
+      ctx.globalCompositeOperation = 'multiply';
+      ctx.globalAlpha = env.seasonTint[3];
+      const st = env.seasonTint;
+      ctx.fillStyle = 'rgb(' + st[0] + ',' + st[1] + ',' + st[2] + ')';
+      ctx.fillRect(0, 0, G.W, G.H);
+      ctx.restore();
+    }
+    (W.overlayDyns || []).forEach((f) => { ctx.save(); f(env.t, env, dt); ctx.restore(); });
     ctx.globalCompositeOperation = 'source-over';
     ctx.globalAlpha = 1;
   };

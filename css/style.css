@@ -686,46 +686,9 @@ body.mode-real .gtoasts { display: none; }
 .drop-zone { position: fixed; inset: 0; z-index: 99; display: flex; align-items: center; justify-content: center; background: rgba(26, 18, 64, .82); border: 4px dashed #7dfcff; color: #fff; font-size: 22px; font-weight: 800; text-align: center; padding: 30px; pointer-events: none; }
 .drop-zone[hidden] { display: none; }
 
-/* ---------- seasonal decor (pastel isometric-friendly overlays) ---------- */
-body.theme-noel { --sky1: #1a3a5c; --sky2: #c85a7a; }
+/* Season classes drive in-canvas decor (items-season.js); page chrome tint only */
+body.theme-noel { --sky1: #1a3a5c; --sky2: #8fb8d8; }
 body.theme-tet { --sky1: #5c1a2e; --sky2: #e8a838; }
 body.theme-trungthu { --sky1: #2a1a4a; --sky2: #e87830; }
 body.theme-halloween { --sky1: #1a0a28; --sky2: #6a3a88; }
 body.theme-valentine { --sky1: #4a1a3a; --sky2: #ff7eb3; }
-body.theme-noel::before,
-body.theme-tet::before,
-body.theme-trungthu::before,
-body.theme-halloween::before,
-body.theme-valentine::before {
-  content: "";
-  pointer-events: none;
-  position: fixed;
-  inset: 0;
-  z-index: 1;
-  opacity: 0.35;
-}
-body.theme-noel::before {
-  background: radial-gradient(ellipse at 10% 10%, rgba(255, 255, 255, .9) 0 2px, transparent 3px) 0 0 / 48px 48px,
-    radial-gradient(circle at 80% 20%, rgba(255, 220, 100, .25), transparent 40%);
-}
-body.theme-tet::before {
-  background: radial-gradient(circle at 15% 25%, rgba(255, 214, 102, .5), transparent 35%),
-    radial-gradient(circle at 85% 15%, rgba(230, 57, 70, .35), transparent 40%);
-}
-body.theme-trungthu::before {
-  background: radial-gradient(circle at 50% 12%, rgba(255, 200, 120, .45), transparent 38%);
-}
-body.theme-halloween::before {
-  background: radial-gradient(circle at 20% 80%, rgba(120, 60, 180, .4), transparent 45%);
-}
-body.theme-valentine::before {
-  background: radial-gradient(circle at 70% 30%, rgba(255, 100, 150, .35), transparent 42%);
-}
-body.rain.theme-noel .wrap,
-body.rain.theme-tet .wrap,
-body.rain.theme-default .wrap {
-  filter: saturate(1.05);
-}
-body.rain .slogan {
-  text-shadow: 0 0 8px #3de8ff, 0 0 14px #ff4da6;
-}

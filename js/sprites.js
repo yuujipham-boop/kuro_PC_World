@@ -176,30 +176,53 @@
     if (this.fx.length) this.drawFx(ctx, p, top, t);
   };
   Actor.prototype.drawSeasonAcc = function (ctx, p, top, kind, t) {
-    const y = p[1] - top * 0.92;
+    const hy = p[1] - top * 0.88;
+    const sc = 1.65;
     ctx.save();
-    ctx.lineWidth = 1.2;
-    ctx.strokeStyle = 'rgba(30,12,50,.7)';
+    ctx.translate(p[0], hy);
+    ctx.scale(sc, sc);
+    ctx.lineWidth = 1.35;
+    ctx.strokeStyle = 'rgba(30,12,50,.78)';
     ctx.lineJoin = 'round';
     if (kind === 'santa') {
       ctx.fillStyle = '#e63946';
-      ctx.beginPath(); ctx.moveTo(p[0] - 10, y - 4); ctx.lineTo(p[0] + 10, y - 4); ctx.lineTo(p[0], y - 18); ctx.closePath(); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(p[0], y - 17, 3.5, 0, 7); ctx.fill();
-    } else if (kind === 'tet' || kind === 'aodai') {
-      ctx.fillStyle = kind === 'aodai' ? '#ff4d6d' : '#ffd166';
-      ctx.fillRect(p[0] - 9, y + 2, 18, 4);
-      ctx.fillStyle = '#e63946';
-      ctx.fillRect(p[0] - 2, y - 14, 4, 10);
+      ctx.beginPath(); ctx.moveTo(-14, 2); ctx.lineTo(14, 2); ctx.lineTo(0, -22); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(-14, 0, 28, 5);
+      ctx.beginPath(); ctx.arc(0, -20, 5, 0, 7); ctx.fill();
+      ctx.beginPath(); ctx.arc(10, -14, 4.5, 0, 7); ctx.fill();
+    } else if (kind === 'aodai') {
+      ctx.fillStyle = '#c1121f';
+      ctx.beginPath(); ctx.moveTo(-12, 8); ctx.lineTo(-10, -6); ctx.lineTo(10, -6); ctx.lineTo(12, 8); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#ffd166';
+      ctx.fillRect(-10, -8, 20, 3);
+      ctx.fillStyle = '#ff4d6d';
+      ctx.beginPath(); ctx.moveTo(-8, 8); ctx.quadraticCurveTo(0, 18, 8, 8); ctx.lineTo(6, 12); ctx.lineTo(-6, 12); ctx.closePath(); ctx.fill();
     } else if (kind === 'lantern') {
+      ctx.strokeStyle = '#8a5a28';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(0, -26 + Math.sin(t * 2) * 1.5); ctx.lineTo(0, -12); ctx.stroke();
       ctx.fillStyle = '#e63946';
-      ctx.beginPath(); ctx.ellipse(p[0], y - 10, 7, 9, 0, 0, 7); ctx.fill(); ctx.stroke();
-      ctx.strokeStyle = '#ffd166'; ctx.beginPath(); ctx.moveTo(p[0], y - 19); ctx.lineTo(p[0], y - 24 + Math.sin(t * 3) * 1.5); ctx.stroke();
-    } else if (kind === 'witch') {
-      ctx.fillStyle = '#4a3078';
-      ctx.beginPath(); ctx.moveTo(p[0] - 11, y - 2); ctx.lineTo(p[0], y - 20); ctx.lineTo(p[0] + 11, y - 2); ctx.closePath(); ctx.fill(); ctx.stroke();
-    } else if (kind === 'heart') {
+      ctx.beginPath(); ctx.ellipse(0, -6, 9, 11, 0, 0, 7); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = 'rgba(255,230,150,.55)'; ctx.fillRect(-4, -10, 8, 8);
+    } else if (kind === 'witchcat') {
+      ctx.fillStyle = '#3d2a66';
+      ctx.beginPath(); ctx.moveTo(-15, 4); ctx.lineTo(0, -24); ctx.lineTo(15, 4); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#2a2147';
+      [-1, 1].forEach((d) => {
+        ctx.beginPath(); ctx.moveTo(d * 4, -10); ctx.lineTo(d * 12, -22); ctx.lineTo(d * 8, -8); ctx.closePath(); ctx.fill(); ctx.stroke();
+      });
+      ctx.fillStyle = '#ffb4cf';
+      ctx.beginPath(); ctx.moveTo(-6, -10); ctx.lineTo(-8, -16); ctx.lineTo(-4, -14); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(6, -10); ctx.lineTo(8, -16); ctx.lineTo(4, -14); ctx.closePath(); ctx.fill();
+    } else if (kind === 'valentine') {
       ctx.fillStyle = '#ff4d8d';
-      ctx.beginPath(); ctx.moveTo(p[0], y - 6); ctx.bezierCurveTo(p[0] - 9, y - 14, p[0] - 12, y - 2, p[0], y + 2); ctx.bezierCurveTo(p[0] + 12, y - 2, p[0] + 9, y - 14, p[0], y - 6); ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(0, 2); ctx.bezierCurveTo(-14, -10, -14, 6, 0, 14); ctx.bezierCurveTo(14, 6, 14, -10, 0, 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#fff';
+      ctx.globalAlpha = 0.45;
+      ctx.beginPath(); ctx.ellipse(-4, 0, 2.5, 3, 0, 0, 7); ctx.fill();
+      ctx.globalAlpha = 1;
     }
     ctx.restore();
   };

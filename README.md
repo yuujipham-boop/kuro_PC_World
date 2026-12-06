@@ -200,6 +200,10 @@ Ví dụ JSON tối thiểu (tự phát minh nếu repo KuroCheck dùng tên kh�
 }
 ```
 
+### Trang trí theo mùa (isometric trong tiệm)
+
+`js/game-seasons.js` chọn chủ đề theo ngày (Asia/Saigon) hoặc `?season=noel|tet|trungthu|halloween|valentine` / Menu → **Trang trí mùa**. Vẽ trong world: `js/items-season.js` (cây thông, mai/đào, bí ngô, đèn, banner, tuyết/cánh hoa, đường phố) + phụ kiện nhân vật trên sprite (`sprites.js`). Layer `seasonFloorDyns` vẽ prop lớn đè lên nội thất để nhìn rõ ở zoom mặc định.
+
 ### Báo giá thị trường VN (mini-game)
 
 File `js/game-parts-vn.js` chứa khoảng giá linh kiện (VNĐ), ngày `lastUpdated` và ghi chú nguồn/xu hướng (DRAM, NAND…). Một số khách sửa / vệ sinh bắt buộc **báo giá** trước (`js/game-quote.js`): trượt thanh linh kiện + công trong khoảng hợp lý; giá quá cao khách có thể bỏ đi. Cập nhật giá: sửa mảng `CATALOG.parts` và `lastUpdated`, không cần đổi code game.

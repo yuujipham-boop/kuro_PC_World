@@ -40,11 +40,20 @@
 
   const ACC = {
     noel: { kuro: 'santa', yuki: 'santa' },
-    tet: { kuro: 'tet', yuki: 'aodai' },
+    tet: { kuro: 'aodai', yuki: 'aodai' },
     trungthu: { kuro: 'lantern', yuki: 'lantern' },
-    halloween: { kuro: 'witch', yuki: 'witch' },
-    valentine: { kuro: 'heart', yuki: 'heart' },
+    halloween: { kuro: 'witchcat', yuki: 'witchcat' },
+    valentine: { kuro: 'valentine', yuki: 'valentine' },
     default: null
+  };
+
+  const LIGHT = {
+    default: null,
+    noel: [200, 230, 255, 0.1],
+    tet: [255, 215, 140, 0.14],
+    trungthu: [255, 200, 120, 0.16],
+    halloween: [180, 120, 220, 0.18],
+    valentine: [255, 180, 210, 0.14]
   };
 
   function apply(id) {
@@ -55,9 +64,11 @@
     if (env) {
       env.season = theme;
       env.seasonAcc = ACC[theme] || null;
+      env.seasonTint = LIGHT[theme] || null;
     }
     KG.S.decor = KG.S.decor || {};
     KG.S.decor.current = theme;
+    if (KG.app && KG.app.refreshChars) KG.app.refreshChars();
     KG.saveSoon && KG.saveSoon();
     return theme;
   }
