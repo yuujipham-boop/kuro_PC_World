@@ -277,9 +277,8 @@
           h('div', 'sh-ic', u.icon, card);
           const mid = h('div', 'sh-mid', null, card);
           h('b', null, u.name, mid); h('span', null, u.desc, mid);
-          const fxL = SH && SH.effectLabel ? SH.effectLabel(u.fx) : '';
+          const fxL = SH && SH.legacyEffectLabel ? SH.legacyEffectLabel(u) : (SH && SH.effectLabel ? SH.effectLabel(u.fx) : '');
           if (fxL) h('em', 'sh-fx', fxL, mid);
-          if (locked) h('em', null, 'Cần: ' + missing.join(', '), mid);
           const right = h('div', 'sh-act', null, card);
           if (owned) h('span', 'sh-own', 'Đã mua', right);
           else {
@@ -298,12 +297,10 @@
         const card = h('div', 'sh-card' + (owned ? ' owned' : '') + (!chk.ok && !owned ? ' locked' : ''), null, list);
         thumbEl(u, card);
         const mid = h('div', 'sh-mid', null, card);
-        h('b', null, (u.tier ? 'Cấp ' + u.tier + ' · ' : '') + u.name, mid);
+        h('b', null, u.name, mid);
         h('span', null, u.desc, mid);
         const fxL = SH.effectLabel(u.fx);
         if (fxL) h('em', 'sh-fx', fxL, mid);
-        if (u.rep) h('em', null, 'Cần danh tiếng ≥ ' + u.rep, mid);
-        if (!owned && !chk.ok && chk.why) h('em', null, chk.why, mid);
         const right = h('div', 'sh-act', null, card);
         if (owned && u.kind === 'decor') {
           const sh = SH.shopState();
@@ -314,7 +311,7 @@
         else {
           h('b', 'sh-cost' + (chk.ok ? '' : ' no'), KG.fmt(u.cost), right);
           btn('Mua', 'gbtn sm' + (chk.ok ? ' primary' : ' off'), () => {
-            if (!chk.ok) { sfx('error'); UI.toast(chk.why, 'bad'); return; }
+            if (!chk.ok) { sfx('error'); return; }
             if (SH.buy(u.id)) { sfx('buy'); UI.toast('Đã nâng cấp: ' + u.name, 'good'); KG.emit('shop-bought', u); UI.updateBar(true); render(); }
           }, right);
         }

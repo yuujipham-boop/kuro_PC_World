@@ -27,6 +27,8 @@ node scripts/test-repair-perfect.mjs
 
 # Shop economy & upgrade pricing (VN retail / small PC shop, 2025–2026)
 
+**Player-facing rule:** the in-game **Nâng cấp tiệm** UI shows only thumbnail, name, short flavor `desc`, price, and `effectLabel` stats — never this file or sourcing text.
+
 Prices in **`js/game-shop-store.js`** (`CATALOG`) and aligned **legacy** rows in **`js/game-data.js`** (`UPGRADES`) are rounded retail bands for a ~25–40 m² computer shop in **Biên Hòa / ngoại HCMC / quận 12–Gò Vấp** (mặt bằng thuê, không sở hữu). Figures are **VND all-in** where installation matters. Sources: Shopee/Lazada/Tiki listing medians (Q4 2025–Q1 2026), Facebook marketplace shop posts, and installer quotes rounded to “mức tiệm nhỏ mua thật” — not flagship mall fit-out.
 
 **Design goal:** drop the old “first meaningful upgrade in 1–2 in-game days” cheat. Income = realistic service margins; **daily overhead** (`D.ECONOMY` in `game-data.js`) runs on day close: rent + utilities + optional staff day-rate when Mochi is hired.

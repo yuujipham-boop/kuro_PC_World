@@ -23,71 +23,71 @@
 
   const CATALOG = [
     tierItem('counter_t2', 'Quầy bán hàng', 'counter', 2, 'Quầy thu ngân POS',
-      'Quầy laminate + mặt kính trưng bày phụ kiện + máy quẹt thẻ. Giá tham chiếu lắp đặt quầy nhỏ HCMC/Biên Hòa.', 12500000, 0, { patience: 0.04, tip: 0.03 }),
+      'Laminate, kính trưng bày và máy quẹt thẻ — gọn gàng như tiệm lớn.', 12500000, 0, { patience: 0.04, tip: 0.03 }),
     tierItem('counter_t3', 'Quầy bán hàng', 'counter', 3, 'Quầy flagship đá + POS đôi',
-      'Mặt đá nhân tạo, POS 2 màn All-in-one, ngăn quà góc quầy, đèn highlight sản phẩm.', 28500000, 32, { patience: 0.06, tip: 0.06, charm: 0.04 }),
+      'Mặt đá bóng, hai màn POS và đèn soi phụ kiện hot.', 28500000, 32, { patience: 0.06, tip: 0.06, charm: 0.04 }),
 
     tierItem('repair_t2', 'Bàn sửa chữa', 'repair', 2, 'ESD + Quick 936 + pegboard',
-      'Thảm chống tĩnh, máy hàn Quick 936 (clone thương mại VN), giá pegboard + đèn bàn kính lúp.', 3500000, 8, { speed: 0.1, repairSpeed: 0.1 }),
+      'Thảm chống tĩnh, máy hàn 936, pegboard và đèn bàn kính lúp.', 3500000, 8, { speed: 0.1, repairSpeed: 0.1 }),
     tierItem('repair_t3', 'Bàn sửa chữa', 'repair', 3, 'Hakko + khò 858D + kính hiển vi',
-      'Thêm trạm Hakko FX-888D, khò Nozzle 858D, kính hiển vi stereo USB, tủ ngăn linh kiện có nhãn.', 9800000, 38, { speed: 0.18, star: 0.06, repairSpeed: 0.18 }),
+      'Trạm Hakko, khò khí nóng, kính hiển vi và tủ linh kiện có nhãn.', 9800000, 38, { speed: 0.18, star: 0.06, repairSpeed: 0.18 }),
 
     tierItem('shelf_t2', 'Kệ trưng bày', 'shelf', 2, 'Kệ thép + LED RGB',
-      'Kệ trưng bày PC mẫu, strip RGB, tem giá. Khoảng 4–6m kệ trong tiệm ~30m².', 4800000, 0, { charm: 0.06 }),
+      'PC mẫu trên kệ, dải LED và tem giá rõ ràng.', 4800000, 0, { charm: 0.06 }),
     tierItem('shelf_t3', 'Kệ trưng bày', 'shelf', 3, 'Tủ kính showroom',
-      'Tủ trưng bày kính cường lực, PC demo, màn quảng cáo nhỏ trên kệ.', 18500000, 28, { charm: 0.12, tip: 0.05 }),
+      'Tủ kính cường lực, bộ demo và màn hình quảng cáo nhỏ.', 18500000, 28, { charm: 0.12, tip: 0.05 }),
 
     tierItem('tea_t2', 'Góc trà', 'tea', 2, 'Tủ bánh kính + bàn trà',
-      'Tủ trưng bày bánh kính 1m, bình giữ nhiệt, ghế chờ bọc nệm.', 6500000, 0, { patience: 0.08 }),
+      'Tủ bánh trong suốt, bình giữ nhiệt và ghế chờ êm.', 6500000, 0, { patience: 0.08 }),
     tierItem('tea_t3', 'Góc trà', 'tea', 3, 'Tea lounge đầy đủ',
-      'Quầy pha chế nhỏ, showcase 3 tầng, đèn pendant, thiết bị pha trà cơ bản.', 16200000, 22, { patience: 0.14, tip: 0.04 }),
+      'Quầy pha chế, showcase ba tầng và đèn pendant ấm.', 16200000, 22, { patience: 0.14, tip: 0.04 }),
 
     tierItem('studio_t2', 'Studio MV', 'studio', 2, 'Softbox + phông quay',
-      'Bộ 2 đèn softbox, phông vải pastel, giá treo. Phù hợp MV/short clip tại tiệm.', 5500000, 15, { juke: 0.12, charm: 0.06 }),
+      'Hai đèn softbox, phông pastel và giá treo gọn.', 5500000, 15, { juke: 0.12, charm: 0.06 }),
     tierItem('studio_t3', 'Studio MV', 'studio', 3, 'Studio panel + mic + backdrop',
-      'Đèn LED panel, boom mic entry, backdrop motor, dolly slider nhỏ.', 22500000, 40, { juke: 0.22, charm: 0.1 }),
+      'Panel LED, boom mic, backdrop cuộn và thanh trượt nhỏ.', 22500000, 40, { juke: 0.22, charm: 0.1 }),
 
     tierItem('office_t2', 'Văn phòng', 'office', 2, 'Bàn điều hành + màn UW',
-      'Bàn làm việc, màn ultrawide 34", ghế ergonomic, kệ tài liệu kỹ thuật.', 8800000, 0, { haggle: 0.03 }),
-    tierItem('office_t3', 'Văn phòng', 'office', 3, 'Văn phòng + CCTV 4 kênh',
-      'Tủ hồ sơ, máy in tem mã vạch, bộ 4 camera IP ghi hình quầy/kho.', 14200000, 30, { haggle: 0.06, speed: 0.04 }),
+      'Bàn làm việc, màn ultrawide và ghế ergonomic.', 8800000, 0, { haggle: 0.03 }),
+    tierItem('office_t3', 'Văn phòng', 'office', 3, 'Văn phòng + CCTV',
+      'Tủ hồ sơ, máy in tem và camera nhìn quầy kho.', 14200000, 30, { haggle: 0.06, speed: 0.04 }),
 
     tierItem('floor_t2', 'Sàn & tường', 'floor', 2, 'Sàn laminate + sơn tường',
-      'Lắp sàn gỗ công nghiệp ~35m² + sơn lại tường (giá gộp công thợ Biên Hòa/ngoại HCMC).', 9200000, 0, { charm: 0.04 }),
+      'Sàn gỗ sáng và tường pastel mới toanh.', 9200000, 0, { charm: 0.04 }),
     tierItem('floor_t3', 'Sàn & tường', 'floor', 3, 'Epoxy + wallpaper feature',
-      'Sàn epoxy bóng khu bán (~25m²) + giấy dán tường 3D/wave phía sau kệ.', 24500000, 18, { charm: 0.08, patience: 0.05 }),
+      'Sàn epoxy bóng và giấy dán sóng ánh sáng sau kệ.', 24500000, 18, { charm: 0.08, patience: 0.05 }),
 
     tierItem('lights_t2', 'Đèn & biển hiệu', 'lights', 2, 'Neon + ray LED',
-      'Biển neon chữ slogan ~1.2m + ray LED trần khu quầy kệ.', 7500000, 10, { charm: 0.07, tip: 0.03 }),
+      'Neon slogan và ray LED soi quầy kệ.', 7500000, 10, { charm: 0.07, tip: 0.03 }),
     tierItem('lights_t3', 'Đèn & biển hiệu', 'lights', 3, 'LED chữ chạy + spotlight',
-      'Biển chữ chạy RGB, neon phụ, đèn spotlight sản phẩm trên kệ.', 19800000, 35, { charm: 0.11, tip: 0.06 }),
+      'Biển chữ chạy RGB, neon phụ và spotlight sản phẩm.', 19800000, 35, { charm: 0.11, tip: 0.06 }),
 
     tierItem('plants_t2', 'Cây & đồ trang trí', 'plants', 2, 'Cây văn phòng',
-      '3 chậu cây (monstera/sen đá) + đôn gỗ. Mức giá mua lẻ Shopee/tiệm cây.', 950000, 0, { patience: 0.06 }),
+      'Vài chậu xanh và đôn gỗ góc tiệm.', 950000, 0, { patience: 0.06 }),
     tierItem('plants_t3', 'Cây & đồ trang trí', 'plants', 3, 'Vườn treo mini',
-      'Giá treo tường, thêm 4 chậu, đèn grow nhẹ, sỏi trang trí.', 4200000, 20, { patience: 0.1, charm: 0.04 }),
+      'Giá treo tường, thêm chậu và đèn grow nhẹ.', 4200000, 20, { patience: 0.1, charm: 0.04 }),
 
     tierItem('facade_t2', 'Mặt tiền', 'facade', 2, 'Mái hiên + decal kính',
-      'Mái che cửa, dán decal logo, đèn vỉa hè. Chi phí thi công mặt tiền nhỏ.', 11200000, 12, { charm: 0.08 }),
-    tierItem('facade_t3', 'Mặt tiền', 'facade', 3, 'Biển 3D + máy lạnh 1.5HP',
-      'Biển chữ nổi, cửa kính chỉnh sửa, lắp máy lạnh inverter 1.5HP + ống gió cơ bản.', 36800000, 42, { charm: 0.14, tip: 0.04 }),
+      'Mái che, decal logo và đèn vỉa hè.', 11200000, 12, { charm: 0.08 }),
+    tierItem('facade_t3', 'Mặt tiền', 'facade', 3, 'Biển 3D + máy lạnh',
+      'Biển chữ nổi, cửa kính mới và máy lạnh mát cả tiệm.', 36800000, 42, { charm: 0.14, tip: 0.04 }),
 
     decorItem('decor_poster_mv', 'Cây & đồ trang trí', 'wall_poster', 'Poster MV & anime',
-      'Bộ 6 poster A3 in UV + khung mỏng. Khách +3%.', 120000, 0, { charm: 0.03 }),
+      'Bộ poster treo tường bên trái — đúng gu otaku.', 120000, 0, { charm: 0.03 }),
     decorItem('decor_rug_tea', 'Góc trà', 'rug_tea', 'Thảm tròn sakura',
-      'Thảm tròn Ø1.2m, nhập sỉ TMĐT. Kiên nhẫn +4%.', 450000, 0, { patience: 0.04 }),
+      'Thảm tròn họa tiết hoa dưới bàn trà.', 450000, 0, { patience: 0.04 }),
     decorItem('decor_figure_shelf', 'Kệ trưng bày', 'figures_counter', 'Tủ acrylic figure',
-      'Tủ acrylic 3 tầng LED mờ trên quầy. Boa +5%.', 1850000, 8, { tip: 0.05 }),
+      'Tủ ba tầng sáng nhẹ ngay trên quầy.', 1850000, 8, { tip: 0.05 }),
     decorItem('decor_aquarium', 'Góc trà', 'aquarium_tea', 'Bể cá mini',
-      'Bể kính ~40L, lọc, đèn LED, setup cá cảnh cơ bản.', 3200000, 12, { patience: 0.05 }),
+      'Bể kính nhỏ, đèn LED và cá bơi êm bên trà.', 3200000, 12, { patience: 0.05 }),
     decorItem('decor_arcade', 'Mặt tiền', 'arcade_entry', 'Tủ arcade đa trò chơi',
-      'Cabinet arcade đa game (tham chiếu máy cũ phục chế / nhập).', 28500000, 18, { charm: 0.05 }),
+      'Cabinet retro pastel — khách dừng chơi thử ở cửa.', 28500000, 18, { charm: 0.05 }),
     decorItem('decor_cat_bed', 'Cây & đồ trang trí', 'cat_bed', 'Giường + cột cào mèo',
-      'Nệm oval + cột sisal. Khách +3%, kiên nhẫn +3%.', 280000, 0, { charm: 0.03, patience: 0.03 }),
+      'Nệm oval và cột cào cho mèo tiệm.', 280000, 0, { charm: 0.03, patience: 0.03 }),
     decorItem('decor_curtains', 'Sàn & tường', 'curtains_front', 'Rèm ren cửa sổ',
-      'Rèm 2 cánh cửa sổ mặt tiền (vải + may). Kiên nhẫn +3%.', 1100000, 0, { patience: 0.03 }),
+      'Rèm ren hai cánh che nắng cửa sổ mặt tiền.', 1100000, 0, { patience: 0.03 }),
     decorItem('decor_wallpaper_rgb', 'Sàn & tường', 'wall_rgb', 'Giấy dán tường RGB wave',
-      'Giấy dán 3D/wave ~12m² khu vực kệ (vật tư + công). Khách +4%.', 2400000, 10, { charm: 0.04 })
+      'Giấy dán sóng ánh sáng phía sau kệ trưng bày.', 2400000, 10, { charm: 0.04 })
   ];
 
   const LEGACY_TIER = {
@@ -153,7 +153,24 @@
     if (fx.patience) parts.push('Kiên nhẫn khách +' + Math.round(fx.patience * 100) + '%');
     if (fx.haggle) parts.push('Margin mặc cả +' + Math.round(fx.haggle * 100) + '%');
     if (fx.juke) parts.push('Loa jukebox +' + Math.round(fx.juke * 100) + '%');
+    if (fx.bench) parts.push('Thêm ' + fx.bench + ' bàn làm việc');
+    if (fx.tier) parts.push('Mở linh kiện bậc ' + fx.tier);
+    if (fx.mochi) parts.push('Mochi bán phụ kiện tại quầy');
+    if (fx.kuroSpeed) parts.push('Kuro nhanh hơn +' + Math.round(fx.kuroSpeed * 100) + '%');
+    if (fx.kuroStar) parts.push('Kuro: cơ hội 3 sao +' + Math.round(fx.kuroStar * 100) + '%');
+    if (fx.yukiStar) parts.push('Yuki: cơ hội 3 sao +' + Math.round(fx.yukiStar * 100) + '%');
     return parts.join(' · ');
+  }
+
+  function legacyEffectLabel(u) {
+    let s = effectLabel(u.fx);
+    if (u.unlock === 'upgrade') s = joinFx(s, 'Mở khách nâng cấp PC');
+    if (u.unlock === 'build_stream') s = joinFx(s, 'Mở khách streamer ráp PC');
+    return s;
+  }
+  function joinFx(a, b) {
+    if (a && b) return a + ' · ' + b;
+    return a || b || '';
   }
 
   function canBuy(item) {
@@ -253,7 +270,7 @@
 
   KG.shop = {
     CATS, TRACKS, CATALOG, CAT_TRACK, shopState, migrateLegacy, tier, decorOn, ownedDecor,
-    fxSum, effectLabel, canBuy, buy, toggleDecor, itemsInCat, drawThumb, LEGACY_TIER
+    fxSum, effectLabel, legacyEffectLabel, canBuy, buy, toggleDecor, itemsInCat, drawThumb, LEGACY_TIER
   };
 
   KG.on('reset', migrateLegacy);
