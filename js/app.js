@@ -500,8 +500,12 @@
       return a.right + 4 > b.left && b.right + 4 > a.left && a.bottom + 4 > b.top && b.bottom + 4 > a.top;
     }
     const blocks = [];
+    (W.SHOP_SIGNS || []).forEach((s) => {
+      if (s.id !== 'sign-kuro-wall' && s.id !== 'sign-staff-door') return;
+      blocks.push(screenBox(s.minx, s.miny, s.maxx, s.maxy, s.z0 || 0, s.z1 || 80, 0));
+    });
     W.items.forEach((it) => {
-      if (it.id && it.id.indexOf('standee') >= 0) blocks.push(screenBox(it.minx, it.miny, it.maxx, it.maxy, 0, 8, 92));
+      if (it.id && it.id.indexOf('standee') >= 0) blocks.push(screenBox(it.minx, it.miny, it.maxx, it.maxy, 0, 8, Math.max(20, (it.h || 70) - 8)));
       if (it.id && it.id.indexOf('holo') >= 0) blocks.push(screenBox(it.minx, it.miny, it.maxx, it.maxy, 0, it.h || 90, 20));
       if (it.id === 'tv-stand') {
         const tv = screenBox(7.29, 6.82, 8.81, 6.82, 29.6, 58.6, 8);
@@ -551,8 +555,8 @@
       items.forEach((o) => {
         if (!blocked(o, brect(o))) return;
         let best = null, bestD = 1e9;
-        for (let dy = -56; dy <= 20; dy += 4) {
-          for (let dx = -36; dx <= 36; dx += 4) {
+        for (let dy = -120; dy <= 36; dy += 8) {
+          for (let dx = -110; dx <= 110; dx += 8) {
             if (!dx && !dy) continue;
             const left = Math.max(o.ch.bw / 2 + 4, Math.min(cw - o.ch.bw / 2 - 4, o.left + dx));
             const bottom = Math.max(o.ch.bh + 4, Math.min(chh - 4, o.bottom + dy));

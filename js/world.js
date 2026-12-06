@@ -39,7 +39,7 @@
     sales: { stand: [[11.2, 2.3], [13.2, 2.3]] },
     studio: { stand: [[2.7, 9.6], [2.7, 11.6]] },
     repair: { stand: [[15.0, 11.0], [16.6, 11.0]] },
-    cafe: { stand: [[10.2, 12.9], [11.6, 12.4]], sitBy: { kuro: [9.8, 9.3], yuki: [11.5, 10.7] }, sit: [[9.7, 9.35], [8.35, 10.65]] }
+    cafe: { stand: [[8.5, 12.5], [12.6, 11.2]], sitBy: { kuro: [8.15, 9.75], yuki: [12.3, 10.6] }, sit: [[8.15, 9.75], [12.3, 10.6]] }
   };
   W.SPAWN = [13.7, 1.0];
   W.ZONE_LABELS = {
@@ -49,7 +49,7 @@
   /* Measured plates of the 7eff265 signs. Drawing is unchanged; the overlap test reads these. */
   W.SHOP_SIGNS = [
     { id: 'sign-kuro-wall', minx: 0.02, miny: 1.6, maxx: 0.18, maxy: 7.2, z0: 110, z1: 162, font: 34, tiles: 5.6 },
-    { id: 'sign-staff-door', minx: 0.02, miny: 4.85, maxx: 0.16, maxy: 5.95, z0: 119, z1: 131 },
+    { id: 'sign-staff-door', minx: 0.02, miny: 4.9, maxx: 0.16, maxy: 5.75, z0: 93, z1: 104 },
     { id: 'sign-laptop', minx: 5.7, miny: 0.92, maxx: 7.89, maxy: 1.0, z0: 100, z1: 109 },
     { id: 'sign-pc-rgb', minx: 7.75, miny: 0.97, maxx: 9.81, maxy: 1.04, z0: 100, z1: 109 },
     { id: 'sign-counter', minx: 12.6, miny: 4.42, maxx: 14.3, maxy: 4.5, z0: 1, z1: 16 }
@@ -62,7 +62,7 @@
   ];
   W.AUDIT_SURFACES = [
     { id: 'sign-kuro-wall', kind: 'sign', plane: 'x', a0: 1.6, a1: 7.39, z0: 110, z1: 158 },
-    { id: 'sign-staff-door', kind: 'sign', plane: 'x', a0: 4.85, a1: 5.95, z0: 119, z1: 131 },
+    { id: 'sign-staff-door', kind: 'sign', plane: 'x', a0: 4.9, a1: 5.75, z0: 93, z1: 104 },
     { id: 'poster-mv', kind: 'sign', plane: 'x', a0: 7.738, a1: 9.363, z0: 90, z1: 156 },
     { id: 'poster-yuki', kind: 'sign', plane: 'x', a0: 9.938, a1: 11.563, z0: 90, z1: 156 },
     { id: 'poster-kuro', kind: 'sign', plane: 'x', a0: 12.038, a1: 13.563, z0: 90, z1: 156 },
@@ -379,16 +379,8 @@
       rect(x, -108, w, 108, '#5a3d86');
       rect(x + 5, -100, w - 10, 40, '#6e4fa0', 'rgba(0,0,0,.3)', 1); rect(x + 5, -52, w - 10, 40, '#6e4fa0', 'rgba(0,0,0,.3)', 1);
       circ(x + 6, -50, 2.4, '#ffd36b', '#241a3d', 1);
-      rect(x + 8, -131, w - 16, 12, '#f4ecff', R.OUT, 1); text('NHÂN VIÊN', x + w / 2, -122, 7, '#4a3366');
-    });
-    // framed art above office bookshelf
-    planeX(G.ROWS, 0, 108, () => {
-      [[3.6, 34, 28, '#7cc89a'], [2.4, 26, 26, '#ffb3d1']].forEach((f, i) => {
-        const x = LX(f[0]);
-        rect(x - 3, -f[2] - 3, f[1] + 6, f[2] + 6, '#5a3f2b', R.OUT, 1); rect(x, -f[2], f[1], f[2], '#fff8e2');
-        const C = R.ctx; C.fillStyle = f[3]; C.beginPath(); C.moveTo(x + 3, -3); C.lineTo(x + f[1] * 0.35, -f[2] * 0.7); C.lineTo(x + f[1] * 0.55, -f[2] * 0.35); C.lineTo(x + f[1] * 0.75, -f[2] * 0.8); C.lineTo(x + f[1] - 3, -3); C.fill();
-        circ(x + f[1] * 0.8, -f[2] * 0.78, 3.4, '#ffb347');
-      });
+      /* On the door, just under the banner (board ends at z 106) and above the next cabinet. */
+      rect(x + 3, -104, w - 6, 12, '#f4ecff', R.OUT, 1); text('NHÂN VIÊN', x + w / 2, -95.2, 5.2, '#4a3366');
     });
     // studio posters + LED strips
     planeX(G.ROWS, 0, PLAT_Z, () => {

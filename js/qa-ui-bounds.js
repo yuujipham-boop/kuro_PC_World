@@ -80,7 +80,7 @@
 
       W.items.forEach((it) => {
         if (it.id && it.id.includes('standee')) {
-          add(it.id, 'standee', it.minx, it.miny, it.maxx, it.maxy, 0, 8, 92);
+          add(it.id, 'standee', it.minx, it.miny, it.maxx, it.maxy, 0, 8, Math.max(20, (it.h || 70) - 8));
         }
         if (it.id && it.id.includes('holo')) {
           add(it.id, 'holo', it.minx, it.miny, it.maxx, it.maxy, 0, it.h || 90, 20);

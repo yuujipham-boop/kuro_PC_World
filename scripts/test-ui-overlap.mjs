@@ -21,8 +21,9 @@ async function prepSpeech(page) {
     const ch = window.__kuro.chars;
     const spots = window.KuroWorld.SPOTS.cafe;
     const k = spots.sitBy.kuro, y = spots.sitBy.yuki;
-    ch.kuro.x = k[0]; ch.kuro.y = k[1]; ch.kuro.path = []; ch.kuro.walking = false;
-    ch.yuki.x = y[0]; ch.yuki.y = y[1]; ch.yuki.path = []; ch.yuki.walking = false;
+    const until = performance.now() + 20000;
+    ch.kuro.x = k[0]; ch.kuro.y = k[1]; ch.kuro.path = []; ch.kuro.walking = false; ch.kuro.holdUntil = until;
+    ch.yuki.x = y[0]; ch.yuki.y = y[1]; ch.yuki.path = []; ch.yuki.walking = false; ch.yuki.holdUntil = until;
   });
   await page.waitForTimeout(500);
   await page.evaluate(() => window.__kuro.placeBubbles && window.__kuro.placeBubbles());
@@ -35,6 +36,7 @@ async function runAtZoom(page, pct) {
     const h = window.__kuro.homeS;
     const spots = window.KuroWorld.SPOTS.cafe.sitBy;
     const pt = window.KuroR.P((spots.kuro[0] + spots.yuki[0]) / 2, (spots.kuro[1] + spots.yuki[1]) / 2, 20);
+    window.__kuro.zoomAt(h * (pct / 100), 0, 0);
     window.__kuro.setCam(pt[0], pt[1], h * (pct / 100));
   }, pct);
   await page.waitForTimeout(500);
@@ -83,7 +85,7 @@ for (const viewport of [{ name: 'desktop', width: 1280, height: 800 }, { name: '
   await page.goto(base, { waitUntil: 'networkidle' });
   await page.click('body');
   await dismiss(page);
-  for (const pct of [100, 250]) {
+  for (const pct of (viewport.name === 'iphone' ? [100, 185, 250] : [100, 250])) {
     const r = await runAtZoom(page, pct);
     results.push({ viewport: viewport.name, pct, ...r });
     if (!r.ok) console.error('overlap_fail', viewport.name, pct, r.hits);

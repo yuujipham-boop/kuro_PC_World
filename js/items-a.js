@@ -94,18 +94,15 @@
     }
   });
   W.add({
-    id: 'bookshelf', minx: 0.05, miny: 2.0, maxx: 0.9, maxy: 4.3, h: 112, solid: true,
+    id: 'bookshelf', minx: 0.05, miny: 2.0, maxx: 0.9, maxy: 4.3, h: 98, solid: true,
     draw() {
-      box({ x: 0.05, y: 2.0, w: 0.85, d: 2.3, h: 108, c: '#a87a52' });
+      box({ x: 0.05, y: 2.0, w: 0.85, d: 2.3, h: 96, c: '#a87a52' });
       for (let k = 0; k < 5; k++) {
-        const z0 = 6 + k * 20.5;
-        faceX(0.9, 2.1, 4.2, z0, z0 + 18, '#4a2f20');
-        Parts.booksX(2.15, 4.15, 0.9, z0, 15, 10 + k);
+        const z0 = 5 + k * 17;
+        faceX(0.9, 2.1, 4.2, z0, z0 + 15, '#4a2f20');
+        Parts.booksX(2.15, 4.15, 0.9, z0, 13, 10 + k);
         faceX(0.9, 2.1, 4.2, z0 - 2, z0, '#c9996a');
       }
-      // knick-knacks on top
-      plantTop();
-      function plantTop() { Parts.plant(0.2, 2.2, 0.35, 108); box({ x: 0.3, y: 3.2, w: 0.45, d: 0.45, h: 6, z: 108, c: '#ffd36b' }); ell(...P(0.5, 3.8, 112), 5, 5, '#7cc8ff', R.OUT, 1); }
     }
   });
   W.add({ id: 'office-plant', minx: 0.1, miny: 0.1, maxx: 0.8, maxy: 0.8, h: 60, solid: true, draw() { Parts.plant(0.12, 0.12, 0.65, 0); } });
@@ -304,18 +301,21 @@
   });
 
   W.add({
-    id: 'standee', minx: 8.9, miny: 5.5, maxx: 9.5, maxy: 6.0, h: 100, solid: true,
+    id: 'standee', minx: 9.0, miny: 4.75, maxx: 10.05, maxy: 5.2, h: 62, solid: true,
     draw() {
-      const p = P(9.2, 5.8, 0);
-      R.ctx.save(); R.ctx.translate(p[0], p[1]);
-      ell(0, 1, 14, 6, 'rgba(0,0,0,.3)');
-      rr(-18, -92, 36, 90, 6, '#fff7e8', R.OUT, 1.4);
-      rr(-14, -88, 28, 56, 4, '#1b1060');
-      ell(0, -62, 10, 9.5, '#14101e'); poly([[-10, -68], [-9, -80], [-2, -71]], '#14101e'); poly([[10, -68], [9, -80], [2, -71]], '#14101e');
-      circ(-3.5, -62, 1.6, '#ffbf3d'); circ(3.5, -62, 1.6, '#ffbf3d');
-      R.rr(-8, -52, 16, 16, 4, '#14101e'); rr(-4, -48, 8, 3, 1.5, '#b26bff');
-      text('SALE', 0, -22, 14, '#ff4d6a', { stroke: '#fff', strokeW: 3 }); text('-20%', 0, -8, 11, '#3a2f5e');
-      R.ctx.restore();
+      const x = 9.08, y = 4.78;
+      box({ x: x + 0.18, y: y + 0.02, w: 0.55, d: 0.34, h: 2.4, c: '#2c2450', top: '#4a4274' });
+      box({ x: x + 0.38, y: y + 0.12, w: 0.1, d: 0.1, h: 20, z: 2.4, c: '#d7dbe8' });
+      planeY(x, y + 0.26, 22, () => {
+        rr(0, -38, 34, 38, 4, '#fff7e8', R.OUT, 1.2);
+        rr(3, -35, 28, 22, 3, '#1b1060');
+        ell(17, -24, 6.2, 5.8, '#14101e');
+        poly([[11, -28], [12, -35], [16, -30]], '#14101e');
+        poly([[23, -28], [22, -35], [18, -30]], '#14101e');
+        circ(15, -24, 1.15, '#ffbf3d'); circ(19, -24, 1.15, '#ffbf3d');
+        text('SALE', 17, -8.2, 7.4, '#ff4d6a', { stroke: '#fff', strokeW: 2.2 });
+        text('-20%', 17, -1.4, 6.4, '#3a2f5e');
+      });
     }
   });
   W.add({ id: 'plant-sales', minx: 17.0, miny: 4.6, maxx: 17.8, maxy: 5.4, h: 70, solid: true, draw() { Parts.plant(17.05, 4.65, 0.7, 0); } });
