@@ -618,7 +618,7 @@
     // cross hangers
     pendants.push({ x: 2.6, y: 4.6, col: '#ffb86a', len: 26 }, { x: 7.14, y: 4.0, col: '#ff8fd0', len: 34 }, { x: 13.94, y: 3.6, col: '#7ee8ff', len: 30 }, { x: 4.6, y: 1.54, col: '#ffd98a', len: 30 }, { x: 10.0, y: 9.0, col: '#ff7ab8', len: 36 });
     // hanging plants stay on the beams that moved
-    W.hangPlants = [{ x: 7.14, y: 3.8, len: 24 }, { x: 13.94, y: 1.0, len: 26 }, { x: 2.6, y: 1.2, len: 24 }];
+    W.hangPlants = [{ x: 7.9, y: 3.8, len: 24 }, { x: 13.94, y: 1.0, len: 26 }, { x: 2.6, y: 1.2, len: 24 }];
   }
   function drawCeilingDyn(t, env) {
     const C = R.ctx, zt = WH - 16;
