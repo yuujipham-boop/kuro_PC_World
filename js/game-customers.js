@@ -186,7 +186,9 @@
     const slot = C.freeSlot();
     if (slot < 0) return null;
     const persona = opts.persona || pick(D.PERSONAS);
-    const order = opts.order || KG.genOrder(persona);
+    let order = opts.order;
+    if (!order && KG.city && KG.city.rollStockOrder) order = KG.city.rollStockOrder();
+    if (!order) order = KG.genOrder(persona);
     const c = new Customer(persona, order, opts.vip);
     if (opts.gname) c.gname = opts.gname;
     if (opts.name) c.name = opts.name;

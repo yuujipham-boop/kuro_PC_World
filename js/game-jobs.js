@@ -289,6 +289,7 @@
       h('span', null, j.state === 'queued' ? 'Xếp hàng' : j.state === 'pending' ? 'Onii-sama đang làm' : j.state === 'walking' ? 'Đang đến bàn' : Math.round(j.prog * 100) + '% · còn ~' + KG.fmtDur((1 - j.prog) * j.dur), t);
       const pb = h('div', 'qs-bar', null, c); h('i', null, null, pb).style.width = Math.min(100, j.prog * 100) + '%';
     });
+    if (KG.cityUI) btn('Món việc', 'gbtn primary', () => { m.close(); KG.cityUI.openJobs(); }, m.foot);
     btn('Đóng', 'gbtn', () => m.close(), m.foot);
   };
   J.clear = function () { J.list = []; J.sig = null; };

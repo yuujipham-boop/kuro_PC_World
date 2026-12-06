@@ -139,7 +139,8 @@
     clean: { tag: 'VỆ SINH', color: '#3de8ff', name: 'Vệ sinh máy' },
     accessory: { tag: 'MUA PK', color: '#ffd36b', name: 'Phụ kiện' },
     build: { tag: 'RÁP PC', color: '#9d8bff', name: 'Ráp PC' },
-    upgrade: { tag: 'NÂNG CẤP', color: '#7dffb0', name: 'Nâng cấp' }
+    upgrade: { tag: 'NÂNG CẤP', color: '#7dffb0', name: 'Nâng cấp' },
+    stock: { tag: 'LẤY', color: '#ffd36b', name: 'Lấy hàng' }
   };
   const PERSONAS = [
     { label: 'học sinh', hair: ['short', 'twin', 'cap'], like: ['accessory', 'repair', 'build:gaming'], money: 0.7 },

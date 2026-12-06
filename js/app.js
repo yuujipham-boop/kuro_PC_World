@@ -268,6 +268,24 @@
   }
 
   function retarget(ch, eff, slots) {
+    if (KG && KG.city && KG.city.errandFor) {
+      const er = KG.city.errandFor(ch.key);
+      if (er) {
+        const sig = 'errand:' + er.cid;
+        if (ch.sig !== sig) {
+          ch.sig = sig;
+          ch.sitting = false;
+          ch.target = { x: er.x, y: er.y, mode: 'stand' };
+          const from = [Math.floor(ch.x), Math.floor(ch.y)];
+          const to = [Math.floor(er.x), Math.floor(er.y)];
+          const cells = findPath(from, to);
+          ch.path = cells.slice(1).map((c) => [c[0] + 0.5, c[1] + 0.5]);
+          if (!ch.path.length || ch.path[ch.path.length - 1][0] !== er.x || ch.path[ch.path.length - 1][1] !== er.y) ch.path.push([er.x, er.y]);
+          ch.walking = true;
+        }
+        return;
+      }
+    }
     const mode = 'stand';
     const k = eff.zone + ':' + (eff.resting ? 'rest' : 'work');
     const slot = slots[k] = (slots[k] == null ? 0 : slots[k] + 1);
@@ -644,6 +662,11 @@
       gesture.mx = (a.x + b.x) / 2; gesture.my = (a.y + b.y) / 2;
     } else if (pts.length === 1) {
       gesture = { type: 'one', x0: pts[0].x, y0: pts[0].y, px: pts[0].x, py: pts[0].y, t0: performance.now(), moved: false, pan: false };
+      if (KG && KG.active && KG.city && KG.city.edit.on) {
+        KG.city.onDown((pts[0].x - camTx) / scale, (pts[0].y - camTy) / scale);
+        gesture.city = true;
+        gesture.moved = true;
+      }
     } else gesture = null;
   }
   canvas.addEventListener('pointerdown', (e) => {
@@ -671,6 +694,11 @@
       gesture.mx = mx; gesture.my = my;
       e.preventDefault();
     } else if (gesture.type === 'one') {
+      if (gesture.city && KG.city) {
+        const [wx, wy] = worldAt(e);
+        KG.city.onMove(wx, wy);
+        return;
+      }
       const slop = p.type === 'mouse' ? 4 : 8;
       if (!gesture.moved && Math.hypot(x - gesture.x0, y - gesture.y0) > slop) { gesture.moved = true; gesture.pan = true; INT.closeHover(); }
       if (gesture.pan) {
@@ -685,7 +713,10 @@
     const g = gesture;
     ptrs.delete(e.pointerId);
     try { canvas.releasePointerCapture(e.pointerId); } catch (err) { /* ignore */ }
-    if (g && g.type === 'one' && !g.moved && !cancelled && performance.now() - g.t0 < 600) onTap(e, p.x, p.y, p.type);
+    if (g && g.city && KG.city) {
+      if (cancelled) { KG.city.edit.drag = null; KG.city.edit.ghost = null; }
+      else KG.city.onUp();
+    } else if (g && g.type === 'one' && !g.moved && !cancelled && performance.now() - g.t0 < 600) onTap(e, p.x, p.y, p.type);
     if (ptrs.size === 1 && g && g.type === 'pinch') { const q = [...ptrs.values()][0]; gesture = { type: 'one', x0: q.x, y0: q.y, px: q.x, py: q.y, t0: 0, moved: true, pan: true }; }
     else if (!ptrs.size) { gesture = null; canvas.style.cursor = 'default'; }
   }

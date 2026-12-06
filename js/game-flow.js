@@ -139,6 +139,7 @@
     const dtw = dt * KG.timeScale();
     F.syncDay(now, false);
     C.update(dtw, dtv);
+    if (KG.city) KG.city.tick();
     J.update(dtv, dt, false);
     KG.tickBuffs(dtv);
     F.tickOpen(dtv, paused);
@@ -358,6 +359,11 @@
 
   F.onCustomerTap = function (c) {
     if (!KG.active || KG.modalCount) return;
+    if (c.state === 'wait' && c.order && c.order.type === 'stock' && KG.city) {
+      const r = KG.city.serveCustomer(c);
+      if (r && r.why === 'busy') UI.toast('Đang phục vụ', '');
+      return;
+    }
     if (c.state === 'wait') J.openOrder(c);
     else if (c.state === 'serve' && c.job) {
       const j = c.job;

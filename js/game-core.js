@@ -81,6 +81,7 @@
       regulars: null,
       decor: null,
       shop: { tiers: {}, decor: {} },
+      city: null,
       weather: null,
       today: null, reviews: [], created: Date.now(), savedAt: 0
     };
@@ -217,6 +218,7 @@
     const E = D.ECONOMY || { rentDay: 0, powerDay: 0, staffDay: 0 };
     let o = E.rentDay + E.powerDay;
     if (KG.has('hire_mochi')) o += E.staffDay;
+    if (KG.city && KG.city.wageDay) o += KG.city.wageDay();
     return o;
   };
   KG.addRep = function (d) { S.rep = clamp(S.rep + d, 0, 100); KG.emit('rep', d); };

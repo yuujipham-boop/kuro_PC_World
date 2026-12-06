@@ -735,3 +735,27 @@ body.theme-tet { --sky1: #5c1a2e; --sky2: #e8a838; }
 body.theme-trungthu { --sky1: #2a1a4a; --sky2: #e87830; }
 body.theme-halloween { --sky1: #1a0a28; --sky2: #6a3a88; }
 body.theme-valentine { --sky1: #4a1a3a; --sky2: #ff7eb3; }
+
+.citybar {
+  position: fixed; left: 8px; right: 8px; bottom: max(8px, env(safe-area-inset-bottom));
+  z-index: 14; display: flex; flex-direction: column; gap: 6px;
+  padding: 8px; border-radius: 16px; background: rgba(22, 14, 48, .94);
+  border: 1px solid rgba(255, 255, 255, .2); max-height: 46dvh;
+}
+.citybar[hidden] { display: none !important; }
+.city-scroll { display: flex; gap: 6px; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.city-tools { display: flex; gap: 6px; flex-wrap: wrap; }
+.city-b {
+  min-height: 48px; height: 48px; padding: 0 14px; border-radius: 12px; flex: 0 0 auto;
+  border: 1px solid rgba(255, 255, 255, .28); background: rgba(255, 255, 255, .1);
+  color: #f4f0ff; font: inherit; font-weight: 800; font-size: 14px; touch-action: manipulation;
+}
+.city-b.on { background: rgba(255, 77, 166, .5); border-color: #ffb3dc; }
+.city-b:disabled { opacity: .4; }
+.city-meta { font-size: 12px; font-weight: 800; color: #ffd36b; }
+.lv-num { font-size: 72px; font-weight: 900; text-align: center; color: #ffd36b; line-height: 1; text-shadow: 0 0 16px #ff4da6; }
+.city-chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.city-chips span { min-height: 36px; padding: 8px 12px; border-radius: 999px; background: rgba(255, 255, 255, .12); font-weight: 800; }
+.city-inline, .city-share { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.city-code { flex: 1 1 140px; min-height: 44px; font-size: 16px; border-radius: 10px; border: 1px solid rgba(255,255,255,.3); background: #120c26; color: #fff; padding: 8px 10px; }
+#cityDecorBtn { align-self: center; }

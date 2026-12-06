@@ -392,6 +392,12 @@
     const refresh = () => { mute.textContent = AU.isMuted() ? 'Âm thanh: TẮT' : 'Âm thanh: BẬT'; };
     refresh();
     btn('Nâng cấp tiệm', 'gbtn accent', () => { m.close(); UI.shop(); }, grid);
+    if (KG.cityUI) {
+      btn('Việc', 'gbtn', () => { m.close(); KG.cityUI.openJobs(); }, grid);
+      btn('Đơn', 'gbtn', () => { m.close(); KG.cityUI.openOrders(); }, grid);
+      btn('Bạn', 'gbtn', () => { m.close(); KG.cityUI.openFriends(); }, grid);
+      btn('Thuê', 'gbtn', () => { m.close(); KG.cityUI.openStaff(); }, grid);
+    }
     btn('Sổ tay sửa máy', 'gbtn', () => { m.close(); KG.mg.casebook(); }, grid);
     btn('Sổ tay kỹ thuật', 'gbtn', () => { m.close(); KG.mg.handbook(); }, grid);
     btn('Dán KuroCheck', 'gbtn', () => { m.close(); if (KG.kurocheck) KG.kurocheck.open(); }, grid);
