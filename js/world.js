@@ -40,13 +40,13 @@
     studio: { stand: [[2.7, 9.3], [2.7, 11.7]] },
     repair: { stand: [[14.5, 11.05], [17.1, 11.05]] },
     cafe: { stand: [[7.6, 12.35], [13.15, 10.9]], sitBy: { kuro: [7.55, 11.55], yuki: [13.2, 10.15] }, sit: [[7.55, 11.55], [13.2, 10.15]] },
-    rest: { stand: [[-7.775, 1.18], [-7.775, 4.15]], sitBy: { kuro: [-7.775, 1.18], yuki: [-7.775, 4.15] } }
+    rest: { stand: [[-8.5, 0.64], [-8.5, 3.94]], sitBy: { kuro: [-8.5, 0.64], yuki: [-8.5, 3.94] } }
   };
   W.REST_DOOR = [0.42, 5.35];
   W.SPAWN = [13.7, 1.0];
   W.ZONE_LABELS = {
     office: { at: [2.4, 4.6] }, sales: { at: [11.45, 6.15] }, studio: { at: [3.0, 13.2] },
-    repair: { at: [15.6, 13.2] }, cafe: { at: [9.6, 13.4] }, rest: { at: [-7.15, 5.2] }
+    repair: { at: [15.6, 13.2] }, cafe: { at: [9.6, 13.4] }, rest: { at: [-7.55, 4.65] }
   };
   /* Measured plates of the 7eff265 signs. Drawing is unchanged; the overlap test reads these. */
   W.SHOP_SIGNS = [
@@ -520,238 +520,73 @@
     function floorLampPool(env, fl) { R.floorGlow(13.4, -2.2, 0, 3.4, '#ffd98a', (0.12 + 0.45 * env.k) * fl); }
   }
 
-  /* Staff rest room: cutaway bedroom in the sky pocket behind the KURO banner. */
+  /* Staff rest room, outside the left wall behind the banner / NHÂN VIÊN door. */
   function restRoom() {
-    const rx0 = -8.9, rx1 = -6.0, ry0 = 0.4, ry1 = 5.55;
-    const WHH = 44;
+    const rx0 = -9.65, rx1 = -7.35, ry0 = 0.05, ry1 = 4.8;
     const C = R.ctx;
-    const wood = '#8a5a3c', woodD = '#6a4330', plaster = '#efe4f4', plasterD = '#d9c6ea';
-    // wooden platform, then tatami mats with a cloth border
-    quad(rx0 - 0.08, ry0 - 0.06, rx1 + 0.08, ry1 + 0.08, 0, '#6b4630', 'rgba(40,22,12,.45)');
-    const mats = [
-      [rx0 + 0.12, ry0 + 0.12, 1.35, 2.45],
-      [rx0 + 1.47, ry0 + 0.12, 1.28, 2.45],
-      [rx0 + 0.12, ry0 + 2.57, 1.35, 2.7],
-      [rx0 + 1.47, ry0 + 2.57, 1.28, 2.7]
-    ];
-    mats.forEach((m, i) => {
-      const col = i % 2 ? '#e4c98a' : '#efd7a2';
-      quad(m[0], m[1], m[0] + m[2], m[1] + m[3], 0.35, col, '#8a6238');
-      for (let g = 1; g < 5; g++) {
-        const t = g / 5;
-        const vertical = i % 2 === 0;
-        if (vertical) line(P(m[0] + m[2] * t, m[1], 0.5), P(m[0] + m[2] * t, m[1] + m[3], 0.5), 'rgba(120,78,28,.22)', 1);
-        else line(P(m[0], m[1] + m[3] * t, 0.5), P(m[0] + m[2], m[1] + m[3] * t, 0.5), 'rgba(120,78,28,.22)', 1);
-      }
-    });
-    // soft rug between the beds
-    planeF(-8.15, 1.85, 0.6, () => {
-      const C2 = R.ctx;
-      C2.beginPath(); C2.ellipse(0.7, 0.85, 0.85, 0.7, 0.2, 0, 7);
-      C2.fillStyle = '#c9a6e0'; C2.fill();
-      C2.strokeStyle = '#fff6ea'; C2.lineWidth = 0.06; C2.stroke();
-      C2.beginPath(); C2.ellipse(0.7, 0.85, 0.55, 0.42, 0.2, 0, 7);
-      C2.strokeStyle = 'rgba(255,255,255,.55)'; C2.stroke();
-    });
-    // back wall and left wall with a wood cap, front lip kept low so the room reads as a cutaway
-    faceY(ry0, rx0, rx1, 0, WHH, plaster, R.OUT);
-    faceY(ry0 - 0.12, rx0, rx1, WHH - 4, WHH + 3, wood, R.OUT);
-    for (let i = 0; i < 6; i++) line(P(rx0 + 0.15 + i * 0.45, ry0, 6), P(rx0 + 0.15 + i * 0.45, ry0, WHH - 6), 'rgba(255,255,255,.16)', 1);
-    faceX(rx0, ry0, ry1, 0, 38, plasterD, R.OUT);
-    faceX(rx0 - 0.1, ry0, ry1, 34, 40, woodD, R.OUT);
-    faceY(ry1, rx0, rx1, 0, 8, '#cbb6df', R.OUT);
-    faceX(rx1, ry0, ry1, 0, 7, '#bba6d2', R.OUT);
-    // baseboard
-    faceY(ry0 + 0.02, rx0, rx1, 0, 5, woodD, null);
-    faceX(rx0 + 0.02, ry0, ry1, 0, 4, wood, null);
-
-    // rainy window on the back wall, curtains, neon city
-    const winX = -8.55, winW = 1.45, winZ0 = 14, winZ1 = 36;
-    W.restWindow = { x: winX, y: ry0 + 0.02, z0: winZ0, z1: winZ1, w: winW };
-    planeY(winX, ry0 + 0.015, 0, () => {
-      const px = winW * 32;
-      rect(2, -winZ1, px - 4, winZ1 - winZ0, '#10081c', '#f4ecff', 1.4);
-      rect(6, -winZ1 + 3, px - 12, winZ1 - winZ0 - 6, '#1a1030');
-      // city
-      [[8, 16, 10, '#ff4da6'], [16, 22, 7, '#7cc8ff'], [24, 12, 9, '#ffd36b'], [32, 18, 6, '#b07bff']].forEach((b) => {
-        rect(b[0], -winZ0 - b[1], b[2], b[1] - 4, b[3]);
-      });
-      circ(px * 0.72, -winZ1 + 8, 3.2, '#f4f0ff');
-      // curtains
-      rect(-1, -winZ1 - 1, 7, winZ1 - winZ0 + 4, 'rgba(255,214,230,.82)', '#5a3050', 0.8);
-      rect(px - 6, -winZ1 - 1, 7, winZ1 - winZ0 + 4, 'rgba(214,232,255,.82)', '#2a4a6a', 0.8);
-    });
-    // poster and clock on the same wall
-    planeY(-7.05, ry0 + 0.02, 0, () => {
-      rect(0, -34, 22, 16, '#2a2148', '#f4ecff', 1);
-      circ(11, -26, 4.2, '#f4f0ff');
-      text('MV', 11, -22, 5, '#ff8fb8');
-    });
-    const clk = P(-6.35, ry0 + 0.04, 36);
+    quad(rx0, ry0, rx1, ry1, 0, '#e7c39a', 'rgba(40,20,10,.35)');
+    quad(-9.35, 0.15, -7.55, 1.35, 0.35, '#f3c3d8');
+    quad(-9.35, 3.4, -7.55, 4.6, 0.35, '#c5e6f6');
+    faceY(ry0, rx0, rx1, 0, 52, '#6d5cae', R.OUT);
+    faceX(rx0, ry0, ry1, 0, 46, '#5c4c96', R.OUT);
+    faceY(ry1, rx0, rx1, 0, 16, '#7d6cbe', R.OUT);
+    faceY(ry0 + 0.02, -9.15, -7.7, 18, 44, '#141433', '#f4ecff', 1.5);
+    const win = P(-8.4, ry0 + 0.02, 31);
+    C.save();
+    C.translate(win[0], win[1]);
+    circ(-8, -4, 5, '#f4f0ff');
+    circ(-6, -3, 4.2, '#141433');
+    [[6, -8], [-2, 4], [10, 1], [2, 3]].forEach((s) => circ(s[0], s[1], 0.9, '#fff'));
+    C.restore();
+    W.restWindow = { x: -9.15, y: ry0 + 0.02, z0: 18, z1: 44 };
+    const clk = P(-8.9, ry0 + 0.05, 46);
     C.save();
     C.translate(clk[0], clk[1]);
-    circ(0, 0, 6.5, '#2a2148', '#111', 1);
-    circ(0, 0, 5, '#fffaf2');
-    line([0, 0], [0.2, -2.6], '#2a2148', 1.1);
-    line([0, 0], [2.2, 0.6], '#2a2148', 1);
-    circ(0, 0, 0.7, '#ff4d8d');
+    circ(0, 0, 7, '#2a2148', '#111', 1);
+    circ(0, 0, 5.4, '#fffaf2');
+    line([0, 0], [1, -2.8], '#2a2148', 1.2);
+    line([0, 0], [2.4, 0.8], '#2a2148', 1);
+    circ(0, 0, 0.8, '#ff4d8d');
     C.restore();
-    // fairy lights along the wall cap
-    W.restFairy = [];
-    for (let i = 0; i < 8; i++) {
-      const x = rx0 + 0.28 + i * 0.34;
-      const p = P(x, ry0 + 0.02, WHH - 3);
-      const col = ['#ffd36b', '#ff8fb8', '#9fd8ff', '#c9a6ff'][i % 4];
-      circ(p[0], p[1], 1.5, col, 'rgba(40,20,40,.4)', 0.6);
-      if (i) line(W.restFairy[i - 1], p, 'rgba(60,40,30,.45)', 0.8);
-      W.restFairy.push(p);
+    function futon(x, y, blanket, pillow) {
+      box({ x, y, w: 1.9, d: 1.12, h: 5, c: '#f6ead8', top: blanket, left: shade(blanket, 0.82), right: shade(blanket, 0.7) });
+      box({ x: x + 0.08, y: y + 0.14, w: 0.48, d: 0.82, h: 5, z: 5, c: pillow, top: shade(pillow, 1.08) });
+      box({ x: x + 1.15, y: y + 0.18, w: 0.62, d: 0.74, h: 3, z: 5, c: shade(blanket, 0.78) });
     }
-    // paper lantern on the left wall
-    const lan = P(rx0 + 0.08, 2.55, 30);
-    line(P(rx0 + 0.05, 2.55, 38), lan, '#5a3a2a', 1);
-    C.save();
-    C.translate(lan[0], lan[1]);
-    R.rr(-5, -6, 10, 12, 3, '#ffb15a', '#6a3a18', 1);
-    line([-5, -2], [5, -2], 'rgba(120,60,20,.45)', 0.8);
-    line([-5, 2], [5, 2], 'rgba(120,60,20,.45)', 0.8);
-    circ(0, 6, 1.1, '#6a3a18');
-    C.restore();
-    W.restLantern = lan;
-
-    function futon(x, y, sheet, fold) {
-      R.ao(x + 0.05, y + 0.05, x + 1.7, y + 1.15, 0.4, 0.28, 0.18);
-      box({ x, y, w: 1.72, d: 1.12, h: 8, c: '#f3e6d4', top: '#fff8ee', left: '#e7d3bc', right: '#d2bba0' });
-      // thick piping
-      box({ x: x + 0.04, y: y + 0.05, w: 1.64, d: 1.02, h: 2, z: 8, c: sheet, top: shade(sheet, 1.08), left: shade(sheet, 0.82), right: shade(sheet, 0.7) });
-      // fluffy pillow at the head (low x)
-      box({ x: x + 0.06, y: y + 0.16, w: 0.4, d: 0.8, h: 5, z: 10, c: '#fff', top: '#fffefb', left: '#f4e8ea', right: '#eadde2' });
-      const puff = P(x + 0.26, y + 0.56, 16);
-      C.save(); C.translate(puff[0], puff[1]);
-      ell(0, 0, 7, 3.6, '#fff', 'rgba(80,50,70,.35)', 0.8);
-      ell(-2, -1, 3, 1.4, 'rgba(255,255,255,.9)');
-      C.restore();
-      // folded quilt at the foot, for the empty bed
-      box({ x: x + 1.15, y: y + 0.18, w: 0.46, d: 0.76, h: 4, z: 10, c: fold, top: shade(fold, 1.12), left: shade(fold, 0.8), right: shade(fold, 0.68) });
-    }
-    futon(-8.72, 0.62, '#3a2a58', '#2a2044');
-    futon(-8.72, 3.58, '#d7f1ff', '#b9e4ff');
-    // cat / snow marks on the folded quilts
+    futon(-9.45, 0.08, '#ffb7d4', '#fff');
+    futon(-9.45, 3.38, '#b9e6ff', '#fff');
+    box({ x: -7.58, y: 4.35, w: 0.16, d: 0.16, h: 14, c: '#6a4a32' });
+    box({ x: -7.7, y: 4.22, w: 0.4, d: 0.4, h: 5, z: 14, c: '#ffe6b0', top: '#fff4d2' });
+    W.restLamp = P(-7.48, 4.42, 20);
     (function () {
-      const a = P(-8.72 + 1.38, 0.62 + 0.56, 15);
-      C.save(); C.translate(a[0], a[1]);
-      circ(0, 0, 2.2, '#c9a6ff');
-      C.fillStyle = '#c9a6ff';
-      C.beginPath(); C.moveTo(-1.6, -1); C.lineTo(-2.6, -3); C.lineTo(-0.4, -1.3); C.fill();
-      C.beginPath(); C.moveTo(1.6, -1); C.lineTo(2.6, -3); C.lineTo(0.4, -1.3); C.fill();
-      C.restore();
-      const b = P(-8.72 + 1.38, 3.58 + 0.56, 15);
-      C.save(); C.translate(b[0], b[1]);
-      C.strokeStyle = '#fff'; C.lineWidth = 1;
-      C.beginPath();
-      C.moveTo(0, -2.4); C.lineTo(0, 2.4); C.moveTo(-2.2, 0); C.lineTo(2.2, 0);
-      C.moveTo(-1.4, -1.4); C.lineTo(1.4, 1.4); C.moveTo(1.4, -1.4); C.lineTo(-1.4, 1.4);
-      C.stroke();
+      const p = P(-9.35, 2.25, 5);
+      C.save(); C.translate(p[0], p[1]);
+      ell(0, 2, 7, 2.6, 'rgba(0,0,0,.22)');
+      ell(0, -4, 6, 5, '#ff8fb8', '#5a3050', 1);
+      ell(-4.5, -8, 2.6, 2.8, '#ff8fb8', '#5a3050', 1);
+      ell(4.5, -8, 2.6, 2.8, '#ff8fb8', '#5a3050', 1);
+      ell(-1.8, -4.5, 0.9, 1, '#2a1830');
+      ell(1.8, -4.5, 0.9, 1, '#2a1830');
       C.restore();
     })();
-
-    // bedside table, lamp, charging phone — just off Kuro's futon
-    box({ x: -6.78, y: 0.78, w: 0.55, d: 0.5, h: 10, c: wood, top: '#c48a58', left: woodD, right: '#5a3824' });
-    const lamp = P(-6.5, 1.02, 18);
-    C.save(); C.translate(lamp[0], lamp[1]);
-    R.rr(-3.2, -7, 6.4, 7, 2, '#ffe7b8', '#a87830', 0.9);
-    line([0, 0], [0, 3], '#6a4a28', 1.2);
-    C.restore();
-    W.restLamp = P(-6.5, 1.02, 16);
-    W.restLampFloor = [-6.5, 1.15];
-    // warm pool baked in so daytime still feels lit
-    const pool = P(-6.5, 1.2, 1);
-    C.save(); C.translate(pool[0], pool[1]); C.scale(1, 0.5);
-    const g = C.createRadialGradient(0, 0, 2, 0, 0, 28);
-    g.addColorStop(0, 'rgba(255,214,150,.55)'); g.addColorStop(1, 'rgba(255,214,150,0)');
-    C.fillStyle = g; C.beginPath(); C.arc(0, 0, 28, 0, 7); C.fill();
-    C.restore();
-    // phone
-    const ph = P(-6.42, 1.42, 12);
-    C.save(); C.translate(ph[0], ph[1]);
-    R.rr(-2.2, -4, 4.4, 7, 1, '#102018', '#0c1a14', 0.7);
-    R.rr(-1.5, -3.2, 3, 4.2, 0.6, '#7dffb0');
-    C.restore();
-    W.restPhone = ph;
-
-    // bookshelf with manga, in the gap beside the rug
-    box({ x: -6.72, y: 2.25, w: 0.42, d: 0.95, h: 26, c: woodD, top: wood, left: '#5a3420', right: '#4a2c18' });
-    const spines = ['#e24b6a', '#3d6ea8', '#f0c040', '#7a45d6', '#2f9a5a', '#ff8fb8', '#f7f4ea'];
-    spines.forEach((c, i) => {
-      const shelf = i < 4 ? 4 : 15;
-      const idx = i < 4 ? i : i - 4;
-      box({ x: -6.68, y: 2.32 + idx * 0.2, w: 0.34, d: 0.16, h: 9, z: shelf, c, top: shade(c, 1.18), left: shade(c, 0.75), right: shade(c, 0.6), noHi: true });
-    });
-
-    // plant on the floor between the beds, against the left wall
-    box({ x: -8.62, y: 2.35, w: 0.28, d: 0.28, h: 6, c: '#c46a4a', top: '#e08a64' });
-    const plant = P(-8.48, 2.5, 12);
-    C.save(); C.translate(plant[0], plant[1]);
-    ell(0, -6, 5, 4, '#3cb06a', 'rgba(10,50,30,.45)', 0.8);
-    ell(-4, -3, 3.2, 2.6, '#2f9a5a', 'rgba(10,50,30,.45)', 0.8);
-    ell(4, -2, 3, 2.4, '#46c279', 'rgba(10,50,30,.45)', 0.8);
-    C.restore();
-
-    function slippers(x, y, col) {
-      const p = P(x, y, 1.5);
-      C.save(); C.translate(p[0], p[1]);
-      ell(-2.4, 0, 3.3, 1.8, col, 'rgba(40,20,40,.45)', 0.7);
-      ell(2.2, 0.8, 3.3, 1.8, shade(col, 0.88), 'rgba(40,20,40,.45)', 0.7);
-      C.restore();
-    }
-    slippers(-6.95, 1.55, '#ffb7d4');
-    slippers(-6.95, 4.35, '#c5e6ff');
-
-    // floor plush (the one Yuki is not hugging)
-    (function () {
-      const p = P(-7.9, 2.55, 4);
-      C.save(); C.translate(p[0], p[1]);
-      ell(0, 1, 5, 2.2, 'rgba(0,0,0,.2)');
-      ell(0, -2, 4.5, 3.6, '#ffd6ea', '#5a3050', 0.8);
-      ell(-2.6, -5, 1.6, 1.8, '#ffd6ea', '#5a3050', 0.7);
-      ell(2.6, -5, 1.6, 1.8, '#ffd6ea', '#5a3050', 0.7);
-      circ(-1.2, -2.2, 0.6, '#2a1830'); circ(1.3, -2.2, 0.6, '#2a1830');
-      C.restore();
-    })();
-
     const pts = [];
-    [[rx0, ry0], [rx1, ry0], [rx1, ry1], [rx0, ry1]].forEach((q) => { pts.push(P(q[0], q[1], 0)); pts.push(P(q[0], q[1], 90)); });
+    [[rx0, ry0], [rx1, ry0], [rx1, ry1], [rx0, ry1]].forEach((q) => { pts.push(P(q[0], q[1], 0)); pts.push(P(q[0], q[1], 120)); });
     W.restPoly = convexHull(pts);
-
     W.outsideDyns.push((t, env) => {
+      if (!env.rain && !env.asleep) return;
       const w = W.restWindow;
       if (!w) return;
-      if (!env.asleep && !env.rain) {
-        planeY(w.x, w.y, 0, () => {
-          const px = w.w * 32;
-          rect(4, -w.z1 + 2, px - 8, w.z1 - w.z0 - 4, 'rgba(186,220,255,.78)');
-          circ(px * 0.62, -w.z1 + 9, 3.1, 'rgba(255,246,210,.95)');
-        });
-        return;
-      }
-      const showRain = env.rain || env.asleep;
-      if (!showRain) return;
       const C2 = R.ctx;
       C2.save();
-      C2.strokeStyle = 'rgba(210,230,255,.7)';
+      C2.strokeStyle = 'rgba(210,225,255,.55)';
       C2.lineWidth = 1;
       C2.beginPath();
-      for (let i = 0; i < 9; i++) {
-        const a = P(w.x + 0.08 + ((i * 0.15) % (w.w - 0.16)), w.y, w.z0 + 2 + ((t * 22 + i * 5) % (w.z1 - w.z0 - 4)));
+      for (let i = 0; i < 10; i++) {
+        const a = P(w.x + ((i * 0.23) % 2.4), w.y, w.z0 + ((t * 28 + i * 7) % (w.z1 - w.z0)));
         C2.moveTo(a[0], a[1]);
-        C2.lineTo(a[0] - 1.5, a[1] + 6);
+        C2.lineTo(a[0] - 2, a[1] + 7);
       }
       C2.stroke();
-      // droplets clinging to the glass
-      C2.fillStyle = 'rgba(230,240,255,.75)';
-      for (let i = 0; i < 5; i++) {
-        const a = P(w.x + 0.2 + (i * 0.22) % (w.w - 0.35), w.y, w.z0 + 4 + ((i * 3.7) % (w.z1 - w.z0 - 8)));
-        C2.beginPath(); C2.ellipse(a[0], a[1], 1.1, 1.6, 0, 0, 7); C2.fill();
-      }
       C2.restore();
     });
   }
@@ -986,22 +821,16 @@
       ctx.closePath();
       ctx.clip();
       ctx.globalCompositeOperation = 'multiply';
-      ctx.globalAlpha = 0.42;
-      ctx.fillStyle = '#24305c';
+      ctx.globalAlpha = 0.34;
+      ctx.fillStyle = '#2c2858';
       ctx.fillRect(0, 0, G.W, G.H);
       ctx.restore();
-      ctx.save();
-      ctx.globalCompositeOperation = 'lighter';
-      const flick = 0.82 + 0.18 * Math.sin(env.t * 6.5) * Math.sin(env.t * 1.7);
-      if (W.restLamp) R.glow(W.restLamp[0], W.restLamp[1], 62, '#ffd7a8', 0.55 * flick);
-      if (W.restLampFloor) R.floorGlow(W.restLampFloor[0], W.restLampFloor[1], 2, 2.1, '#ffc98a', 0.42 * flick);
-      if (W.restLantern) R.glow(W.restLantern[0], W.restLantern[1], 28, '#ffb15a', 0.36 * flick);
-      (W.restFairy || []).forEach((p, i) => {
-        const tw = 0.45 + 0.55 * (0.5 + 0.5 * Math.sin(env.t * 3 + i));
-        R.glow(p[0], p[1], 10, '#ffe6a8', 0.22 * tw);
-      });
-      if (W.restPhone) R.glow(W.restPhone[0], W.restPhone[1], 12, '#7dffb0', 0.18 + 0.12 * (0.5 + 0.5 * Math.sin(env.t * 4)));
-      ctx.restore();
+      if (W.restLamp) {
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        R.glow(W.restLamp[0], W.restLamp[1], 56, '#ffd7a8', 0.45);
+        ctx.restore();
+      }
     }
     const tn = env.tint;
     if (tn && tn[3] > 0.004) {
