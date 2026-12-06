@@ -123,6 +123,8 @@
       planeY(x, y + d, z + 3, () => {
         const C = R.ctx;
         rect(1.5, -gh - 1, gw - 3, gh, '#0b0d1c');
+        C.save();
+        C.beginPath(); C.rect(1.5, -gh - 1, gw - 3, gh); C.clip();
         const fans = Math.max(1, Math.floor(gh / 17));
         for (let i = 0; i < fans; i++) {
           const cx = gw * 0.3, cy = -gh + 7 + i * 16.5 + 2, r = Math.min(7, gw * 0.18);
@@ -141,6 +143,7 @@
         }
         const g = C.createLinearGradient(0, -gh, gw, 0); g.addColorStop(0, 'rgba(255,255,255,.14)'); g.addColorStop(0.5, 'rgba(255,255,255,0)');
         C.fillStyle = g; C.fillRect(1.5, -gh - 1, gw - 3, gh);
+        C.restore();
       });
     });
     const p = P(x + w / 2, y + d, z + h / 2);

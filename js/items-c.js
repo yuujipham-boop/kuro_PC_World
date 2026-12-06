@@ -37,6 +37,8 @@
       dyn((t) => {
         const L = levels(), on = playing(), C = R.ctx;
         planeY(x + 0.06, fy, 34.8, () => {
+          C.save();
+          C.beginPath(); C.rect(0.8, -15.2, 21.4, 14.4); C.clip();
           const n = 7, bw = 2.2;
           for (let i = 0; i < n; i++) {
             const v = on && L ? L[i % L.length] : 0.08 + 0.05 * Math.sin(t * 2 + i);
@@ -44,6 +46,7 @@
             const col = ['#ff4da6', '#ff7ac6', '#b26bff', '#3de8ff', '#7dffb0', '#ffd36b', '#ff8a5c'][i];
             rect(1.4 + i * 3.1, -0.8 - hh, bw, hh, on ? col : 'rgba(180,170,230,.5)');
           }
+          C.restore();
         });
         if (on) {
           for (let i = 0; i < 3; i++) {
@@ -75,7 +78,12 @@
       box({ x: x + 0.02, y: y + 0.2, w: 1.66, d: 0.12, h: 35, z: 27, c: '#1c1e36' });
       const sw = (1.66 - 0.14) * TW, sh = 29;
       dyn((t) => planeY(x + 0.09, y + 0.32, 29.6, () => {
-        const C = R.ctx; C.save(); C.translate(0, -sh); window.KuroSlides.draw(C, sw, sh, t); C.restore();
+        const C = R.ctx;
+        C.save();
+        C.beginPath(); C.rect(0, -sh, sw, sh); C.clip();
+        C.translate(0, -sh);
+        window.KuroSlides.draw(C, sw, sh, t);
+        C.restore();
       }));
       // kuro-pc badge on the stand
       planeY(x + 0.58, y + 0.5, 2.6, () => rect(0, -2, 17, 2, '#ff4da6'));

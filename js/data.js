@@ -104,6 +104,8 @@
   SL.draw = function (C, w, h, t) {
     const cur = SL.current(t);
     C.save();
+    /* Slide motion is wider than the panel. Keep both frames inside the screen. */
+    C.beginPath(); C.rect(0, 0, w, h); C.clip();
     if (cur.k > 0) { drawOne(C, w, h, cur.i, t, -w * cur.k); drawOne(C, w, h, cur.next, t, w * (1 - cur.k)); }
     else drawOne(C, w, h, cur.i, t, 0);
     const n = SLIDES.length;

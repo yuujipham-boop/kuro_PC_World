@@ -503,6 +503,11 @@
     W.items.forEach((it) => {
       if (it.id && it.id.indexOf('standee') >= 0) blocks.push(screenBox(it.minx, it.miny, it.maxx, it.maxy, 0, 8, 92));
       if (it.id && it.id.indexOf('holo') >= 0) blocks.push(screenBox(it.minx, it.miny, it.maxx, it.maxy, 0, it.h || 90, 20));
+      if (it.id === 'tv-stand') {
+        const tv = screenBox(7.29, 6.82, 8.81, 6.82, 29.6, 58.6, 8);
+        tv.tv = true;
+        blocks.push(tv);
+      }
     });
     const lfs = Math.max(9, Math.min(15, 11 / scale));
     cx.save();
@@ -560,6 +565,48 @@
         if (best) { o.left = best.left; o.bottom = best.bottom; }
       });
     }
+    items.forEach((o) => {
+      const tv = blocks.find((b) => b.tv);
+      if (!tv || !overlaps(brect(o), tv)) return;
+      const gap = 8;
+      const bw = o.ch.bw, bh = o.ch.bh;
+      const clamp = (left, bottom) => ({
+        left: Math.max(bw / 2 + 4, Math.min(cw - bw / 2 - 4, left)),
+        bottom: Math.max(bh + 4, Math.min(chh - 4, bottom))
+      });
+      const trialOf = (left, bottom) => ({ left: left - bw / 2, right: left + bw / 2, top: bottom - bh, bottom });
+      const clear = (left, bottom) => {
+        const p = clamp(left, bottom);
+        const trial = trialOf(p.left, p.bottom);
+        if (overlaps(trial, tv)) return null;
+        if (blocks.some((b) => !b.tv && overlaps(trial, b))) return null;
+        if (items.some((q) => q !== o && overlaps(trial, brect(q)))) return null;
+        const onSomeone = order.some((key) => {
+          const ch = chars[key], cr = charRect(ch);
+          if (!cr || !overlaps(trial, cr)) return false;
+          const staff = ch.key === 'kuro' || ch.key === 'yuki';
+          const col = (ch === o.ch || staff) ? 140 : 70;
+          const slack = (ch === o.ch || staff) ? 64 : 36;
+          const same = Math.abs((trial.left + trial.right) / 2 - (cr.left + cr.right) / 2) < col;
+          if (same && trial.bottom <= cr.top + slack) return false;
+          return true;
+        });
+        if (onSomeone) return null;
+        return p;
+      };
+      const xs = [tv.left - gap - bw / 2, tv.right + gap + bw / 2, o.ax];
+      const opts = [];
+      xs.forEach((x) => {
+        for (let dy = -80; dy <= 160; dy += 8) {
+          const spot = clear(x, o.bottom + dy);
+          if (spot) opts.push(spot);
+        }
+      });
+      if (!opts.length) return;
+      opts.sort((a, b) => ((a.left - o.ax) ** 2 + (a.bottom - o.bottom) ** 2) - ((b.left - o.ax) ** 2 + (b.bottom - o.bottom) ** 2));
+      o.left = opts[0].left;
+      o.bottom = opts[0].bottom;
+    });
     items.forEach((o) => {
       const bottom = Math.max(o.ch.bh + 4, Math.min(chh - 4, o.bottom));
       o.ch.bubble.style.transform = 'translate(' + (o.left - o.ch.bw / 2).toFixed(1) + 'px,' + (bottom - o.ch.bh).toFixed(1) + 'px)';

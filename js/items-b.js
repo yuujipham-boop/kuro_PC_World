@@ -160,10 +160,13 @@
         C.strokeStyle = '#ff4d6a'; C.beginPath(); C.moveTo(w2 * 0.5, -9); C.bezierCurveTo(w2 * 0.2, -14, w2 * 0.3, -20, w2 * 0.46, -24); C.stroke();
       });
       dyn((t) => planeX(cy + 0.95, cx + 0.85, mz + 2, () => {
-        const w2 = 0.95 * TW, C = R.ctx, fx = w2 * 0.15 + w2 * 0.14, fy = -34 + 6 + w2 * 0.14;
-        C.save(); C.translate(fx, fy); C.rotate(t * 12); C.fillStyle = '#3a4258';
+        const w2 = 0.95 * TW, h2 = 34, C = R.ctx, fx = w2 * 0.15 + w2 * 0.14, fy = -34 + 6 + w2 * 0.14;
+        C.save();
+        C.beginPath(); C.rect(0, -h2, w2, h2); C.clip();
+        C.translate(fx, fy); C.rotate(t * 12); C.fillStyle = '#3a4258';
         for (let b = 0; b < 6; b++) { C.rotate(1.0472); C.beginPath(); C.ellipse(3.4, 0, 3.4, 1.4, 0, 0, 7); C.fill(); }
-        circ(0, 0, 1.3, '#111'); C.restore();
+        circ(0, 0, 1.3, '#111');
+        C.restore();
       }));
       // leaning side panel
       box({ x: cx + 0.95, y: cy + 0.2, w: 0.06, d: 0.75, h: 28, z: mz, c: '#c3c9d8' });

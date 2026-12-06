@@ -85,6 +85,7 @@
         if (it.id && it.id.includes('holo')) {
           add(it.id, 'holo', it.minx, it.miny, it.maxx, it.maxy, 0, it.h || 90, 20);
         }
+        if (it.id === 'tv-stand') add('tv-screen', 'screen', 7.29, 6.82, 8.81, 6.82, 29.6, 58.6, 8);
       });
 
       const chars = window.__kuro && window.__kuro.chars;
@@ -111,7 +112,7 @@
     },
 
     findOverlaps(rects, pad) {
-      const watch = new Set(['zone-label', 'bubble', 'standee', 'sign', 'poster', 'holo', 'character']);
+      const watch = new Set(['zone-label', 'bubble', 'standee', 'sign', 'poster', 'holo', 'character', 'screen']);
       const hits = [];
       const a = rects.map((r) => inflate(r, pad || 2));
       const care = (A, B) => {
@@ -119,6 +120,7 @@
         return pair === 'poster+sign' || pair === 'holo+standee' || pair === 'bubble+zone-label'
           || pair === 'bubble+standee' || pair === 'bubble+holo' || pair === 'bubble+bubble'
           || pair === 'bubble+sign' || pair === 'bubble+character' || pair === 'character+character'
+          || pair === 'bubble+screen'
           || pair === 'sign+zone-label' || pair === 'standee+zone-label' || pair === 'sign+standee'
           || pair === 'holo+zone-label' || pair === 'poster+poster';
       };
