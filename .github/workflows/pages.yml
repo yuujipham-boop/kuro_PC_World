@@ -1,4 +1,4 @@
-# Pages deploy (concurrency queue; retrigger after a transient deploy-pages failure)
+# Pages deploy (concurrency queue; retrigger after a transient deploy-pages failure on f57706a)
 name: Deploy GitHub Pages
 
 on:
