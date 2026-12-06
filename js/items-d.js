@@ -147,15 +147,16 @@
   /* ----- stock: crates of parts on the parts-case ----- */
   onItem('parts-case', (t) => {
     const z = 44;
+    const bx = 5.55, by = 1.15;
     if (has('stock1')) {
-      box({ x: 15.35, y: 0.4, w: 0.75, d: 0.5, h: 10, z, c: '#c7945d', top: '#e2b27a' });
-      box({ x: 16.3, y: 0.5, w: 0.6, d: 0.45, h: 8, z, c: '#6a45b8', top: '#8a65d8' });
-      const p = pt(15.7, 0.9, z + 10);
+      box({ x: bx + 0.1, y: by + 0.28, w: 0.32, d: 0.38, h: 10, z, c: '#c7945d', top: '#e2b27a' });
+      box({ x: bx + 0.44, y: by + 0.52, w: 0.28, d: 0.35, h: 8, z, c: '#6a45b8', top: '#8a65d8' });
+      const p = pt(bx + 0.28, by + 0.48, z + 10);
       text('GPU', p[0], p[1] - 1, 5, '#fff', { weight: 900 });
     }
     if (has('stock2')) {
-      box({ x: 16.95, y: 0.45, w: 0.65, d: 0.5, h: 16, z, c: '#1c1e36', top: '#3d4260' });
-      const p = pt(17.28, 0.97, z + 9);
+      box({ x: bx + 0.12, y: by + 2.05, w: 0.3, d: 0.38, h: 16, z, c: '#1c1e36', top: '#3d4260' });
+      const p = pt(bx + 0.52, by + 2.35, z + 9);
       R.ctx.globalAlpha = 0.6 + 0.4 * Math.sin(t * 2.5);
       rect(p[0] - 7, p[1] - 5, 14, 2, '#3de8ff'); rect(p[0] - 7, p[1] - 1, 14, 2, '#ff4da6');
       R.ctx.globalAlpha = 1;

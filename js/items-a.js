@@ -212,10 +212,10 @@
 
   /* ---------- SALES : gaming chairs ---------- */
   W.add({
-    id: 'gaming-chairs', minx: 9.05, miny: 5.35, maxx: 10.75, maxy: 6.05, h: 70, solid: true,
+    id: 'gaming-chairs', minx: 14.35, miny: 4.62, maxx: 15.95, maxy: 5.28, h: 70, solid: true,
     draw() {
       [['#ff4da6', '#16131f'], ['#3de8ff', '#16131f']].forEach((c, i) => {
-        const x = 9.1 + i * 0.82, y = 5.4;
+        const x = 14.4 + i * 0.82, y = 4.68;
         const b = P(x + 0.45, y + 0.45, 0);
         ell(b[0], b[1] + 1, 15, 7, 'rgba(0,0,0,.3)');
         box({ x: x + 0.35, y: y + 0.35, w: 0.2, d: 0.2, h: 12, c: '#3a3d58' });
@@ -225,7 +225,7 @@
         box({ x: x + 0.08, y: y + 0.28, w: 0.1, d: 0.34, h: 12, z: 50, c: c[0] });
         box({ x: x + 0.05, y: y + 0.82, w: 0.8, d: 0.06, h: 3, z: 12, c: c[0] });
       });
-      priceTag(6.2, 6.2, 0, 'GHẾ GAMING', '#ff4da6');
+      priceTag(15.0, 5.05, 0, 'GHẾ GAMING', '#ff4da6');
     }
   });
 
@@ -315,7 +315,7 @@
   W.add({
     id: 'holo-mascot', minx: 11.85, miny: 2.05, maxx: 12.45, maxy: 2.62, h: 88, solid: false,
     draw() {
-      const p = P(13.55, 2.32, 0);
+      const p = P(12.15, 2.335, 0);
       R.ctx.save(); R.ctx.translate(p[0], p[1]);
       rect(-22, -2, 44, 3, '#2a3048', '#3de8ff', 0.6);
       ell(0, -32, 16, 20, 'rgba(61,232,255,.12)');
@@ -326,16 +326,16 @@
       R.ctx.restore();
     },
     dyns: [(t) => {
-      const p = P(13.55, 2.32, 56 + Math.sin(t * 2.2) * 4);
+      const p = P(12.15, 2.335, 56 + Math.sin(t * 2.2) * 4);
       R.ctx.save(); R.ctx.translate(p[0], p[1]); R.ctx.globalAlpha = 0.55 + 0.25 * Math.sin(t * 3);
       ell(0, 0, 20, 26, 'rgba(61,232,255,.18)'); R.ctx.restore();
     }]
   });
 
   W.add({
-    id: 'standee', minx: 8.9, miny: 5.5, maxx: 9.5, maxy: 6.0, h: 100, solid: true,
+    id: 'standee', minx: 8.05, miny: 1.35, maxx: 8.65, maxy: 1.85, h: 100, solid: true,
     draw() {
-      const p = P(9.2, 5.8, 0);
+      const p = P(8.35, 1.6, 0);
       R.ctx.save(); R.ctx.translate(p[0], p[1]);
       ell(0, 1, 14, 6, 'rgba(0,0,0,.3)');
       rr(-18, -92, 36, 90, 6, '#fff7e8', R.OUT, 1.4);
