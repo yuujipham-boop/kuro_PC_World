@@ -150,7 +150,151 @@
     }
     ctx.restore();
   };
+  /* Curled side-sleep on the futon. along = toward the feet (+x), across = +y, in screen pixels. */
+  Actor.prototype.drawSleep = function (ctx) {
+    const t = this.phase;
+    const breath = Math.sin(t * 1.15);
+    const kuro = this.key === 'kuro';
+    const Ux = 0.894427, Uy = 0.447214;
+    const Vx = -0.894427, Vy = 0.447214;
+    const at = (along, across) => [Ux * along + Vx * across, Uy * along + Vy * across];
+    const base = P(this.x, this.y, 9);
+    this.px = base;
+    this.frameName = 'sleepy';
+    const skin = kuro ? '#ffe0cf' : '#ffeee3';
+    const hair = kuro ? '#161222' : '#e7edf8';
+    const hair2 = kuro ? '#7a45d6' : '#c5d4ee';
+    const ink = 'rgba(18,8,36,.8)';
+    const quilt = kuro ? '#2a2044' : '#e7f6ff';
+    const quilt2 = kuro ? '#5b4588' : '#9fd4f5';
+    ctx.save();
+    ctx.translate(base[0], base[1]);
+    ctx.scale(1.2, 1.2);
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+    ctx.save();
+    ctx.translate(1, 3); ctx.scale(1, 0.42);
+    ctx.fillStyle = 'rgba(20,8,40,.32)';
+    ctx.beginPath(); ctx.ellipse(0, 0, 24, 16, 0.35, 0, 7); ctx.fill();
+    ctx.restore();
+    const poly = (pts, fill, stroke, lw) => {
+      ctx.beginPath();
+      pts.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])));
+      ctx.closePath();
+      if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+      if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw || 1.15; ctx.stroke(); }
+    };
+    const headA = -16, headC = kuro ? 1.5 : -1;
+    for (let i = -2; i <= 2; i++) {
+      const s = at(headA - 5 - Math.abs(i), headC + i * 3.1);
+      ctx.fillStyle = Math.abs(i) === 2 ? hair2 : hair;
+      ctx.beginPath();
+      ctx.ellipse(s[0], s[1], 6.5, 2.8, Math.atan2(Uy, Ux), 0, 7);
+      ctx.fill();
+    }
+    poly([at(-8, -3), at(-1, -5), at(1, 2), at(-7, 2)], kuro ? '#1b1826' : '#f7fbff', ink, 1);
+    if (kuro) {
+      ctx.strokeStyle = skin; ctx.lineWidth = 3.1;
+      ctx.beginPath();
+      const a0 = at(-5, 1), a1 = at(-13, 3.5);
+      ctx.moveTo(a0[0], a0[1]);
+      ctx.quadraticCurveTo(at(-9, 6)[0], at(-9, 6)[1], a1[0], a1[1]);
+      ctx.stroke();
+      ctx.strokeStyle = ink; ctx.lineWidth = 1; ctx.stroke();
+      const hand = at(-13.5, 3.8);
+      ctx.fillStyle = skin;
+      ctx.beginPath(); ctx.arc(hand[0], hand[1], 2.3, 0, 7); ctx.fill(); ctx.stroke();
+    } else {
+      const pl = at(0, 6.5);
+      ctx.fillStyle = '#fff'; ctx.strokeStyle = ink; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.ellipse(pl[0], pl[1], 5.2, 4, 0.45, 0, 7); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#d7f0ff';
+      [[-3, -2.8], [3, -2.2]].forEach((e) => {
+        ctx.beginPath(); ctx.ellipse(pl[0] + e[0], pl[1] + e[1], 1.7, 2.2, 0, 0, 7); ctx.fill(); ctx.stroke();
+      });
+      ctx.fillStyle = '#16365c';
+      ctx.beginPath(); ctx.arc(pl[0] - 1.3, pl[1], 0.65, 0, 7); ctx.arc(pl[0] + 1.5, pl[1], 0.65, 0, 7); ctx.fill();
+      ctx.strokeStyle = '#7cc8ff'; ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(pl[0], pl[1] - 2.6); ctx.lineTo(pl[0], pl[1] + 1.8);
+      ctx.moveTo(pl[0] - 2, pl[1] - 0.6); ctx.lineTo(pl[0] + 2, pl[1] + 0.8);
+      ctx.stroke();
+      ctx.strokeStyle = skin; ctx.lineWidth = 3;
+      ctx.beginPath();
+      const a0 = at(-6, 0.5), a1 = at(3, 7);
+      ctx.moveTo(a0[0], a0[1]);
+      ctx.quadraticCurveTo(at(-1, 7)[0], at(-1, 7)[1], a1[0], a1[1]);
+      ctx.stroke();
+      ctx.strokeStyle = ink; ctx.lineWidth = 1; ctx.stroke();
+    }
+    ctx.save();
+    ctx.translate(0, -1.2 - breath * 1.6);
+    const widen = 1 + breath * 0.045;
+    const q = (al, ac) => at(al, ac * widen);
+    poly([q(-4, -6.5), q(6, -8), q(16, -3), q(18, 3), q(10, 8.5), q(0, 7.5), q(-6, 2.5)], quilt, ink, 1.15);
+    ctx.strokeStyle = quilt2; ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    const s0 = q(1, -5.5), s1 = q(8, 6);
+    ctx.moveTo(s0[0], s0[1]); ctx.quadraticCurveTo(q(10, 0)[0], q(10, 0)[1], s1[0], s1[1]); ctx.stroke();
+    const m = q(9, 0.5);
+    if (kuro) {
+      ctx.fillStyle = '#c9a6ff';
+      ctx.beginPath(); ctx.ellipse(m[0], m[1], 3, 2.2, 0.4, 0, 7); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(m[0] - 2, m[1] - 0.8); ctx.lineTo(m[0] - 3.1, m[1] - 3); ctx.lineTo(m[0] - 0.5, m[1] - 1.4); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(m[0] + 2, m[1] - 0.8); ctx.lineTo(m[0] + 3.1, m[1] - 3); ctx.lineTo(m[0] + 0.5, m[1] - 1.4); ctx.fill();
+    } else {
+      ctx.strokeStyle = '#7cc8ff'; ctx.lineWidth = 1.05;
+      ctx.beginPath();
+      ctx.moveTo(m[0], m[1] - 3); ctx.lineTo(m[0], m[1] + 3);
+      ctx.moveTo(m[0] - 2.6, m[1]); ctx.lineTo(m[0] + 2.6, m[1]);
+      ctx.moveTo(m[0] - 1.8, m[1] - 1.8); ctx.lineTo(m[0] + 1.8, m[1] + 1.8);
+      ctx.moveTo(m[0] + 1.8, m[1] - 1.8); ctx.lineTo(m[0] - 1.8, m[1] + 1.8);
+      ctx.stroke();
+    }
+    ctx.restore();
+    if (kuro) {
+      ctx.strokeStyle = '#161222'; ctx.lineWidth = 3.2;
+      ctx.beginPath();
+      const t0 = at(13, 6), t1 = at(18, 9), tip = at(16, 3);
+      ctx.moveTo(t0[0], t0[1]);
+      ctx.quadraticCurveTo(t1[0], t1[1], tip[0], tip[1] - 9);
+      ctx.stroke();
+      ctx.fillStyle = '#7a45d6';
+      ctx.beginPath(); ctx.arc(tip[0], tip[1] - 9, 2.2, 0, 7); ctx.fill();
+    }
+    const H = at(headA, headC);
+    ctx.save();
+    ctx.translate(H[0], H[1] - 1);
+    ctx.fillStyle = hair; ctx.strokeStyle = ink; ctx.lineWidth = 1.15;
+    ctx.beginPath(); ctx.ellipse(-1, 1, 9.2, 7.4, -0.35, 0, 7); ctx.fill(); ctx.stroke();
+    if (kuro) {
+      ctx.fillStyle = hair2;
+      ctx.beginPath(); ctx.ellipse(5.5, 2.5, 3.6, 2.6, 0.5, 0, 7); ctx.fill();
+      ctx.fillStyle = hair;
+      ctx.beginPath(); ctx.moveTo(-4.5, -3); ctx.lineTo(-6.5, -11); ctx.lineTo(-0.5, -4); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(2, -5); ctx.lineTo(4, -12); ctx.lineTo(7, -4); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#ff8fb8';
+      ctx.beginPath(); ctx.moveTo(-4, -4); ctx.lineTo(-5.4, -9); ctx.lineTo(-1.2, -4.2); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(3, -5); ctx.lineTo(4.2, -10); ctx.lineTo(6.2, -4.4); ctx.fill();
+    }
+    ctx.fillStyle = skin;
+    ctx.beginPath(); ctx.ellipse(0.4, 1.4, 6.4, 5.5, -0.25, 0, 7); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = '#3a2a38'; ctx.lineWidth = 1.1;
+    ctx.beginPath();
+    ctx.moveTo(-3, 0.5); ctx.quadraticCurveTo(-1.4, 1.9, 0.1, 0.6);
+    ctx.moveTo(1.5, 0.4); ctx.quadraticCurveTo(3.2, 1.8, 4.6, 0.3);
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(255,140,170,.5)';
+    ctx.beginPath(); ctx.ellipse(-3.2, 2.5, 1.5, 0.85, 0, 0, 7); ctx.ellipse(3.4, 2.3, 1.5, 0.85, 0, 0, 7); ctx.fill();
+    ctx.strokeStyle = '#b07078'; ctx.lineWidth = 0.9;
+    ctx.beginPath(); ctx.moveTo(-0.8, 3.4); ctx.quadraticCurveTo(0.8, 4.3, 2.2, 3.2); ctx.stroke();
+    ctx.restore();
+    ctx.restore();
+    if ((t % 8) < 2.6) this.zzz(ctx, [base[0] + H[0] + 8, base[1] + H[1] - 14], 2, t);
+    this.box = [base[0] + H[0] - 12, base[1] + H[1] - 16, 48, 34];
+  };
   Actor.prototype.draw = function (ctx, env) {
+    if (this.lying) return this.drawSleep(ctx);
     const p = P(this.x, this.y, this.z || 0);
     this.px = p;
     let img = this.v2();
@@ -166,30 +310,6 @@
     const i = IDX[name];
     const sx = (i % V2.cols) * cw, sy = Math.floor(i / V2.cols) * ch;
     const fw = V2.frame[0] * S, fh = V2.frame[1] * S;
-    if (this.lying) {
-      this.shadow(ctx, p, 22);
-      const bob = Math.sin(t * 1.7) * 0.7;
-      const breath = 1 + Math.sin(t * 1.7) * 0.02;
-      const tilt = Math.atan2(-0.894427, 0.447214);
-      const len = fh * 0.5, wid = fw * 0.33;
-      ctx.save();
-      ctx.translate(p[0], p[1] + bob);
-      ctx.rotate(tilt);
-      ctx.scale(breath, 1);
-      ctx.drawImage(img, sx, sy, cw, ch, -wid / 2, -len * 0.5, wid, len);
-      ctx.fillStyle = this.key === 'yuki' ? 'rgba(150, 214, 245, .92)' : 'rgba(255, 176, 208, .92)';
-      ctx.strokeStyle = this.key === 'yuki' ? '#3d6ea8' : '#c45b88';
-      ctx.lineWidth = 1.1;
-      const bx = -wid * 0.55, by = -len * 0.02, bw = wid * 1.1, bh = len * 0.46;
-      ctx.beginPath();
-      if (ctx.roundRect) ctx.roundRect(bx, by, bw, bh, 5); else ctx.rect(bx, by, bw, bh);
-      ctx.fill(); ctx.stroke();
-      ctx.restore();
-      this.box = [p[0] - 34, p[1] - 16, 68, 26];
-      const hx = Math.sin(tilt) * len * 0.62, hy = -Math.cos(tilt) * len * 0.62;
-      this.zzz(ctx, [p[0] + hx, p[1] + hy], 6, t);
-      return;
-    }
     this.shadow(ctx, p, this.walking ? 17 : 19);
     const ax = V2.anchor[0] * S, ay = V2.anchor[1] * S;
     const bt = t - this.bounceAt;
