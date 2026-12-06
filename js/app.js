@@ -941,7 +941,9 @@
   function assertNoUiOverlaps(pad) {
     const rects = collectUiBounds();
     const hits = window.KuroQA.findOverlaps(rects, pad == null ? 2 : pad);
-    return { ok: !hits.length, hits, signBad: [], count: rects.length };
+    const blocked = window.KuroQA.occlusionHits ? window.KuroQA.occlusionHits() : [];
+    const all = hits.concat(blocked);
+    return { ok: !all.length, hits: all, signBad: [], count: rects.length };
   }
   window.__kuro = {
     KG, bake, chars, cat, env, W, buildMs, get data() { return data; }, get fps() { return fps.v; }, get lowFx() { return lowFx; }, get cost() { return frameEma; }, poll, setZoom(v) { zoomOn = v; fit(); }, zoomAt, panBy, resetView, get manual() { return manual; }, get homeS() { return homeS; }, say,

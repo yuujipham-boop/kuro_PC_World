@@ -140,6 +140,100 @@
         if (r.top < stageTop + minMargin) bad.push({ id: r.id, top: r.top, need: stageTop + minMargin });
       });
       return bad;
+    },
+
+    /**
+     * Real quad overlaps: every ceiling beam against every sign, door, and window,
+     * and every solid object against every sign. A thin graze under 2px does not count.
+     * A sign painted on an object's own face is not a cover.
+     */
+    occlusionHits() {
+      const W = window.KuroWorld;
+      const surfaces = W.AUDIT_SURFACES || [];
+      const beams = W.CEILING_BEAMS || [];
+      const slack = 2;
+
+      function sat(a, b) {
+        for (let p = 0; p < 2; p++) {
+          const poly = p === 0 ? a : b;
+          for (let i = 0; i < poly.length; i++) {
+            const j = (i + 1) % poly.length;
+            let nx = poly[j][1] - poly[i][1];
+            let ny = poly[i][0] - poly[j][0];
+            const len = Math.hypot(nx, ny);
+            if (len < 1e-6) continue;
+            nx /= len;
+            ny /= len;
+            let minA = Infinity, maxA = -Infinity, minB = Infinity, maxB = -Infinity;
+            for (let k = 0; k < a.length; k++) {
+              const d = a[k][0] * nx + a[k][1] * ny;
+              if (d < minA) minA = d;
+              if (d > maxA) maxA = d;
+            }
+            for (let k = 0; k < b.length; k++) {
+              const d = b[k][0] * nx + b[k][1] * ny;
+              if (d < minB) minB = d;
+              if (d > maxB) maxB = d;
+            }
+            if (maxA <= minB + slack || maxB <= minA + slack) return false;
+          }
+        }
+        return true;
+      }
+
+      function faces(b) {
+        const x = b.x, y = b.y, w = b.w, d = b.d, h = b.h, z = b.z;
+        const c = (X, Y, Z) => R.P(X, Y, Z);
+        return [
+          [c(x, y + d, z), c(x + w, y + d, z), c(x + w, y + d, z + h), c(x, y + d, z + h)],
+          [c(x + w, y, z), c(x + w, y + d, z), c(x + w, y + d, z + h), c(x + w, y, z + h)],
+          [c(x, y, z + h), c(x + w, y, z + h), c(x + w, y + d, z + h), c(x, y + d, z + h)]
+        ];
+      }
+
+      function quad(s) {
+        if (s.plane === 'x') {
+          const x = s.x == null ? 0.02 : s.x;
+          return [R.P(x, s.a0, s.z0), R.P(x, s.a1, s.z0), R.P(x, s.a1, s.z1), R.P(x, s.a0, s.z1)];
+        }
+        const y = s.y == null ? 0.02 : s.y;
+        return [R.P(s.a0, y, s.z0), R.P(s.a1, y, s.z0), R.P(s.a1, y, s.z1), R.P(s.a0, y, s.z1)];
+      }
+
+      function paintedOn(sign, it) {
+        const z0 = it.z || 0;
+        const z1 = z0 + (it.h || 0);
+        if (sign.z1 < z0 - 1 || sign.z0 > z1 + 1) return false;
+        const lo = Math.min(sign.a0, sign.a1), hi = Math.max(sign.a0, sign.a1);
+        if (sign.plane === 'y') {
+          const y = sign.y == null ? 0 : sign.y;
+          const onFace = Math.abs(y - it.maxy) < 0.4 || Math.abs(y - it.miny) < 0.4;
+          return onFace && hi > it.minx - 0.3 && lo < it.maxx + 0.3;
+        }
+        const onWallSide = it.minx < 0.45;
+        return onWallSide && hi > it.miny - 0.15 && lo < it.maxy + 0.15;
+      }
+
+      const hits = [];
+      const quads = surfaces.map((s) => ({ s, q: quad(s) }));
+      beams.forEach((b) => {
+        const fs = faces(b);
+        quads.forEach(({ s, q }) => {
+          if (fs.some((f) => sat(f, q))) hits.push({ a: b.id, b: s.id, kinds: 'beam+' + s.kind });
+        });
+      });
+      (W.items || []).forEach((it) => {
+        if (!it.h || it.h < 8 || it.minx == null) return;
+        if (typeof it.show === 'function' && !it.show()) return;
+        const box = { x: it.minx, y: it.miny, w: it.maxx - it.minx, d: it.maxy - it.miny, h: it.h, z: it.z || 0 };
+        const fs = faces(box);
+        quads.forEach(({ s, q }) => {
+          if (s.kind !== 'sign') return;
+          if (paintedOn(s, it)) return;
+          if (fs.some((f) => sat(f, q))) hits.push({ a: it.id || 'item', b: s.id, kinds: 'object+sign' });
+        });
+      });
+      return hits;
     }
   };
 })();

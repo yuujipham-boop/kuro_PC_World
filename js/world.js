@@ -50,7 +50,25 @@
     { id: 'sign-laptop', minx: 5.7, miny: 0.85, maxx: 7.4, maxy: 0.98, h: 100, tall: 10 },
     { id: 'sign-pc-rgb', minx: 7.7, miny: 0.88, maxx: 9.5, maxy: 1.0, h: 100, tall: 10 },
     { id: 'sign-kuro-wall', minx: 0.02, miny: 1.6, maxx: 0.22, maxy: 7.2, z0: 120, z1: 176, font: 34, tiles: 5.6 },
-    { id: 'sign-counter', minx: 12.45, miny: 4.42, maxx: 13.9, maxy: 4.52, h: 14, tall: 8 }
+    { id: 'sign-counter', minx: 12.45, miny: 4.42, maxx: 13.9, maxy: 4.52, h: 14, tall: 8 },
+    { id: 'sign-staff-door', minx: 0.02, miny: 4.76, maxx: 0.18, maxy: 6.04, z0: 94, z1: 110 }
+  ];
+  /* Wall quads for the beam/object audit. plane x runs along y; plane y runs along x. */
+  W.AUDIT_SURFACES = [
+    { id: 'sign-kuro-wall', kind: 'sign', plane: 'x', a0: 1.6, a1: 7.2, z0: 118, z1: 174 },
+    { id: 'sign-staff-door', kind: 'sign', plane: 'x', a0: 4.76, a1: 6.04, z0: 94, z1: 110 },
+    { id: 'poster-mv', kind: 'sign', plane: 'x', a0: 8.25, a1: 9.55, z0: 82, z1: 128 },
+    { id: 'poster-yuki', kind: 'sign', plane: 'x', a0: 10.05, a1: 11.35, z0: 82, z1: 128 },
+    { id: 'poster-kuro', kind: 'sign', plane: 'x', a0: 11.85, a1: 13.15, z0: 82, z1: 128 },
+    { id: 'sign-window', kind: 'sign', plane: 'y', y: 0.02, a0: 10.05, a1: 12.15, z0: 116, z1: 148 },
+    { id: 'sign-push', kind: 'sign', plane: 'y', y: 0.02, a0: 12.7, a1: 14.7, z0: 150, z1: 164 },
+    { id: 'sign-laptop', kind: 'sign', plane: 'y', y: 0.95, a0: 5.7, a1: 7.89, z0: 100, z1: 109 },
+    { id: 'sign-pc-rgb', kind: 'sign', plane: 'y', y: 1.0, a0: 7.75, a1: 9.81, z0: 100, z1: 109 },
+    { id: 'sign-counter', kind: 'sign', plane: 'y', y: 4.45, a0: 12.4, a1: 14.15, z0: 4, z1: 20 },
+    { id: 'door-staff', kind: 'door', plane: 'x', a0: 4.55, a1: 6.25, z0: 0, z1: 112 },
+    { id: 'door-front', kind: 'door', plane: 'y', y: 0.02, a0: 12.8, a1: 14.6, z0: 0, z1: 150 },
+    { id: 'win-a', kind: 'window', plane: 'y', y: 0.02, a0: 9.8, a1: 12.4, z0: 50, z1: 150 },
+    { id: 'win-b', kind: 'window', plane: 'y', y: 0.02, a0: 15.0, a1: 17.8, z0: 50, z1: 150 }
   ];
   W.SHOP_POSTERS = [
     { id: 'poster-mv', minx: 0.02, miny: 8.25, maxx: 0.16, maxy: 9.55, z0: 86, z1: 124 },
@@ -356,7 +374,9 @@
       rect(x, -108, w, 108, '#5a3d86');
       rect(x + 5, -100, w - 10, 40, '#6e4fa0', 'rgba(0,0,0,.3)', 1); rect(x + 5, -52, w - 10, 40, '#6e4fa0', 'rgba(0,0,0,.3)', 1);
       circ(x + 6, -50, 2.4, '#ffd36b', '#241a3d', 1);
-      rect(x + 8, -131, w - 16, 12, '#f4ecff', R.OUT, 1); text('NHÂN VIÊN', x + w / 2, -122, 7, '#4a3366');
+      /* On the door, under the neon board. The old plate sat on the slogan, so the beam and the banner hid "NH". */
+      rect(x + 2, -110, w - 4, 16, '#f4ecff', R.OUT, 1);
+      text('NHÂN VIÊN', x + w / 2, -99, 7, '#4a3366');
     });
     // framed art above office bookshelf
     planeX(G.ROWS, 0, 108, () => {
@@ -596,10 +616,20 @@
   const pendants = [];
   function ceiling() {
     const z = WH - 16;
-    [[5.1, 1.35, 'y', 4.25], [7.15, 1.35, 'y', 3.65], [13.15, 1.35, 'y', 3.05]].forEach((b) => box({ x: b[0] - 0.14, y: b[1], w: 0.28, d: b[3], h: 10, z, c: '#4a3a30', top: '#6a5240' }));
-    // both cross beams stay off the hero neon: the front one begins in the aisle, the back one is past the sign
-    box({ x: 3.05, y: 2.86, w: 4.1, d: 0.28, h: 10, z, c: '#4a3a30', top: '#6a5240' });
-    box({ x: 1.15, y: 8.7, w: 4.0, d: 0.28, h: 10, z, c: '#4a3a30', top: '#6a5240' });
+    // Beams stay off every sign, door, and window. The back cross beam used to
+    // start on the left wall and cut the staff door; the right beam used to run
+    // through the storefront window.
+    W.CEILING_BEAMS = [
+      { id: 'beam-y-a', x: 4.96, y: 1.35, w: 0.28, d: 4.25 },
+      { id: 'beam-y-b', x: 6.56, y: 1.35, w: 0.28, d: 3.65 },
+      { id: 'beam-y-c', x: 13.01, y: 4.2, w: 0.28, d: 3.2 },
+      { id: 'beam-x-front', x: 3.05, y: 2.86, w: 4.1, d: 0.28 },
+      { id: 'beam-x-back', x: 4.6, y: 8.7, w: 4.6, d: 0.28 }
+    ];
+    W.CEILING_BEAMS.forEach((b) => {
+      b.h = 10; b.z = z;
+      box({ x: b.x, y: b.y, w: b.w, d: b.d, h: b.h, z: b.z, c: '#4a3a30', top: '#6a5240' });
+    });
     // cross hangers
     pendants.push({ x: 4.9, y: 6.4, col: '#ffb86a', len: 26 }, { x: 8.0, y: 4.0, col: '#ff8fd0', len: 34 }, { x: 11.4, y: 6.2, col: '#7ee8ff', len: 30 }, { x: 4.6, y: 3.0, col: '#ffd98a', len: 30 }, { x: 10.0, y: 9.0, col: '#ff7ab8', len: 36 });
     // hanging plants
