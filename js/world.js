@@ -40,13 +40,13 @@
     studio: { stand: [[2.7, 9.3], [2.7, 11.7]] },
     repair: { stand: [[14.5, 11.05], [17.1, 11.05]] },
     cafe: { stand: [[7.6, 12.35], [13.15, 10.9]], sitBy: { kuro: [7.55, 11.55], yuki: [13.2, 10.15] }, sit: [[7.55, 11.55], [13.2, 10.15]] },
-    rest: { stand: [[-8.5, 0.64], [-8.5, 3.94]], sitBy: { kuro: [-8.5, 0.64], yuki: [-8.5, 3.94] } }
+    rest: { stand: [[-7.45, 4.19], [-7.45, 7.49]], sitBy: { kuro: [-7.45, 4.19], yuki: [-7.45, 7.49] } }
   };
   W.REST_DOOR = [0.42, 5.35];
   W.SPAWN = [13.7, 1.0];
   W.ZONE_LABELS = {
     office: { at: [2.4, 4.6] }, sales: { at: [11.15, 6.15] }, studio: { at: [3.0, 13.2] },
-    repair: { at: [15.6, 13.2] }, cafe: { at: [9.6, 13.4] }, rest: { at: [-7.55, 4.65] }
+    repair: { at: [15.6, 13.2] }, cafe: { at: [9.6, 13.4] }, rest: { at: [-7.65, 6.0] }, store: { at: [-8.25, -2.55] }
   };
   /* Measured plates of the 7eff265 signs. Drawing is unchanged; the overlap test reads these. */
   W.SHOP_SIGNS = [
@@ -521,80 +521,78 @@
     function floorLampPool(env, fl) { R.floorGlow(13.4, -2.2, 0, 3.4, '#ffd98a', (0.12 + 0.45 * env.k) * fl); }
   }
 
-  /* Hallway along the shop's left wall, storeroom at the repair end.
-     The rest room is drawn afterwards and is left as it is. */
+  /* Wing seated on the shop wall: its near edge is the wall top, full length.
+     Storeroom is the sales end, rest room the far end. */
   function backHouse() {
     const C = R.ctx;
-    const hx0 = -7.55, hx1 = -5.42, hy0 = 0.12, hy1 = 13.72;
-    const kx0 = -10.45, kx1 = -7.55, ky0 = 5.15, ky1 = 13.72;
-    const wedge = [[-5.42, 8.55], [-5.42, 13.72], [-0.85, 13.72]];
-    quad(hx0, hy0, hx1, hy1, 0, '#e4d4ee', 'rgba(40,24,60,.28)');
-    quad(kx0, ky0, kx1, ky1, 0, '#c5ced8', 'rgba(30,32,44,.4)');
-    poly(wedge.map((q) => P(q[0], q[1], 0)), '#e4d4ee', 'rgba(40,24,60,.28)', 1);
-    quad(-6.95, 0.4, -6.22, 13.45, 0.25, '#f4e2f6', 'rgba(90,40,110,.22)');
-    quad(-6.78, 0.55, -6.38, 13.3, 0.4, '#e7c4ea', null);
-    // joint with the shop wall, and the front of the wing
-    poly([P(-5.42, 8.55, 0), P(-0.85, 13.72, 0), P(-0.85, 13.72, 8), P(-5.42, 8.55, 8)], '#cbb6e4', R.OUT, 1);
-    faceY(hy1, kx0, -0.85, 0, 28, '#6a5fa6', R.OUT);
-    faceX(kx0, ky0, ky1, 0, 44, '#525c6c', R.OUT);
-    faceY(7.12, kx0, -7.7, 0, 30, '#5e6878', R.OUT);
-    faceX(hx0, 5.7, 7.12, 0, 12, '#6d5cae', R.OUT);
-    faceX(kx1, 7.12, 9.15, 0, 36, '#4e5668', R.OUT);
-    faceX(kx1, 10.58, ky1, 0, 36, '#4e5668', R.OUT);
-    poly([P(kx1, 9.15, 30), P(kx1, 10.58, 30), P(kx1, 10.58, 36), P(kx1, 9.15, 36)], '#6a7384', R.OUT, 1);
-    // door jambs
-    faceX(kx1, 9.02, 9.18, 0, 36, '#3e4654', R.OUT);
-    faceX(kx1, 10.55, 10.72, 0, 36, '#3e4654', R.OUT);
+    const xOut = -8.7, xWall = -6.35, xShop = -5.48;
+    const y0 = -3.5, y1 = 8.45, ySplit = 3.45;
+    quad(xOut, y0, xShop, y1, 0, '#e3d4ee', 'rgba(40,24,60,.25)');
+    quad(xOut, y0, xWall, ySplit, 0, '#c5ced8', 'rgba(30,32,44,.35)');
+    quad(-6.15, y0 + 0.25, -5.65, y1 - 0.2, 0.25, '#f7c4e4', 'rgba(120,40,90,.3)');
+    quad(-6.0, y0 + 0.4, -5.78, y1 - 0.35, 0.4, '#f3a8d4', null);
+    faceY(y0, xOut, xShop, 0, 26, '#6a5fa6', R.OUT);
+    faceY(y1, xWall, xShop, 0, 20, '#7d6cb8', R.OUT);
+    faceX(xOut, y0, ySplit, 0, 32, '#525c6c', R.OUT);
+    function pier(y) { faceX(xWall, y, y + 0.16, 0, 26, '#4e5668', R.OUT); }
+    faceX(xWall, y0, -0.7, 0, 11, '#6d5cae', R.OUT);
+    pier(-0.72); pier(0.85);
+    poly([P(xWall, -0.7, 22), P(xWall, 1.0, 22), P(xWall, 1.0, 26), P(xWall, -0.7, 26)], '#6a7384', R.OUT, 1);
+    faceX(xWall, 1.02, 4.7, 0, 11, '#6d5cae', R.OUT);
+    pier(4.68); pier(6.25);
+    poly([P(xWall, 4.7, 22), P(xWall, 6.4, 22), P(xWall, 6.4, 26), P(xWall, 4.7, 26)], '#6a7384', R.OUT, 1);
+    faceX(xWall, 6.42, y1, 0, 11, '#6458a4', R.OUT);
 
-    function sconce(x, y) {
-      const p = P(x, y, 15);
-      line([p[0], p[1] + 4], [p[0], p[1] - 1], '#6a4a32', 1.6);
-      circ(p[0], p[1] - 3.2, 2.8, '#ffe6b0', 'rgba(22,10,40,.7)', 0.8);
-      W.hallLamps.push({ x, y, px: p[0], py: p[1] - 3.2 });
+    function sconce(y) {
+      const p = P(-5.62, y, 16);
+      C.save(); C.translate(p[0], p[1]);
+      R.rr(-10, -6, 20, 14, 3, '#6a4a32', 'rgba(22,10,40,.75)', 1.2);
+      circ(0, 11, 7.2, '#ffe6b0', 'rgba(22,10,40,.8)', 1.2);
+      circ(0, 11, 3.2, '#fff4d2');
+      C.restore();
+      W.hallLamps.push({ x: -5.62, y, px: p[0], py: p[1] + 11 });
     }
     W.hallLamps = [];
     W.hallWindows = [];
-    [1.6, 4.0, 6.6, 9.4, 12.2].forEach((y) => sconce(-5.62, y));
+    [-2.4, 0.6, 2.6, 5.0, 7.4].forEach(sconce);
 
-    // shoe rack just outside the rest room
-    box({ x: -7.42, y: 5.15, w: 0.55, d: 0.32, h: 8, c: '#8d5a32', top: '#e4b67e', left: '#6b4326', right: '#5a3820' });
-    [[-7.28, 5.22, '#ffd0e6'], [-7.05, 5.26, '#d5ecff']].forEach((s) => {
-      const p = P(s[0], s[1], 9);
+    box({ x: -6.42, y: -2.55, w: 0.85, d: 0.48, h: 14, c: '#8d5a32', top: '#e8c48a', left: '#6b4326', right: '#5a3820' });
+    [[-6.22, -2.4, '#ffd0e6', '#f2a0c4'], [-5.95, -2.22, '#d5ecff', '#8eb4e0']].forEach((s) => {
+      const p = P(s[0], s[1], 15);
       C.save(); C.translate(p[0], p[1]);
-      ell(0, 0, 5, 2, s[2], 'rgba(22,10,40,.7)', 0.8);
+      ell(-11, 0, 10, 4.2, s[2], 'rgba(22,10,40,.8)', 1.2);
+      ell(11, 0, 10, 4.2, s[3], 'rgba(22,10,40,.8)', 1.2);
       C.restore();
     });
-    // coat hooks
     (function () {
-      const p = P(-7.48, 6.45, 18);
+      const p = P(-6.22, 1.55, 22);
       C.save(); C.translate(p[0], p[1]);
-      line([-10, 0], [10, 0], '#6a4a32', 2);
-      [-6, 0, 6].forEach((x) => { line([x, 0], [x, 4], '#5c6574', 1.3); circ(x, 4.6, 1, '#d5dbe6'); });
-      R.rr(-4, 5, 9, 12, 2, '#3a4a78', 'rgba(22,10,40,.6)', 0.8);
-      R.rr(2, 6, 6, 8, 1.5, '#6a5344', 'rgba(22,10,40,.5)', 0.7);
+      line([-28, 0], [28, 0], '#6a4a32', 3.2);
+      [-16, 14].forEach((x) => { line([x, 0], [x, 8], '#5c6574', 2.2); circ(x, 9, 2.2, '#e7eef8'); });
+      R.rr(-28, 10, 22, 28, 4, '#3a4a78', 'rgba(22,10,40,.75)', 1.2);
+      R.rr(6, 11, 20, 26, 4, '#c45b88', 'rgba(22,10,40,.6)', 1.2);
       C.restore();
     })();
-    // notice board on the storeroom side of the hall, coloured notes only
     (function () {
-      const p = P(-7.48, 11.7, 20);
+      const p = P(-6.22, 4.15, 24);
       C.save(); C.translate(p[0], p[1]);
-      R.rr(-13, -9, 26, 16, 1.5, '#c4895a', 'rgba(40,22,10,.75)', 1);
-      rect(-11, -7, 22, 12, '#f3e2c4');
-      rect(-9, -5.5, 6, 3.6, '#ffd0e6');
-      rect(-2, -5.2, 7, 3.2, '#d5ecff');
-      rect(-8, -0.6, 8, 3, '#fff6d0');
-      rect(1, -0.4, 5, 2.8, '#d8f5d0');
+      R.rr(-28, -18, 56, 34, 3, '#c4895a', 'rgba(40,22,10,.85)', 1.4);
+      rect(-24, -14, 48, 26, '#f6e6c4');
+      rect(-22, -12, 13, 9, '#ffd0e6');
+      rect(-7, -11, 14, 8, '#d5ecff');
+      rect(9, -11, 11, 8, '#d8f5d0');
+      rect(-21, 0, 16, 8, '#fff6d0');
+      rect(-2, 1, 14, 7, '#f0d0d8');
       C.restore();
     })();
-    // water dispenser in the wide end of the hall, against the shop
-    box({ x: -4.35, y: 12.05, w: 0.5, d: 0.48, h: 14, c: '#e7eef8', top: '#f7fbff', left: '#c5d0e0', right: '#a8b4c8' });
+    box({ x: -6.38, y: 6.85, w: 0.62, d: 0.55, h: 22, c: '#e7eef8', top: '#f7fbff', left: '#c5d0e0', right: '#a8b4c8' });
     (function () {
-      const p = P(-4.1, 12.32, 14);
+      const p = P(-6.05, 7.15, 22);
       C.save(); C.translate(p[0], p[1]);
-      circ(0, -7, 5.5, '#5eb6f5', 'rgba(20,40,80,.6)', 1);
-      circ(-1.6, -9, 1.6, 'rgba(255,255,255,.75)');
-      rect(-2.2, 1, 4.4, 2.4, '#b9c6da');
-      circ(2.4, 2, 1.3, '#9fd0ff', '#5a6a84', 0.6);
+      circ(0, -14, 11, '#5eb6f5', 'rgba(20,40,80,.7)', 1.4);
+      circ(-3.2, -18, 3.4, 'rgba(255,255,255,.85)');
+      rect(-4.6, 1, 9.2, 5, '#b9c6da');
+      circ(6.2, 3.4, 2.8, '#9fd0ff', '#5a6a84', 1);
       C.restore();
     })();
 
@@ -602,95 +600,75 @@
       box({ x, y, w: 0.07, d: 0.08, h, c: '#8b95a6', top: '#d5dbe6', left: '#6e7788', right: '#5c6574' });
     }
     function rack(x, y, w, d) {
-      upright(x, y, 36); upright(x + w - 0.07, y, 36);
-      upright(x, y + d - 0.08, 36); upright(x + w - 0.07, y + d - 0.08, 36);
-      [8, 19, 30].forEach((z) => box({ x, y, w, d, h: 1.2, z, c: '#9aa3b4', top: '#e4e8f0', left: '#7d8798', right: '#6a7384' }));
+      upright(x, y, 32); upright(x + w - 0.07, y, 32);
+      upright(x, y + d - 0.08, 32); upright(x + w - 0.07, y + d - 0.08, 32);
+      [8, 17, 26].forEach((z) => box({ x, y, w, d, h: 1.1, z, c: '#9aa3b4', top: '#e4e8f0', left: '#7d8798', right: '#6a7384' }));
     }
     const labels = [];
     function carton(x, y, z, w, d, h, col, label) {
       box({ x, y, w, d, h, z, c: col, top: shade(col, 1.16), left: shade(col, 0.84), right: shade(col, 0.7) });
-      labels.push([label, P(x + w * 0.5, y + d * 0.96, z + h * 0.38)]);
+      const q = P(x + w * 0.5, y + d * 0.96, z + h * 0.42);
+      labels.push([label, q, w > 0.7 ? 6 : 5]);
     }
-    function flushLabels() {
-      labels.forEach((l) => text(l[0], l[1][0], l[1][1], 5.2, '#1a1428', { stroke: '#fff', strokeW: 2 }));
-    }
-    rack(-10.32, 7.28, 2.55, 0.55);
-    carton(-10.22, 7.36, 9.2, 0.72, 0.4, 7.2, '#d7c4a2', 'CASE');
-    carton(-9.38, 7.36, 9.2, 0.64, 0.4, 6.6, '#d5e4f4', 'GPU');
-    carton(-8.62, 7.36, 9.2, 0.64, 0.4, 6.6, '#f0d0d8', 'MAIN');
-    carton(-10.2, 7.34, 20.2, 0.7, 0.4, 6.6, '#e7d3a4', 'RAM');
-    carton(-9.38, 7.34, 20.2, 0.64, 0.4, 6.2, '#d8def0', 'SSD');
-    carton(-8.62, 7.34, 20.2, 0.64, 0.4, 6.6, '#c9d4e8', 'PSU');
-    carton(-10.18, 7.32, 31.2, 1.15, 0.42, 4.4, '#d5e4f4', 'MON');
-    carton(-8.9, 7.32, 31.2, 0.9, 0.4, 4.2, '#e7d3a4', 'CASE');
-    // second rack along the outer wall, clear of the ESD bench
-    rack(-10.32, 8.35, 0.78, 1.55);
-    carton(-10.18, 8.42, 9.2, 0.55, 0.42, 6.2, '#f0d0d8', 'GPU');
-    carton(-10.18, 8.98, 9.2, 0.55, 0.4, 5.8, '#d8def0', 'SSD');
-    carton(-10.18, 8.48, 20.2, 0.55, 0.85, 6, '#c9d4e8', 'PSU');
-    carton(-10.16, 8.55, 31.2, 0.55, 0.85, 4, '#d5e4f4', 'MON');
+    rack(-8.55, -1.35, 2.0, 0.48);
+    carton(-8.45, -1.28, 9, 0.58, 0.34, 6, '#d7c4a2', 'CASE');
+    carton(-7.78, -1.28, 9, 0.52, 0.34, 5.6, '#d5e4f4', 'GPU');
+    carton(-7.18, -1.28, 9, 0.5, 0.34, 5.6, '#f0d0d8', 'MAIN');
+    carton(-8.42, -1.3, 18, 0.55, 0.34, 5.6, '#e7d3a4', 'RAM');
+    carton(-7.78, -1.3, 18, 0.5, 0.34, 5.2, '#d8def0', 'SSD');
+    carton(-7.2, -1.3, 18, 0.5, 0.34, 5.6, '#c9d4e8', 'PSU');
+    carton(-8.4, -1.32, 27, 1.1, 0.36, 4, '#d5e4f4', 'MON');
+    labels.forEach((l) => text(l[0], l[1][0], l[1][1], l[2], '#1a1428', { stroke: '#fff', strokeW: 2 }));
 
-    // pallet of cartons at the front-left
-    box({ x: -10.25, y: 11.85, w: 1.35, d: 0.95, h: 3.5, c: '#c4a574', top: '#e8cca0', left: '#a68458', right: '#8d6d44' });
-    carton(-10.12, 12.15, 3.6, 0.55, 0.48, 6, '#e7d3a4', 'CASE');
-    carton(-9.45, 12.22, 3.6, 0.5, 0.42, 5.4, '#d5e4f4', 'PSU');
-    box({ x: -10.05, y: 11.95, w: 0.48, d: 0.4, h: 5, z: 9.8, c: '#f0d0d8', top: shade('#f0d0d8', 1.16), left: shade('#f0d0d8', 0.84), right: shade('#f0d0d8', 0.7) });
-    flushLabels();
-    // hand truck
+    box({ x: -8.55, y: 1.7, w: 1.05, d: 0.7, h: 3, c: '#c4a574', top: '#e8cca0', left: '#a68458', right: '#8d6d44' });
+    box({ x: -8.42, y: 1.82, w: 0.46, d: 0.4, h: 5, z: 3, c: '#e7d3a4', top: '#f3e4c4', left: '#c4b08a', right: '#a89070' });
+    box({ x: -7.88, y: 1.9, w: 0.4, d: 0.36, h: 4.6, z: 3, c: '#d5e4f4', top: '#eaf3fb', left: '#b0c0d4', right: '#94a4b8' });
+    text('CASE', P(-8.18, 2.22, 5.6)[0], P(-8.18, 2.22, 5.6)[1], 5, '#1a1428', { stroke: '#fff', strokeW: 1.8 });
+    text('PSU', P(-7.68, 2.26, 5.2)[0], P(-7.68, 2.26, 5.2)[1], 5, '#1a1428', { stroke: '#fff', strokeW: 1.8 });
     (function () {
-      box({ x: -8.5, y: 11.95, w: 0.7, d: 0.28, h: 2.2, c: '#6a7384', top: '#c5ccd8', left: '#5c6574', right: '#4e5664' });
-      const a = P(-8.33, 12.18, 2), b = P(-7.93, 12.18, 2);
-      circ(a[0], a[1], 3.1, '#2a3142', '#8b95a6', 1.2);
-      circ(b[0], b[1], 3.1, '#2a3142', '#8b95a6', 1.2);
-      circ(a[0], a[1], 1.1, '#d5dbe6');
-      circ(b[0], b[1], 1.1, '#d5dbe6');
-      const foot = P(-8.13, 12.14, 3);
-      const grip = P(-7.93, 12.28, 20);
+      box({ x: -7.35, y: 2.55, w: 0.58, d: 0.24, h: 2, c: '#6a7384', top: '#c5ccd8', left: '#5c6574', right: '#4e5664' });
+      const a = P(-7.22, 2.76, 2), b = P(-6.9, 2.76, 2);
+      circ(a[0], a[1], 3.2, '#2a3142', '#8b95a6', 1.2);
+      circ(b[0], b[1], 3.2, '#2a3142', '#8b95a6', 1.2);
+      const foot = P(-7.05, 2.7, 3), grip = P(-6.9, 2.82, 16);
       line(foot, grip, '#5c6574', 2.2);
-      line([grip[0] - 6, grip[1]], [grip[0] + 6, grip[1] - 2], '#4a5568', 2.4);
+      line([grip[0] - 6, grip[1]], [grip[0] + 6, grip[1] - 2], '#4a5568', 2.2);
     })();
-    // packing table, tape and label printer
-    box({ x: -8.85, y: 11.15, w: 1.25, d: 0.62, h: 12, c: '#8d5a32', top: '#e4b67e', left: '#6b4326', right: '#5a3820' });
+    box({ x: -7.45, y: 0.55, w: 0.8, d: 0.46, h: 11, c: '#8d5a32', top: '#e4b67e', left: '#6b4326', right: '#5a3820' });
     (function () {
-      const p = P(-8.2, 11.6, 13);
+      const p = P(-7.05, 0.85, 12);
       C.save(); C.translate(p[0], p[1]);
-      ell(-8, 0, 3.2, 1.6, '#f7f7f7', 'rgba(40,40,40,.6)', 0.8);
-      R.rr(0, -4, 10, 6, 1, '#e7eef8', 'rgba(22,10,40,.65)', 0.8);
-      rect(1.2, -3, 7.4, 3.4, '#243056');
-      rect(2.4, -1.6, 5, 0.7, '#9fd0ff');
+      ell(-7, 0, 3, 1.5, '#f7f7f7', 'rgba(40,40,40,.65)', 0.8);
+      R.rr(-1, -4, 10, 6, 1, '#e7eef8', 'rgba(22,10,40,.65)', 0.8);
+      rect(0.4, -3, 7, 3, '#243056');
       C.restore();
     })();
-    // ESD bench
-    box({ x: -10.2, y: 10.15, w: 1.2, d: 0.58, h: 12, c: '#6a7384', top: '#f3b7d4', left: '#5c6574', right: '#4e5664' });
-    [-9.95, -9.65, -9.35].forEach((dx, i) => {
-      const p = P(dx, 10.65, 13);
-      C.save(); C.translate(p[0], p[1]);
-      rect(-5, -1.6, 10, 2.4, i === 1 ? '#f3b7d4' : '#d5dbe8', 'rgba(22,10,40,.5)', 0.6);
+    box({ x: -8.5, y: 0.35, w: 0.95, d: 0.46, h: 11, c: '#6a7384', top: '#f3b7d4', left: '#5c6574', right: '#4e5664' });
+    [-8.32, -8.05, -7.78].forEach((dx, i) => {
+      const q = P(dx, 0.74, 12);
+      C.save(); C.translate(q[0], q[1]);
+      rect(-4, -1.4, 8, 2, i === 1 ? '#f3b7d4' : '#d5dbe8', 'rgba(22,10,40,.5)', 0.6);
       C.restore();
     });
-    const esd = P(-9.6, 10.5, 16);
-    text('ESD', esd[0], esd[1], 4.5, '#5a3050', { stroke: '#fff', strokeW: 1.4 });
-    // parts drawers
-    box({ x: -9.15, y: 8.15, w: 0.62, d: 0.48, h: 16, c: '#8d5a32', top: '#e4b67e', left: '#6b4326', right: '#5a3820' });
-    [4, 8, 12].forEach((z) => line(P(-9.15, 8.58, z), P(-8.53, 8.58, z), 'rgba(40,22,10,.55)', 0.9));
-    const parts = P(-8.84, 8.55, 17);
-    text('PARTS', parts[0], parts[1], 3.6, '#3a2414', { stroke: '#fff', strokeW: 1.2 });
-    // inventory stand by the door
-    box({ x: -8.55, y: 8.55, w: 0.62, d: 0.46, h: 11, c: '#d5dbe6', top: '#f4f7fb', left: '#b7c0d0', right: '#9aa3b4' });
+    text('ESD', P(-8.05, 0.7, 14)[0], P(-8.05, 0.7, 14)[1], 5, '#5a3050', { stroke: '#fff', strokeW: 1.6 });
+    box({ x: -8.45, y: -0.85, w: 0.5, d: 0.4, h: 14, c: '#8d5a32', top: '#e4b67e', left: '#6b4326', right: '#5a3820' });
+    [4, 8, 12].forEach((z) => line(P(-8.45, -0.48, z), P(-7.95, -0.48, z), 'rgba(40,22,10,.55)', 0.9));
+    text('PARTS', P(-8.2, -0.5, 15)[0], P(-8.2, -0.5, 15)[1], 4, '#3a2414', { stroke: '#fff', strokeW: 1.4 });
+    box({ x: -7.55, y: -0.7, w: 0.48, d: 0.38, h: 10, c: '#d5dbe6', top: '#f4f7fb', left: '#b7c0d0', right: '#9aa3b4' });
     (function () {
-      const p = P(-8.22, 8.9, 12);
+      const p = P(-7.3, -0.42, 11);
       C.save(); C.translate(p[0], p[1]);
-      R.rr(-6, -3.4, 9, 5.4, 0.7, '#1c1830', 'rgba(22,10,40,.7)', 0.7);
-      rect(-5.2, -2.7, 7.2, 3.8, '#9fd0ff');
-      R.rr(3.4, -4.4, 4.6, 6, 0.4, '#f6e6c0', 'rgba(40,22,10,.55)', 0.6);
+      R.rr(-6, -3, 9, 5, 0.7, '#1c1830', 'rgba(22,10,40,.7)', 0.7);
+      rect(-5, -2.3, 7, 3.4, '#9fd0ff');
+      R.rr(3.4, -4, 4.2, 5.4, 0.4, '#f6e6c0', 'rgba(40,22,10,.55)', 0.6);
       C.restore();
     })();
     (function () {
-      const p = P(-8.95, 10.9, 50);
-      line([p[0], p[1] + 12], [p[0], p[1]], '#5c6574', 1.5);
-      circ(p[0], p[1] + 1.5, 6.4, '#fff1c4', 'rgba(40,30,10,.65)', 1);
-      circ(p[0], p[1] + 1.5, 2.8, '#ffe08a');
-      W.storeLamp = { x: -8.95, y: 10.9, px: p[0], py: p[1] + 1.5 };
+      const p = P(-7.6, 1.15, 42);
+      line([p[0], p[1] + 10], [p[0], p[1]], '#5c6574', 1.5);
+      circ(p[0], p[1] + 2, 6.5, '#fff1c4', 'rgba(40,30,10,.65)', 1);
+      circ(p[0], p[1] + 2, 2.8, '#ffe08a');
+      W.storeLamp = { x: -7.6, y: 1.15, px: p[0], py: p[1] + 2 };
     })();
 
     function hullOf(corners, top) {
@@ -698,31 +676,36 @@
       corners.forEach((q) => { pts.push(P(q[0], q[1], 0)); pts.push(P(q[0], q[1], top)); });
       return convexHull(pts);
     }
-    W.backPolys = [
-      hullOf([[hx0, hy0], [hx1, hy0], [hx1, hy1], [hx0, hy1]], 46),
-      hullOf([[kx0, ky0], [kx1, ky0], [kx1, ky1], [kx0, ky1]], 52),
-      hullOf(wedge, 36)
-    ];
-    W.routeToRest = function (x, y) {
-      return hallPoints().concat(bedApproach(x, y));
-    };
-    W.routeToDoor = function (x, y) {
-      const out = [[-4.8, 5.35], [-3.2, 5.35], [-1.6, 5.35], [0.42, 5.35]];
-      if (x <= -7.2) return bedApproach(x, y).slice().reverse().concat([[-6.75, 2.68], [-6.5, 4.2], [-6.3, 5.35]]).concat(out);
-      if (y > 5.6) return [[-6.55, y], [-6.4, 5.35]].concat(out);
-      return [[-6.4, Math.max(2.7, Math.min(5.35, y))], [-6.3, 5.35]].concat(out);
-    };
+    W.backPolys = [hullOf([[xOut, y0], [xShop, y0], [xShop, y1], [xOut, y1]], 44)];
+    const join = [-6.0, 5.6];
+    const door = [0.42, 5.35];
     function hallPoints() {
-      return [[0.42, 5.35], [-1.6, 5.35], [-3.2, 5.35], [-4.8, 5.35], [-6.3, 5.35], [-6.5, 4.2], [-6.75, 2.68]];
+      return [door, [-2.2, 5.35], [-4.2, 5.25], [-5.75, 5.45], join];
     }
     function bedApproach(x, y) {
-      if (y > 2.2) return [[-7.2, 3.15], [-7.75, 3.55], [-8.15, 3.9], [x, y]];
-      return [[-7.2, 2.5], [-7.85, 2.15], [-8.2, 1.15], [x, y]];
+      if (y > 6) return [join, [-6.45, 6.3], [-7.05, 7.1], [x, y]];
+      return [join, [-6.45, 4.9], [-7.05, 4.4], [x, y]];
     }
+    W.routeToRest = function (x, y) { return hallPoints().concat(bedApproach(x, y)); };
+    W.routeToDoor = function (x, y) {
+      const back = [join, [-5.75, 5.45], [-4.2, 5.25], [-2.2, 5.35], door];
+      if (x < -6.2 && y >= 3.5) return bedApproach(x, y).slice().reverse().concat(back);
+      if (x < -6.2) return [[-5.9, Math.max(-2.6, Math.min(7.6, y))], [-5.85, 5.4]].concat(back);
+      return back;
+    };
   }
 
-  /* Staff rest room, outside the left wall behind the banner / NHÂN VIÊN door. */
   function restRoom() {
+    /* Slide the approved room onto the left end of the wing. Interior stays put. */
+    const DX = 1.05, DY = 3.55;
+    const P = (x, y, z) => R.P(x + DX, y + DY, z);
+    const box = (o) => R.box(Object.assign({}, o, { x: o.x + DX, y: o.y + DY }));
+    const faceY = (yc, xa, xb, za, zb, fill, stroke, lw) => R.faceY(yc + DY, xa + DX, xb + DX, za, zb, fill, stroke, lw);
+    const faceX = (xc, ya, yb, za, zb, fill, stroke, lw) => R.faceX(xc + DX, ya + DY, yb + DY, za, zb, fill, stroke, lw);
+    const quad = (xa, ya, xb, yb, z, fill, stroke, lw) => R.quad(xa + DX, ya + DY, xb + DX, yb + DY, z, fill, stroke, lw);
+    const planeY = (xa, yc, z, fn) => R.planeY(xa + DX, yc + DY, z, fn);
+    const planeX = (yHigh, xc, z, fn) => R.planeX(yHigh + DY, xc + DX, z, fn);
+    const planeF = (x, y, z, fn) => R.planeF(x + DX, y + DY, z, fn);
     const rx0 = -9.65, rx1 = -7.35, ry0 = 0.05, ry1 = 4.8;
     const C = R.ctx;
     quad(rx0, ry0, rx1, ry1, 0, '#e7c39a', 'rgba(40,20,10,.35)');
@@ -867,7 +850,7 @@
       C.restore();
       W.restLamp = [p[0], p[1] - 12];
     })();
-    W.restLampAt = [-7.68, 2.44];
+    W.restLampAt = [-7.68 + DX, 2.44 + DY];
     (function () {
       const p = P(-8.42, 2.72, 0);
       box({ x: -8.54, y: 2.6, w: 0.24, d: 0.24, h: 4, c: '#e07a9a', top: '#f6b4cb', left: '#c45b88', right: '#a84870' });

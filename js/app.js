@@ -10,10 +10,10 @@
   const nowMs = () => (window.KuroGame && window.KuroGame.debugTime ? window.KuroGame.nowMs() : Date.now() + clockOffset);
 
   const STATES = ['working', 'idle', 'thinking', 'done'];
-  const ZONES = ['repair', 'sales', 'studio', 'office', 'cafe', 'rest'];
+  const ZONES = ['repair', 'sales', 'studio', 'office', 'cafe', 'rest', 'store'];
   const STATE_VN = { working: 'Đang làm việc', thinking: 'Đang suy nghĩ', done: 'Hoàn thành', idle: 'Nghỉ ngơi' };
   const STATE_SHORT = { working: 'Đang làm', thinking: 'Đang nghĩ', done: 'Xong rồi', idle: 'Nghỉ trà' };
-  const ZONE_VN = { repair: 'Bàn sửa chữa', sales: 'Quầy bán hàng', studio: 'Studio MV', office: 'Văn phòng', cafe: 'Góc trà', rest: 'Phòng nghỉ' };
+  const ZONE_VN = { repair: 'Bàn sửa chữa', sales: 'Quầy bán hàng', studio: 'Studio MV', office: 'Văn phòng', cafe: 'Góc trà', rest: 'Phòng nghỉ', store: 'Nhà kho' };
   const WORK_STALE_MS = 3 * 3600e3;
   let hourForce = null;
   const hourOverride = qs.has('hour') ? parseFloat(qs.get('hour')) : null;
@@ -340,7 +340,7 @@
     let path = [];
     if (outsideNow && outsideDest && W.routeToDoor && W.routeToRest) {
       const back = W.routeToDoor(ch.x, ch.y);
-      const join = [-6.75, 2.68];
+      const join = [-6.0, 5.6];
       for (let i = 0; i < back.length; i++) {
         path.push(back[i]);
         if (Math.hypot(back[i][0] - join[0], back[i][1] - join[1]) < 0.3) break;
