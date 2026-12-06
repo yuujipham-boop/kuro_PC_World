@@ -78,6 +78,7 @@
       ach: {}, daily: null, login: { last: '', streak: 0 },
       notes: {}, stories: {}, tutorialDone: false, mute: false, dayKey: '', playedKey: '', pending: [], practice: { key: '', n: 0 },
       training: null,
+      regulars: null,
       today: null, reviews: [], created: Date.now(), savedAt: 0
     };
   }

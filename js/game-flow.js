@@ -191,6 +191,10 @@
       if (pool[i] && Math.random() < (i ? 0.55 : 0.85)) sc.evs.push({ id: pool[i].id, at: rnd(win[0], win[1]) * 60, done: false });
     });
     sc.evs.forEach((e) => { if (e.at < sg.min - 40) e.done = true; });
+    if (KG.regulars) {
+      const wk = KG.regulars.applyWeekly(sg, sc);
+      if (wk && !silent) UI.toast(wk.title + ' — ' + wk.blurb, '', 6500);
+    }
     F.spawnT = silent ? rnd(4, 12) : 25;
     if (!silent) { sfx('bell'); UI.toast('Mở cửa! Chạm vào khách để nhận việc', ''); F.app.refreshChars(); UI.updateBar(true); }
     KG.save();
@@ -237,7 +241,8 @@
   F.nextGap = function () {
     const S = KG.S;
     const rain = F.rainOn;
-    const rate = (0.78 + S.rep / 100 * 0.55 + KG.charm()) * (rain ? 0.9 : 1) * F.rushMul(F.clock);
+    const wMul = (KG.regulars && KG.regulars.st().flags.spawnMul) || 1;
+    const rate = (0.78 + S.rep / 100 * 0.55 + KG.charm()) * (rain ? 0.9 : 1) * F.rushMul(F.clock) * wMul;
     return D.DAY.arrive * 60 * rnd(0.5, 1.5) / rate;
   };
 

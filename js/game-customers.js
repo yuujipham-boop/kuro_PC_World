@@ -182,11 +182,15 @@
   C.count = () => C.list.filter((c) => c.state !== 'leave').length;
   C.spawn = function (opts) {
     opts = opts || {};
+    if (KG.regulars && KG.regulars.wrapSpawn) opts = KG.regulars.wrapSpawn(opts);
     const slot = C.freeSlot();
     if (slot < 0) return null;
     const persona = opts.persona || pick(D.PERSONAS);
     const order = opts.order || KG.genOrder(persona);
     const c = new Customer(persona, order, opts.vip);
+    if (opts.gname) c.gname = opts.gname;
+    if (opts.name) c.name = opts.name;
+    if (opts.patienceMul && opts.patienceMul !== 1) { c.maxPatience *= opts.patienceMul; c.patience = c.maxPatience; }
     c.slot = slot;
     c.walkTo(QUEUE[slot][0], QUEUE[slot][1]);
     C.list.push(c);

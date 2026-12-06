@@ -53,7 +53,11 @@
     const g = h('div', 'od-info', null, m.body);
     const cell = (l, v) => { const c = h('div', 'su-cell', null, g); h('span', null, l, c); h('b', null, v, c); };
     cell('Loại việc', info.name + (cust.vip ? ' (VIP)' : ''));
-    if (o.type === 'repair' || o.type === 'clean') cell('Tiền công', KG.fmt(o.price));
+    if (o.type === 'repair' || o.type === 'clean') cell('Tiền công', KG.fmt(o.price) + (o.warranty ? ' (bảo hành)' : ''));
+    if (KG.regulars && o.regularId) {
+      const hl = KG.regulars.haggleLine(o);
+      if (hl) h('p', 'gm-p small', hl, m.body);
+    }
     else if (o.type === 'accessory') cell('Ngân sách', KG.fmt(o.budget));
     else cell('Ngân sách', KG.fmt(o.budget));
     if (D.USES[o.use]) cell('Nhu cầu', D.USES[o.use].name);
