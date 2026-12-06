@@ -358,6 +358,7 @@
     refresh();
     btn('Sổ tay sửa máy', 'gbtn', () => { m.close(); KG.mg.casebook(); }, grid);
     btn('Sổ tay kỹ thuật', 'gbtn', () => { m.close(); KG.mg.handbook(); }, grid);
+    btn('Dán KuroCheck', 'gbtn', () => { m.close(); if (KG.kurocheck) KG.kurocheck.open(); }, grid);
     btn('Luyện nghề', 'gbtn', () => { m.close(); if (KG.train) KG.train.open(); else UI.practice(); }, grid);
     btn('Luyện tập (mini-game)', 'gbtn', () => { m.close(); UI.practice(); }, grid);
     btn('Hướng dẫn', 'gbtn', () => { m.close(); KG.flow.tutorial(true); }, grid);

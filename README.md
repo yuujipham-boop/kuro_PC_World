@@ -185,6 +185,21 @@ Kuro PC World có hai chế độ, chuyển bằng hai nút dưới tiêu đề 
 - **Điểm quy trình** (0-100) quyết định số sao: thưởng khi hỏi khách trước, đi từ kiểm tra đơn giản đến phức tạp, đủ bằng chứng then chốt, đúng an toàn **ESD** (rút nguồn/xả tĩnh điện trước khi chạm linh kiện), **sao lưu dữ liệu trước** khi can thiệp. Trừ điểm khi đoán mò, làm thừa phép thử, kết luận sai, **thay linh kiện thừa** (mất tiền và uy tín), cài lại / thay ổ khi chưa sao lưu (mất dữ liệu khách, tối đa 1 sao), chạy phần mềm phục hồi trên ổ gốc thay vì bản clone, cấp điện nhiều lần cho HDD đang click.
 - Sau mỗi ca hiện bảng **"Giải thích của Kuro"**: các điểm cộng/trừ, chi phí phát sinh, chuỗi chẩn đoán chuẩn và lời giải thích bằng tiếng Việt. Khi Kuro tự sửa, một dòng giải thích ngắn hiện lên và ca được ghi vào **Sổ tay sửa máy** (Menu → *Sổ tay sửa máy*) để đọc lại đầy đủ.
 
+### KuroCheck → tiệm (dán báo cáo, 100% local)
+
+Menu **Dán KuroCheck**: dán export text/JSON/HTML từ công cụ [KuroCheck](https://github.com/yuujipham-boop/KuroCheck) trên máy khách. Trang web **không upload** dữ liệu; parser chịu `key: value`, JSON lồng nhau, hoặc HTML đã copy. Kuro gợi ý tra cứu khớp `FACT_KB` / ca sửa trong game và vài rule (SMART, pin, nhiệt, Event 41, BitLocker…) — luôn kèm nhãn *cần xác minh*.
+
+Ví dụ JSON tối thiểu (tự phát minh nếu repo KuroCheck dùng tên khác):
+
+```json
+{
+  "system": { "model": "MSI Modern 14 B5M", "cpu": "Ryzen 5 5500U" },
+  "battery": { "wear": "42%", "design_capacity_mwh": 50000 },
+  "disks": [{ "model": "Samsung 980 PRO", "smart_health": "Cảnh báo", "percentage_used": "12" }],
+  "events": [{ "id": 41, "source": "Kernel-Power" }]
+}
+```
+
 ### Mã đèn / tiếng bíp / mã POST và Sổ tay kỹ thuật
 
 Một số ca ("Đèn / tiếng bíp / mã POST báo lỗi", 30 ca) cho khách có máy phát tín hiệu thật của từng hãng. Trong màn chẩn đoán, phép thử **"Đọc tín hiệu báo lỗi của máy"** hiện một khung tín hiệu có hoạt ảnh (đèn LED, đèn nháy theo nhóm, mã 2 ký tự trên mainboard, hoặc tiếng bíp với nút **Phát lại / Nghe**). Người chơi phải **giải mã ý nghĩa** (chọn 1 trong 4), rồi mới kết luận nguyên nhân thật sự và chọn cách sửa: giải mã đúng ngay lần đầu +6 điểm, mỗi lần sai -4 điểm. Nút **Sổ tay kỹ thuật** (trong màn sửa máy, trong Menu và ở bảng giải thích) mở bảng tra cứu theo hãng, có ô tìm kiếm, hoạt ảnh từng mã và link nguồn.
