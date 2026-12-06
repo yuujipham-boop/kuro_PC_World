@@ -53,6 +53,14 @@
     Object.keys(b).forEach((k) => { if (s.city[k] == null) s.city[k] = b[k]; });
     if (!s.city.stock || typeof s.city.stock !== 'object') s.city.stock = {};
     if (!Array.isArray(s.city.layout)) s.city.layout = [];
+    // The three baked display chairs are gone. Drop only unpaid copies of those tiles; a bought chair stays.
+    const bakedChair = { '5,5': 1, '6,5': 1, '7,5': 1, '3,5': 1, '4,5': 1, '3,6': 1, '4,6': 1 };
+    s.city.layout = s.city.layout.filter((it) => {
+      if (!it || it.kind !== 'chair' || it.paid) return true;
+      const id = String(it.id || '');
+      if (id === 'gaming-chairs' || id.indexOf('default-chair') === 0) return false;
+      return !bakedChair[(it.x | 0) + ',' + (it.y | 0)];
+    });
     if (!Array.isArray(s.city.jobs)) s.city.jobs = [];
     if (!Array.isArray(s.city.hired)) s.city.hired = [];
     delete s.city.helped;

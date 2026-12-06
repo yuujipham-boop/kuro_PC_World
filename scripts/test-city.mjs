@@ -104,6 +104,15 @@ check(!C.deliver(pack.list[0].id).ok, 'a finished order cannot be delivered twic
 
 check(typeof C.help !== 'function' && typeof C.exportLayout !== 'function' && typeof C.importLayout !== 'function' && !C.NEIGHBORS, 'no neighbor shops or layout share');
 
+KG.S.city.layout.push(
+  { id: 'gaming-chairs', kind: 'chair', x: 5, y: 5, rot: 0 },
+  { id: 'default-chair-1', kind: 'chair', x: 6, y: 5, rot: 0, paid: 0 },
+  { id: 'p99', kind: 'chair', x: 8, y: 4, rot: 0, paid: 1800000 },
+  { id: 'p100', kind: 'chair', x: 5, y: 5, rot: 0, paid: 1800000 }
+);
+check(C.ensure().layout.length === 2 && C.ensure().layout.every((it) => it.paid === 1800000), 'unpaid default chairs drop, bought chairs stay');
+KG.S.city.layout = [];
+
 const workerXp = { kuro: { lvl: 4, xp: 9 }, yuki: { lvl: 2, xp: 1 }, mochi: { lvl: 1, xp: 0 }, self: { lvl: 1, xp: 0 } };
 store.set('kuro-game-v1', JSON.stringify({
   v: 1, day: 6, money: 1234567, rep: 44, xp: workerXp, upg: { hire_mochi: 1 },
