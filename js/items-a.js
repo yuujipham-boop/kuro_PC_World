@@ -347,7 +347,7 @@
   /* ---------- primary storefront sign (left wall, single layout — no duplicate slogans) ---------- */
   (function () {
     const LX = (y) => (R.G.ROWS - y) * 32;
-    const SIGN_Y = 8.05;
+    const SIGN_Y = 10.0;
     const base = (t, env, glowOnly) => {
       const f = W.flick(t, 1), x = LX(SIGN_Y), w = 4.4 * 32, cx = x + w / 2, C = R.ctx;
       const top = -R.G.WH + 12;

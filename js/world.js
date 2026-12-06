@@ -43,7 +43,7 @@
   };
   W.SPAWN = [13.7, 1.0];
   W.ZONE_LABELS = {
-    office: { at: [2.4, 4.6] }, sales: { at: [11.8, 5.6] }, studio: { at: [3.0, 13.2] },
+    office: { at: [4.2, 3.4] }, sales: { at: [11.8, 5.6] }, studio: { at: [3.0, 13.2] },
     repair: { at: [15.6, 13.2] }, cafe: { at: [9.6, 13.4] }
   };
 
@@ -342,7 +342,7 @@
     const LX = (y) => (G.ROWS - y) * 32;
     // Primary neon sign mount (text drawn in items-a.js wallDyns)
     planeX(G.ROWS, 0, 0, () => {
-      const x = LX(8.05), w = 4.4 * 32, top = -WH + 8, h = 72;
+      const x = LX(10.0), w = 4.4 * 32, top = -WH + 8, h = 72;
       rect(x - 8, top - 4, w + 16, h + 8, '#0a0618', '#1a1030', 2);
       const C = R.ctx;
       const g = C.createLinearGradient(x, top, x + w, top + h);
@@ -356,12 +356,12 @@
     });
     // staff door (moved down so it does not crowd the sign)
     planeX(G.ROWS, 0, 0, () => {
-      const x = LX(5.0), w = 1.4 * 32;
+      const x = LX(4.35), w = 1.4 * 32;
       rect(x - 5, -112, w + 10, 112, '#241a3d', R.OUT, 1);
       rect(x, -108, w, 108, '#5a3d86');
       rect(x + 5, -100, w - 10, 40, '#6e4fa0', 'rgba(0,0,0,.3)', 1); rect(x + 5, -52, w - 10, 40, '#6e4fa0', 'rgba(0,0,0,.3)', 1);
       circ(x + 6, -50, 2.4, '#ffd36b', '#241a3d', 1);
-      rect(x + 8, -131, w - 16, 12, '#f4ecff', R.OUT, 1); text('NHÂN VIÊN', x + w / 2, -122, 7, '#4a3366');
+      rect(x + 4, -98, w - 8, 10, 'rgba(244,236,255,.92)', R.OUT, 0.8); text('NHÂN VIÊN', x + w / 2, -92, 6.5, '#4a3366', { weight: 700, smooth: false });
     });
     // framed art above office bookshelf
     planeX(G.ROWS, 0, 108, () => {

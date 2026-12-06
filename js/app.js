@@ -371,7 +371,7 @@
     ch.update(dt, vx, vy, moved);
   }
 
-  const LABEL_DY = { office: -18, sales: -16, studio: 14, repair: 16, cafe: -14 };
+  const LABEL_DY = { office: -12, sales: -16, studio: 14, repair: 16, cafe: -14 };
   function drawLabels(ctx) {
     const fs = Math.max(9, Math.min(15, 11 / scale));
     const dprSnap = scale * dpr;

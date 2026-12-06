@@ -24,11 +24,11 @@ async function prep(page) {
   await page.waitForTimeout(700);
 }
 
-async function camAt(page, wx, wy, zoomPct) {
-  await page.evaluate(({ wx, wy, zoomPct }) => {
-    const pt = window.KuroR.P(wx, wy, 0);
+async function camAt(page, wx, wy, zoomPct, wz = 0) {
+  await page.evaluate(({ wx, wy, zoomPct, wz }) => {
+    const pt = window.KuroR.P(wx, wy, wz);
     window.__kuro.setCam(pt[0], pt[1], window.__kuro.homeS * (zoomPct / 100));
-  }, { wx, wy, zoomPct });
+  }, { wx, wy, zoomPct, wz });
   await page.waitForTimeout(500);
 }
 
@@ -40,15 +40,16 @@ const mobile = await browser.newPage({ viewport: { width: 390, height: 844 } });
 await prep(mobile);
 await mobile.screenshot({ path: path.join(ART, 'redesign_mobile_full.png') });
 await mobile.close();
-for (const [tag, wx, wy, zoomPct] of [
-  ['sign', 2.8, 5.2, 300],
-  ['counter', 12.2, 3.9, 280],
-  ['bench', 15.6, 9.8, 260],
-  ['studio', 3.5, 11.2, 240],
-  ['tea', 10.5, 11.8, 260],
-  ['shelves', 8.5, 0.55, 250]
+for (const row of [
+  ['sign', 0.5, 7.2, 310, 100],
+  ['counter', 12.2, 3.9, 280, 0],
+  ['bench', 15.6, 9.8, 260, 0],
+  ['studio', 3.5, 11.2, 240, 0],
+  ['tea', 10.5, 11.8, 260, 0],
+  ['shelves', 8.5, 0.55, 250, 0]
 ]) {
-  await camAt(desktop, wx, wy, zoomPct);
+  const [tag, wx, wy, zoomPct, wz] = row;
+  await camAt(desktop, wx, wy, zoomPct, wz);
   await desktop.screenshot({ path: path.join(ART, `redesign_closeup_${tag}.png`) });
 }
 await desktop.close();
