@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-07T00:25:49+07:00",
+  "updated_at": "2026-12-07T10:20:39+07:00",
   "agents": {
     "kuro": {
       "name": "Kuro-chan",
@@ -12,16 +12,11 @@
       "name": "Yuki",
       "state": "done",
       "zone": "studio",
-      "task": "MV Kuro OS waiting screen: xong",
-      "updated_at": "2026-12-07T00:25:49+07:00"
+      "task": "MV Kuro OS waiting screen v2",
+      "updated_at": "2026-12-07T10:20:39+07:00"
     }
   },
   "log": [
-    {
-      "at": "2026-12-06T11:05:36+07:00",
-      "agent": "kuro",
-      "text": "Dừng việc Cursor, chờ Onii-sama quyết"
-    },
     {
       "at": "2026-12-06T11:06:32+07:00",
       "agent": "kuro",
@@ -116,6 +111,11 @@
       "at": "2026-12-07T00:25:49+07:00",
       "agent": "yuki",
       "text": "Yuki xong MV Kuro OS waiting screen, đã lên Drive"
+    },
+    {
+      "at": "2026-12-07T10:20:39+07:00",
+      "agent": "yuki",
+      "text": "Kuro OS waiting v2 (chuột di + click) đã lên Drive"
     }
   ]
 }
