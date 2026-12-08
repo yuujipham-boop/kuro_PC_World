@@ -52,7 +52,7 @@ body {
   align-items: start;
 }
 .stage-wrap {
-  position: relative; width: 100%; aspect-ratio: 1390 / 750; max-height: calc(100vh - 84px); max-height: calc(100dvh - 84px);
+  position: relative; width: 100%; aspect-ratio: 1390 / 805; max-height: calc(100vh - 84px); max-height: calc(100dvh - 84px);
   overflow: hidden; border-radius: 18px;
   background: radial-gradient(ellipse at 50% 40%, rgba(255, 255, 255, .1), rgba(10, 6, 30, .35));
   border: 1px solid var(--line); box-shadow: 0 10px 40px rgba(10, 4, 40, .45);

@@ -40,13 +40,13 @@
     studio: { stand: [[2.7, 9.3], [2.7, 11.7]] },
     repair: { stand: [[14.5, 11.05], [17.1, 11.05]] },
     cafe: { stand: [[7.6, 12.35], [13.15, 10.9]], sitBy: { kuro: [7.55, 11.55], yuki: [13.2, 10.15] }, sit: [[7.55, 11.55], [13.2, 10.15]] },
-    rest: { stand: [[-7.45, -2.91], [-7.45, 0.39]], sitBy: { kuro: [-7.45, -2.91], yuki: [-7.45, 0.39] } }
+    rest: { stand: [[-8.65, -2.91], [-8.65, 0.39]], sitBy: { kuro: [-8.65, -2.91], yuki: [-8.65, 0.39] } }
   };
   W.REST_DOOR = [0.42, 5.35];
   W.SPAWN = [13.7, 1.0];
   W.ZONE_LABELS = {
-    office: { at: [2.4, 4.6] }, sales: { at: [11.15, 6.15] }, studio: { at: [3.0, 13.2] },
-    repair: { at: [15.6, 13.2] }, cafe: { at: [9.6, 13.4] }, rest: { at: [-8.25, -3.05] }, store: { at: [-7.55, 4.9] }
+    office: { at: [2.4, 4.6] }, sales: { at: [11.15, 6.42] }, studio: { at: [3.0, 13.2] },
+    repair: { at: [15.6, 13.2] }, cafe: { at: [9.6, 13.4] }, rest: { at: [-9.45, -2.7] }, store: { at: [-8.55, 3.5] }
   };
   /* Measured plates of the 7eff265 signs. Drawing is unchanged; the overlap test reads these. */
   W.SHOP_SIGNS = [
@@ -525,18 +525,14 @@
      Storeroom is the left end, rest room the right end. */
   function backHouse() {
     const C = R.ctx;
-    const xOut = -8.7, xWall = -6.35, xShop = -5.48;
+    const xOut = -9.95, xWall = -7.5, xShop = -5.48;
     const y0 = -3.5, y1 = 8.45, ySplit = 1.28;
-    quad(xOut, y0, xShop, y1, 0, '#e3d4ee', 'rgba(40,24,60,.25)');
-    quad(xOut, ySplit, xWall, y1, 0, '#c5ced8', 'rgba(30,32,44,.35)');
-    quad(-8.35, 3.15, -6.55, 4.55, 0.15, '#b7c0cc', null);
-    quad(-6.15, y0 + 0.25, -5.65, y1 - 0.2, 0.25, '#f7c4e4', 'rgba(120,40,90,.3)');
-    quad(-6.0, y0 + 0.4, -5.78, y1 - 0.35, 0.4, '#f3a8d4', null);
-    quad(-6.22, -0.55, -5.62, 0.95, 0.45, '#d7c4a2', 'rgba(80,50,30,.35)');
-    quad(-6.2, 4.95, -5.58, 5.85, 0.45, '#c9b48a', 'rgba(80,50,30,.35)');
-    [[4.55, 4.72], [6.55, 6.72]].forEach((seg) => {
-      for (let x = -8.2; x < -6.55; x += 0.42) quad(x, seg[0], x + 0.24, seg[1], 0.32, '#e6b325', null);
-    });
+    quad(xOut, y0, xShop, y1, 0, '#e7dced', 'rgba(40,24,60,.25)');
+    quad(xOut, ySplit, xWall, y1, 0, '#d5dde6', 'rgba(30,32,44,.28)');
+    quad(-6.85, y0 + 0.35, -6.15, y1 - 0.25, 0.2, '#f4b7d8', 'rgba(120,40,90,.28)');
+    quad(-6.62, y0 + 0.55, -6.38, y1 - 0.45, 0.35, '#e98cbc', null);
+    quad(-8.95, 1.55, -8.88, 7.15, 0.3, '#e6b325', null);
+    quad(-8.15, 1.55, -8.08, 7.15, 0.3, '#e6b325', null);
     faceY(y0, xWall, xShop, 0, 22, '#6a5fa6', R.OUT);
     faceY(y1, xOut, xShop, 0, 22, '#7d6cb8', R.OUT);
     faceX(xOut, ySplit, y1, 0, 32, '#525c6c', R.OUT);
@@ -566,81 +562,66 @@
     doorMark(5.85, 'box');
 
     function sconce(y) {
-      const p = P(-5.62, y, 16);
+      const p = P(-6.12, y, 28);
       C.save(); C.translate(p[0], p[1]);
-      R.rr(-10, -6, 20, 14, 3, '#6a4a32', 'rgba(22,10,40,.75)', 1.2);
-      circ(0, 11, 7.2, '#ffe6b0', 'rgba(22,10,40,.8)', 1.2);
-      circ(0, 11, 3.2, '#fff4d2');
+      R.rr(-7, -4, 14, 9, 2, '#6a4a32', 'rgba(22,10,40,.75)', 1);
+      circ(0, 5, 4.2, '#ffe6b0', 'rgba(22,10,40,.8)', 1);
+      circ(0, 5, 1.8, '#fff4d2');
       C.restore();
-      W.hallLamps.push({ x: -5.62, y, px: p[0], py: p[1] + 11 });
+      W.hallLamps.push({ x: -6.12, y, px: p[0], py: p[1] + 5 });
     }
     W.hallLamps = [];
     W.hallWindows = [];
-    [-2.7, -1.35, 1.55, 3.15, 4.35, 7.15].forEach(sconce);
+    [-2.6, 1.2, 4.3, 7.1].forEach(sconce);
 
-    box({ x: -6.42, y: -2.85, w: 0.85, d: 0.48, h: 14, c: '#8d5a32', top: '#e8c48a', left: '#6b4326', right: '#5a3820' });
-    [[-6.22, -2.7, '#ffd0e6', '#f2a0c4'], [-5.95, -2.52, '#d5ecff', '#8eb4e0']].forEach((s) => {
-      const p = P(s[0], s[1], 15);
+    box({ x: -7.22, y: -2.85, w: 0.52, d: 0.3, h: 8, c: '#8d5a32', top: '#e8c48a', left: '#6b4326', right: '#5a3820' });
+    [[-7.08, -2.74, '#ffd0e6'], [-6.86, -2.62, '#d5ecff']].forEach((s) => {
+      const p = P(s[0], s[1], 10);
       C.save(); C.translate(p[0], p[1]);
-      ell(-11, 0, 10, 4.2, s[2], 'rgba(22,10,40,.8)', 1.2);
-      ell(11, 0, 10, 4.2, s[3], 'rgba(22,10,40,.8)', 1.2);
+      ell(0, 0, 6, 2.6, s[2], 'rgba(22,10,40,.8)', 1);
       C.restore();
     });
     (function () {
-      const p = P(-6.22, 1.85, 22);
+      const p = P(-7.15, -1.15, 3);
+      box({ x: -7.28, y: -1.28, w: 0.24, d: 0.24, h: 4, c: '#c45b4a', top: '#e7a090', left: '#a84838', right: '#8a382c' });
+      C.save(); C.translate(p[0], p[1] - 4);
+      ell(-2.4, -5, 2.8, 2.1, '#3aaa62', 'rgba(12,48,28,.7)', 0.7);
+      ell(2.4, -6, 2.6, 2, '#57c47e', 'rgba(12,48,28,.7)', 0.7);
+      ell(0, -8, 2.8, 2.1, '#1f7a46', 'rgba(12,48,28,.75)', 0.7);
+      C.restore();
+    })();
+    [[-1.9, '#ffd0e6', '#c45b88'], [0.65, '#d5ecff', '#5b7ec4'], [5.0, '#fff1c4', '#c4a056']].forEach((f) => {
+      const p = P(-7.28, f[0], 22);
       C.save(); C.translate(p[0], p[1]);
-      line([-28, 0], [28, 0], '#6a4a32', 3.2);
-      [-16, 14].forEach((x) => { line([x, 0], [x, 8], '#5c6574', 2.2); circ(x, 9, 2.2, '#e7eef8'); });
-      R.rr(-28, 10, 22, 28, 4, '#3a4a78', 'rgba(22,10,40,.75)', 1.2);
-      R.rr(6, 11, 20, 26, 4, '#c45b88', 'rgba(22,10,40,.6)', 1.2);
+      R.rr(-8, -10, 16, 13, 2, '#6a4a32', 'rgba(22,10,40,.75)', 1);
+      rect(-6, -8, 12, 9, f[1]);
+      rect(-4.5, -6.5, 9, 6, f[2]);
+      C.restore();
+    });
+    box({ x: -7.22, y: 1.55, w: 0.62, d: 0.28, h: 5, c: '#8d5a32', top: '#e7c49a', left: '#6b4326', right: '#5a3820' });
+    box({ x: -7.22, y: 1.74, w: 0.62, d: 0.07, h: 7, z: 5, c: '#6a4a32', top: '#a67a48', left: '#5a3820', right: '#4a2e18' });
+    (function () {
+      const p = P(-7.05, 3.35, 18);
+      C.save(); C.translate(p[0], p[1]);
+      line([-12, 0], [12, 0], '#6a4a32', 2.4);
+      [-7, 7].forEach((x) => { line([x, 0], [x, 6], '#5c6574', 1.8); circ(x, 7, 1.6, '#e7eef8'); });
+      R.rr(-12, 8, 10, 16, 3, '#3a4a78', 'rgba(22,10,40,.75)', 1);
+      R.rr(2, 9, 10, 15, 3, '#c45b88', 'rgba(22,10,40,.6)', 1);
       C.restore();
     })();
     (function () {
-      const p = P(-6.22, 3.35, 24);
-      C.save(); C.translate(p[0], p[1]);
-      R.rr(-28, -18, 56, 34, 3, '#c4895a', 'rgba(40,22,10,.85)', 1.4);
-      rect(-24, -14, 48, 26, '#f6e6c4');
-      rect(-22, -12, 13, 9, '#ffd0e6');
-      rect(-7, -11, 14, 8, '#d5ecff');
-      rect(9, -11, 11, 8, '#d8f5d0');
-      rect(-21, 0, 16, 8, '#fff6d0');
-      rect(-2, 1, 14, 7, '#f0d0d8');
-      C.restore();
+      box({ x: -6.28, y: 4.55, w: 0.16, d: 0.16, h: 12, c: '#e23d3d', top: '#ff8d7a', left: '#c42e2e', right: '#9a2424' });
+      const p = P(-6.2, 4.66, 12);
+      circ(p[0], p[1], 1.8, '#2a2e38');
+      line([p[0], p[1]], [p[0] + 5, p[1] + 3], '#2a2e38', 1.2);
     })();
-    box({ x: -6.38, y: 7.35, w: 0.62, d: 0.55, h: 22, c: '#e7eef8', top: '#f7fbff', left: '#c5d0e0', right: '#a8b4c8' });
+    box({ x: -7.15, y: 7.35, w: 0.42, d: 0.38, h: 16, c: '#e7eef8', top: '#f7fbff', left: '#c5d0e0', right: '#a8b4c8' });
     (function () {
-      const p = P(-6.05, 7.65, 22);
+      const p = P(-6.95, 7.55, 16);
       C.save(); C.translate(p[0], p[1]);
-      circ(0, -14, 11, '#5eb6f5', 'rgba(20,40,80,.7)', 1.4);
-      circ(-3.2, -18, 3.4, 'rgba(255,255,255,.85)');
-      rect(-4.6, 1, 9.2, 5, '#b9c6da');
-      circ(6.2, 3.4, 2.8, '#9fd0ff', '#5a6a84', 1);
-      C.restore();
-    })();
-
-    (function () {
-      const p = P(-6.28, -1.45, 3);
-      box({ x: -6.4, y: -1.62, w: 0.28, d: 0.28, h: 5, c: '#c45b4a', top: '#e7a090', left: '#a84838', right: '#8a382c' });
-      C.save(); C.translate(p[0], p[1] - 6);
-      ell(-3, -6, 3.4, 2.6, '#3aaa62', 'rgba(12,48,28,.7)', 0.8);
-      ell(3, -7, 3.2, 2.5, '#57c47e', 'rgba(12,48,28,.7)', 0.8);
-      ell(0, -9, 3.3, 2.6, '#1f7a46', 'rgba(12,48,28,.75)', 0.8);
-      C.restore();
-    })();
-    (function () {
-      box({ x: -6.4, y: 4.15, w: 0.2, d: 0.2, h: 14, c: '#e23d3d', top: '#ff8d7a', left: '#c42e2e', right: '#9a2424' });
-      const p = P(-6.28, 4.32, 14);
-      C.save(); C.translate(p[0], p[1]);
-      circ(0, -2, 2.4, '#2a2e38', '#111', 0.7);
-      line([2, 0], [7, 4], '#2a2e38', 1.4);
-      C.restore();
-    })();
-    (function () {
-      const p = P(-6.15, 6.55, 8);
-      C.save(); C.translate(p[0], p[1]);
-      ell(0, 0, 8, 3.2, '#2a2e38', 'rgba(22,10,40,.7)', 1);
-      ell(-3, -1, 5, 2.2, '#f0d15a', 'rgba(40,30,10,.55)', 0.8);
-      ell(3, 0.4, 4.5, 2, '#3a4258', 'rgba(22,10,40,.55)', 0.8);
+      circ(0, -10, 8, '#5eb6f5', 'rgba(20,40,80,.7)', 1.2);
+      circ(-2.2, -13, 2.4, 'rgba(255,255,255,.85)');
+      rect(-3.4, 1, 6.8, 4, '#b9c6da');
       C.restore();
     })();
 
@@ -648,16 +629,16 @@
       box({ x, y, w: 0.07, d: 0.08, h, c: '#8b95a6', top: '#d5dbe6', left: '#6e7788', right: '#5c6574' });
     }
     function rack(x, y, w, d) {
-      upright(x, y, 32); upright(x + w - 0.07, y, 32);
-      upright(x, y + d - 0.08, 32); upright(x + w - 0.07, y + d - 0.08, 32);
-      [8, 17, 26].forEach((z) => box({ x, y, w, d, h: 1.1, z, c: '#9aa3b4', top: '#e4e8f0', left: '#7d8798', right: '#6a7384' }));
+      upright(x, y, 30); upright(x + w - 0.07, y, 30);
+      upright(x, y + d - 0.08, 30); upright(x + w - 0.07, y + d - 0.08, 30);
+      [6, 20].forEach((z) => box({ x, y, w, d, h: 1.1, z, c: '#9aa3b4', top: '#e4e8f0', left: '#7d8798', right: '#6a7384' }));
     }
     const labels = [];
     function carton(x, y, z, w, d, h, col, label) {
       box({ x, y, w, d, h, z, c: col, top: shade(col, 1.16), left: shade(col, 0.84), right: shade(col, 0.7) });
       if (!label) return;
-      const q = P(x + w * 0.5, y + d * 0.96, z + h * 0.55);
-      labels.push([label, q, w > 0.7 ? 6 : 5]);
+      const q = P(x + w * 0.72, y + d * 0.2, z + h * 0.45);
+      labels.push([label, q]);
     }
     function pcCase(x, y, z) {
       box({ x, y, w: 0.38, d: 0.5, h: 11, z, c: '#2c3348', top: '#45506e', left: '#232838', right: '#1a1e2c' });
@@ -668,136 +649,64 @@
     function keyboard(x, y, z, col) {
       box({ x, y, w: 0.55, d: 0.2, h: 1.3, z, c: col, top: shade(col, 1.2), left: shade(col, 0.8), right: shade(col, 0.65) });
     }
-    rack(-8.55, 1.7, 1.9, 0.42);
-    carton(-8.48, 1.76, 9, 0.7, 0.3, 5.4, '#d7c4a2', 'CASE');
-    carton(-7.55, 1.76, 9, 0.62, 0.3, 5, '#d5e4f4', 'GPU');
-    carton(-8.42, 1.78, 18, 0.62, 0.3, 4.8, '#e7d3a4', 'RAM');
-    carton(-7.58, 1.78, 18, 0.55, 0.3, 4.6, '#f0d0d8', 'MAIN');
-    carton(-8.15, 1.8, 26.5, 0.85, 0.3, 3.4, '#c9d4e8', 'MON');
-    rack(-8.5, 6.55, 1.55, 0.4);
-    carton(-8.42, 6.6, 9, 0.7, 0.3, 5.4, '#e7c9a0', 'SSD');
-    carton(-7.65, 6.6, 9, 0.55, 0.3, 5, '#d8def0', 'PSU');
-    pcCase(-8.38, 6.62, 18);
-    keyboard(-7.7, 6.68, 18.2, '#3a4466');
-    keyboard(-7.7, 6.68, 20, '#ff8fb8');
+    rack(-9.82, 1.5, 0.48, 3.35);
+    carton(-9.76, 1.62, 7.2, 0.38, 0.55, 5, '#d7c4a2', 'CASE');
+    carton(-9.76, 2.82, 7.2, 0.38, 0.55, 5, '#d5e4f4', 'GPU');
+    carton(-9.76, 4.02, 7.2, 0.38, 0.55, 5, '#e7d3a4', 'RAM');
+    carton(-9.76, 1.66, 21.2, 0.38, 0.55, 4, '#f0d0d8', null);
+    carton(-9.76, 2.86, 21.2, 0.38, 0.55, 4, '#d8def0', null);
+    pcCase(-9.74, 4.05, 21.2);
 
-    box({ x: -8.5, y: 2.4, w: 0.48, d: 0.38, h: 14, c: '#8d5a32', top: '#e4b67e', left: '#6b4326', right: '#5a3820' });
-    [4, 8, 12].forEach((z) => line(P(-8.5, 2.76, z), P(-8.02, 2.76, z), 'rgba(40,22,10,.55)', 0.9));
-    text('PARTS', P(-8.26, 2.72, 15)[0], P(-8.26, 2.72, 15)[1], 4, '#3a2414', { stroke: '#fff', strokeW: 1.4 });
-    box({ x: -7.15, y: 1.85, w: 0.55, d: 0.42, h: 6, c: '#2f6b45', top: '#163828', left: '#245538', right: '#1c4230' });
-    [-6.95, -6.78].forEach((dx, i) => {
-      const q = P(dx, 2.2, 7);
-      circ(q[0], q[1], 2.2, i ? '#ffd36b' : '#7ee0ff', 'rgba(8,20,12,.7)', 0.7);
-    });
-    box({ x: -8.45, y: 3.05, w: 0.95, d: 0.42, h: 11, c: '#6a7384', top: '#f3b7d4', left: '#5c6574', right: '#4e5664' });
-    [-8.28, -8.02, -7.76].forEach((dx, i) => {
-      const q = P(dx, 3.4, 12);
-      C.save(); C.translate(q[0], q[1]);
-      rect(-4, -1.4, 8, 2, i === 1 ? '#f3b7d4' : '#d5dbe8', 'rgba(22,10,40,.5)', 0.6);
-      C.restore();
-    });
-    text('ESD', P(-8.0, 3.38, 14)[0], P(-8.0, 3.38, 14)[1], 5, '#5a3050', { stroke: '#fff', strokeW: 1.6 });
-    box({ x: -7.4, y: 2.45, w: 0.78, d: 0.42, h: 11, c: '#8d5a32', top: '#e4b67e', left: '#6b4326', right: '#5a3820' });
-    keyboard(-7.22, 2.55, 11.2, '#2a3144');
+    box({ x: -9.78, y: 5.35, w: 0.48, d: 0.7, h: 12, c: '#8d5a32', top: '#e4b67e', left: '#6b4326', right: '#5a3820' });
+    box({ x: -9.72, y: 6.25, w: 0.42, d: 0.85, h: 16, c: '#6a7384', top: '#d5dbe6', left: '#5c6574', right: '#4e5664' });
     (function () {
-      const p = P(-7.02, 2.78, 12);
-      C.save(); C.translate(p[0], p[1]);
-      ell(-7, 0, 3, 1.5, '#f7f7f7', 'rgba(40,40,40,.65)', 0.8);
-      R.rr(-1, -4, 10, 6, 1, '#e7eef8', 'rgba(22,10,40,.65)', 0.8);
-      rect(0.4, -3, 7, 3, '#243056');
-      C.restore();
-    })();
-    box({ x: -7.45, y: 3.55, w: 0.46, d: 0.36, h: 10, c: '#d5dbe6', top: '#f4f7fb', left: '#b7c0d0', right: '#9aa3b4' });
-    (function () {
-      const p = P(-7.22, 3.82, 11);
-      C.save(); C.translate(p[0], p[1]);
-      R.rr(-6, -3, 9, 5, 0.7, '#1c1830', 'rgba(22,10,40,.7)', 0.7);
-      rect(-5, -2.3, 7, 3.4, '#9fd0ff');
-      R.rr(3.4, -4, 4.2, 5.4, 0.4, '#f6e6c0', 'rgba(40,22,10,.55)', 0.6);
-      C.restore();
-    })();
-    (function () {
-      const p = P(-7.55, 4.25, 2);
-      C.save(); C.translate(p[0], p[1]);
-      ell(-6, 0, 5.5, 2.4, '#f0d15a', 'rgba(40,30,10,.65)', 0.9);
-      ell(5, 1, 5, 2.2, '#2a3142', 'rgba(22,10,40,.65)', 0.9);
-      ell(0, -1.2, 4, 1.8, '#ff8fb8', 'rgba(40,16,30,.5)', 0.7);
-      C.restore();
-    })();
-    (function () {
-      const p = P(-8.55, 4.7, 16);
-      C.save(); C.translate(p[0], p[1]);
-      R.rr(-16, -12, 32, 22, 2, '#f4f7fb', 'rgba(40,22,10,.75)', 1.1);
-      rect(-13, -9, 26, 16, '#f7fbff');
-      [[-11, -6, 14], [-11, -1, 10], [-11, 3, 16]].forEach((s) => {
-        line([s[0], s[1]], [s[0] + s[2], s[1]], s[1] < 0 ? '#5b8def' : '#e07a9a', 1.1);
-      });
-      C.restore();
-    })();
-    box({ x: -8.45, y: 5.15, w: 0.22, d: 0.22, h: 14, c: '#e23d3d', top: '#ff8d7a', left: '#c42e2e', right: '#9a2424' });
-    (function () {
-      const p = P(-8.32, 5.32, 14);
-      circ(p[0], p[1], 2.2, '#2a2e38');
-      line([p[0], p[1]], [p[0] + 6, p[1] + 3], '#2a2e38', 1.3);
-    })();
-    (function () {
-      const p = P(-8.35, 6.05, 2);
-      box({ x: -8.48, y: 5.92, w: 0.26, d: 0.26, h: 5, c: '#e07a9a', top: '#f6b4cb', left: '#c45b88', right: '#a84870' });
+      const p = P(-7.72, 1.85, 2);
+      box({ x: -7.85, y: 1.7, w: 0.24, d: 0.24, h: 5, c: '#e07a9a', top: '#f6b4cb', left: '#c45b88', right: '#a84870' });
       C.save(); C.translate(p[0], p[1] - 5);
-      ell(-3.5, -5, 3.6, 2.6, '#2f9a5a', 'rgba(12,48,28,.75)', 0.8);
-      ell(3.2, -6, 3.4, 2.5, '#46c279', 'rgba(12,48,28,.75)', 0.8);
-      ell(0, -8.5, 3.6, 2.6, '#1f7a46', 'rgba(12,48,28,.8)', 0.8);
+      ell(-3.2, -5, 3.2, 2.4, '#2f9a5a', 'rgba(12,48,28,.75)', 0.8);
+      ell(2.8, -6, 3, 2.3, '#46c279', 'rgba(12,48,28,.75)', 0.8);
+      ell(0, -8, 3.2, 2.4, '#1f7a46', 'rgba(12,48,28,.8)', 0.8);
       C.restore();
     })();
-    function chair(x, y, cloth) {
-      box({ x, y, w: 0.36, d: 0.34, h: 6, c: cloth, top: shade(cloth, 1.15), left: shade(cloth, 0.82), right: shade(cloth, 0.68) });
-      box({ x, y: y + 0.26, w: 0.36, d: 0.08, h: 9, z: 6, c: shade(cloth, 0.75), top: shade(cloth, 0.9), left: shade(cloth, 0.6), right: shade(cloth, 0.5) });
-    }
-    chair(-6.95, 4.25, '#6a7eb8');
-    chair(-7.15, 6.95, '#c46b8a');
-    box({ x: -8.5, y: 7.45, w: 1.05, d: 0.62, h: 3, c: '#c4a574', top: '#e8cca0', left: '#a68458', right: '#8d6d44' });
-    box({ x: -8.38, y: 7.55, w: 0.46, d: 0.38, h: 5, z: 3, c: '#e7d3a4', top: '#f3e4c4', left: '#c4b08a', right: '#a89070' });
-    box({ x: -7.84, y: 7.62, w: 0.4, d: 0.34, h: 4.6, z: 3, c: '#d5e4f4', top: '#eaf3fb', left: '#b0c0d4', right: '#94a4b8' });
-    text('CASE', P(-8.14, 7.9, 5.6)[0], P(-8.14, 7.9, 5.6)[1], 5, '#1a1428', { stroke: '#fff', strokeW: 1.8 });
-    text('PSU', P(-7.64, 7.92, 5.2)[0], P(-7.64, 7.92, 5.2)[1], 5, '#1a1428', { stroke: '#fff', strokeW: 1.8 });
+    box({ x: -7.82, y: 4.35, w: 0.18, d: 0.18, h: 13, c: '#e23d3d', top: '#ff8d7a', left: '#c42e2e', right: '#9a2424' });
     (function () {
-      box({ x: -7.25, y: 7.55, w: 0.55, d: 0.22, h: 2, c: '#6a7384', top: '#c5ccd8', left: '#5c6574', right: '#4e5664' });
-      const a = P(-7.12, 7.74, 2), b = P(-6.82, 7.74, 2);
-      circ(a[0], a[1], 3.2, '#2a3142', '#8b95a6', 1.2);
-      circ(b[0], b[1], 3.2, '#2a3142', '#8b95a6', 1.2);
-      const foot = P(-6.96, 7.7, 3), grip = P(-6.82, 7.82, 16);
-      line(foot, grip, '#5c6574', 2.2);
-      line([grip[0] - 6, grip[1]], [grip[0] + 6, grip[1] - 2], '#4a5568', 2.2);
+      const p = P(-7.72, 4.5, 13);
+      circ(p[0], p[1], 2, '#2a2e38');
+      line([p[0], p[1]], [p[0] + 5, p[1] + 2], '#2a2e38', 1.2);
+    })();
+    box({ x: -7.85, y: 7.15, w: 0.32, d: 0.3, h: 6, c: '#6a7eb8', top: '#8ea4d4', left: '#556898', right: '#465888' });
+    box({ x: -7.85, y: 7.4, w: 0.32, d: 0.08, h: 8, z: 6, c: '#556898', top: '#6a7eb8', left: '#465888', right: '#3a4870' });
+    box({ x: -9.72, y: 7.35, w: 0.7, d: 0.7, h: 3, c: '#c4a574', top: '#e8cca0', left: '#a68458', right: '#8d6d44' });
+    box({ x: -9.62, y: 7.48, w: 0.42, d: 0.42, h: 5, z: 3, c: '#e7d3a4', top: '#f3e4c4', left: '#c4b08a', right: '#a89070' });
+    (function () {
+      box({ x: -8.85, y: 7.55, w: 0.5, d: 0.2, h: 2, c: '#6a7384', top: '#c5ccd8', left: '#5c6574', right: '#4e5664' });
+      const a = P(-8.72, 7.72, 2), b = P(-8.48, 7.72, 2);
+      circ(a[0], a[1], 3, '#2a3142', '#8b95a6', 1.1);
+      circ(b[0], b[1], 3, '#2a3142', '#8b95a6', 1.1);
+      const foot = P(-8.58, 7.68, 3), grip = P(-8.4, 7.85, 15);
+      line(foot, grip, '#5c6574', 2);
+      line([grip[0] - 5, grip[1]], [grip[0] + 5, grip[1] - 2], '#4a5568', 2);
     })();
     (function () {
-      const foot = P(-7.55, 8.15, 1), top = P(-7.15, 8.22, 26);
-      line(foot, top, '#c4a574', 2.4);
-      line([foot[0] + 8, foot[1] + 2], [top[0] + 8, top[1] + 2], '#a68458', 2.4);
+      const foot = P(-8.2, 8.15, 1), top = P(-7.85, 8.22, 24);
+      line(foot, top, '#c4a574', 2.2);
+      line([foot[0] + 7, foot[1] + 2], [top[0] + 7, top[1] + 2], '#a68458', 2.2);
       for (let i = 1; i <= 4; i++) {
         const t = i / 5;
         line(
           [foot[0] + (top[0] - foot[0]) * t, foot[1] + (top[1] - foot[1]) * t],
-          [foot[0] + 8 + (top[0] - foot[0]) * t, foot[1] + 2 + (top[1] - foot[1]) * t],
-          '#e8cca0', 1.6
+          [foot[0] + 7 + (top[0] - foot[0]) * t, foot[1] + 2 + (top[1] - foot[1]) * t],
+          '#e8cca0', 1.4
         );
       }
     })();
+    labels.forEach((l) => text(l[0], l[1][0], l[1][1], 6, '#1a1428', { stroke: '#fff', strokeW: 2 }));
     (function () {
-      const p = P(-7.15, 7.15, 8);
-      C.save(); C.translate(p[0], p[1]);
-      R.rr(-11, -6, 16, 11, 1, '#1c2030', 'rgba(22,10,40,.75)', 1);
-      rect(-9, -4.5, 12, 8, '#243056');
-      rect(-8, -3.5, 10, 1.4, '#7ee0ff');
-      line([-2, 5], [2, 9], '#5c6574', 1.6);
-      C.restore();
-    })();
-    labels.forEach((l) => text(l[0], l[1][0], l[1][1], l[2], '#1a1428', { stroke: '#fff', strokeW: 2 }));
-    (function () {
-      const p = P(-7.55, 4.6, 42);
-      line([p[0], p[1] + 10], [p[0], p[1]], '#5c6574', 1.5);
-      circ(p[0], p[1] + 2, 6.5, '#fff1c4', 'rgba(40,30,10,.65)', 1);
-      circ(p[0], p[1] + 2, 2.8, '#ffe08a');
-      W.storeLamp = { x: -7.55, y: 4.6, px: p[0], py: p[1] + 2 };
+      const p = P(-8.45, 3.6, 40);
+      line([p[0], p[1] + 8], [p[0], p[1]], '#5c6574', 1.5);
+      circ(p[0], p[1] + 2, 6, '#fff1c4', 'rgba(40,30,10,.65)', 1);
+      circ(p[0], p[1] + 2, 2.6, '#ffe08a');
+      W.storeLamp = { x: -8.45, y: 3.6, px: p[0], py: p[1] + 2 };
     })();
 
     function hullOf(corners, top) {
@@ -806,27 +715,27 @@
       return convexHull(pts);
     }
     W.backPolys = [hullOf([[xOut, y0], [xShop, y0], [xShop, y1], [xOut, y1]], 44)];
-    const join = [-6.0, 0.25];
+    const join = [-7.05, 0.25];
     const door = [0.42, 5.35];
-    const toShop = [[-5.85, 2.4], [-5.8, 5.35], [-4.4, 5.3], [-2.2, 5.35], door];
+    const toShop = [[-6.45, 2.4], [-6.4, 5.35], [-4.2, 5.3], [-2.0, 5.35], door];
     function hallPoints() {
-      return [door, [-2.2, 5.35], [-4.4, 5.3], [-5.8, 5.35], [-5.85, 2.4], [-5.85, 0.3], join];
+      return [door, [-2.0, 5.35], [-4.2, 5.3], [-6.4, 5.35], [-6.45, 2.4], [-6.5, 0.3], join];
     }
     function bedApproach(x, y) {
-      if (y < -1) return [join, [-6.5, -0.15], [-7.15, -1.5], [x, y]];
-      return [join, [-6.5, 0.45], [-7.15, 0.4], [x, y]];
+      if (y < -1) return [join, [-7.7, -0.1], [-8.3, -1.5], [x, y]];
+      return [join, [-7.7, 0.45], [-8.3, 0.4], [x, y]];
     }
     W.routeToRest = function (x, y) { return hallPoints().concat(bedApproach(x, y)); };
     W.routeToDoor = function (x, y) {
-      if (x < -6.2 && y < 1.35) return bedApproach(x, y).slice().reverse().concat(toShop);
-      if (x < -6.2) return [[-5.9, Math.max(1.6, Math.min(8.0, y))], join].concat(toShop);
+      if (x < -7.4 && y < 1.35) return bedApproach(x, y).slice().reverse().concat(toShop);
+      if (x < -7.4) return [[-6.5, Math.max(1.6, Math.min(8.0, y))], join].concat(toShop);
       return [join].concat(toShop);
     };
   }
 
   function restRoom() {
     /* Slide the approved room onto the right end of the wing. Interior stays put. */
-    const DX = 1.05, DY = -3.55;
+    const DX = -0.15, DY = -3.55;
     const P = (x, y, z) => R.P(x + DX, y + DY, z);
     const box = (o) => R.box(Object.assign({}, o, { x: o.x + DX, y: o.y + DY }));
     const faceY = (yc, xa, xb, za, zb, fill, stroke, lw) => R.faceY(yc + DY, xa + DX, xb + DX, za, zb, fill, stroke, lw);

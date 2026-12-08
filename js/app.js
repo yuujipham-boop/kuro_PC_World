@@ -340,7 +340,7 @@
     let path = [];
     if (outsideNow && outsideDest && W.routeToDoor && W.routeToRest) {
       const back = W.routeToDoor(ch.x, ch.y);
-      const join = [-6.0, 0.25];
+      const join = [-7.05, 0.25];
       for (let i = 0; i < back.length; i++) {
         path.push(back[i]);
         if (Math.hypot(back[i][0] - join[0], back[i][1] - join[1]) < 0.3) break;
