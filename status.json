@@ -1,12 +1,12 @@
 {
-  "updated_at": "2026-12-08T19:14:54+07:00",
+  "updated_at": "2026-12-08T19:48:37+07:00",
   "agents": {
     "kuro": {
       "name": "Kuro-chan",
-      "state": "working",
+      "state": "done",
       "zone": "office",
-      "task": "Nhờ Cursor chuyển nhà kho sang trái, thêm chi tiết",
-      "updated_at": "2026-12-08T19:14:54+07:00"
+      "task": "Đã chuyển nhà kho sang trái, thêm chi tiết",
+      "updated_at": "2026-12-08T19:48:37+07:00"
     },
     "yuki": {
       "name": "Yuki",
@@ -17,11 +17,6 @@
     }
   },
   "log": [
-    {
-      "at": "2026-12-06T11:16:40+07:00",
-      "agent": "kuro",
-      "text": "Cursor xong: 162 ca, tiếng bíp thật, tải nhạc lên jukebox"
-    },
     {
       "at": "2026-12-06T11:22:50+07:00",
       "agent": "kuro",
@@ -116,6 +111,11 @@
       "at": "2026-12-08T19:14:54+07:00",
       "agent": "kuro",
       "text": "Onii-sama muốn đổi nhà kho từ phải sang trái và thêm chi tiết cho khu nhân viên"
+    },
+    {
+      "at": "2026-12-08T19:48:37+07:00",
+      "agent": "kuro",
+      "text": "Nhà kho giờ ở bên trái, phòng nghỉ bên phải, kho đầy hàng gọn gàng, hành lang rõ hơn (44b7314)"
     }
   ]
 }
