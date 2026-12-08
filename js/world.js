@@ -531,8 +531,8 @@
     quad(xOut, ySplit, xWall, y1, 0, '#d5dde6', 'rgba(30,32,44,.28)');
     quad(-6.85, y0 + 0.35, -6.15, y1 - 0.25, 0.2, '#f4b7d8', 'rgba(120,40,90,.28)');
     quad(-6.62, y0 + 0.55, -6.38, y1 - 0.45, 0.35, '#e98cbc', null);
-    quad(-8.95, 1.55, -8.88, 7.15, 0.3, '#e6b325', null);
-    quad(-8.15, 1.55, -8.08, 7.15, 0.3, '#e6b325', null);
+    quad(-8.62, 1.55, -8.55, 6.85, 0.3, '#e6b325', null);
+    quad(-8.08, 1.55, -8.01, 6.85, 0.3, '#e6b325', null);
     faceY(y0, xWall, xShop, 0, 22, '#6a5fa6', R.OUT);
     faceY(y1, xOut, xShop, 0, 22, '#7d6cb8', R.OUT);
     faceX(xOut, ySplit, y1, 0, 32, '#525c6c', R.OUT);
@@ -628,10 +628,10 @@
     function upright(x, y, h) {
       box({ x, y, w: 0.07, d: 0.08, h, c: '#8b95a6', top: '#d5dbe6', left: '#6e7788', right: '#5c6574' });
     }
-    function rack(x, y, w, d) {
-      upright(x, y, 30); upright(x + w - 0.07, y, 30);
-      upright(x, y + d - 0.08, 30); upright(x + w - 0.07, y + d - 0.08, 30);
-      [6, 20].forEach((z) => box({ x, y, w, d, h: 1.1, z, c: '#9aa3b4', top: '#e4e8f0', left: '#7d8798', right: '#6a7384' }));
+    function rack(x, y, w, d, zs, h) {
+      upright(x, y, h); upright(x + w - 0.07, y, h);
+      upright(x, y + d - 0.08, h); upright(x + w - 0.07, y + d - 0.08, h);
+      zs.forEach((z) => box({ x, y, w, d, h: 1.1, z, c: '#9aa3b4', top: '#e4e8f0', left: '#7d8798', right: '#6a7384' }));
     }
     const labels = [];
     function carton(x, y, z, w, d, h, col, label) {
@@ -641,64 +641,118 @@
       labels.push([label, q]);
     }
     function pcCase(x, y, z) {
-      box({ x, y, w: 0.38, d: 0.5, h: 11, z, c: '#2c3348', top: '#45506e', left: '#232838', right: '#1a1e2c' });
-      const q = P(x + 0.2, y + 0.48, z + 6);
-      circ(q[0], q[1], 2.4, '#7ee0ff', '#0c1428', 0.7);
-      circ(q[0] + 5, q[1] + 3, 1.15, '#5dff9a');
+      box({ x, y, w: 0.34, d: 0.4, h: 7.5, z, c: '#2c3348', top: '#45506e', left: '#232838', right: '#1a1e2c' });
+      const q = P(x + 0.16, y + 0.38, z + 4);
+      circ(q[0], q[1], 2, '#7ee0ff', '#0c1428', 0.7);
+      circ(q[0] + 4, q[1] + 2.2, 1, '#5dff9a');
     }
     function keyboard(x, y, z, col) {
-      box({ x, y, w: 0.55, d: 0.2, h: 1.3, z, c: col, top: shade(col, 1.2), left: shade(col, 0.8), right: shade(col, 0.65) });
+      box({ x, y, w: 0.4, d: 0.16, h: 1.2, z, c: col, top: shade(col, 1.2), left: shade(col, 0.8), right: shade(col, 0.65) });
     }
-    rack(-9.82, 1.5, 0.48, 3.35);
-    carton(-9.76, 1.62, 7.2, 0.38, 0.55, 5, '#d7c4a2', 'CASE');
-    carton(-9.76, 2.82, 7.2, 0.38, 0.55, 5, '#d5e4f4', 'GPU');
-    carton(-9.76, 4.02, 7.2, 0.38, 0.55, 5, '#e7d3a4', 'RAM');
-    carton(-9.76, 1.66, 21.2, 0.38, 0.55, 4, '#f0d0d8', null);
-    carton(-9.76, 2.86, 21.2, 0.38, 0.55, 4, '#d8def0', null);
-    pcCase(-9.74, 4.05, 21.2);
+    function monitor(x, y, z) {
+      box({ x, y, w: 0.12, d: 0.26, h: 1.3, z, c: '#2a3142', top: '#5c6574', left: '#1c2030', right: '#141820' });
+      box({ x: x + 0.02, y, w: 0.08, d: 0.26, h: 5.6, z: z + 1.3, c: '#1c2030', top: '#3a4258', left: '#141820', right: '#10141c' });
+      const q = P(x + 0.08, y + 0.12, z + 4);
+      C.save(); C.translate(q[0], q[1]);
+      rect(-1, -2, 6.5, 3.8, '#7ec8ff');
+      C.restore();
+    }
+    function stack(x, y, cols) {
+      let z = 0;
+      cols.forEach((col) => {
+        carton(x, y, z, 0.4, 0.42, 4.6, col, null);
+        z += 4.6;
+      });
+    }
+    rack(-9.9, 2.2, 0.46, 3.4, [4.5, 13.5, 22.5], 32);
+    [[2.38, '#d7c4a2', 'CASE'], [3.55, '#d5e4f4', 'GPU'], [4.72, '#e7d3a4', 'RAM']].forEach((b) => {
+      carton(-9.84, b[0], 5.8, 0.36, 0.44, 5, b[1], b[2]);
+    });
+    [[2.4, '#f0d0d8'], [3.57, '#d8def0'], [4.74, '#c9d4e8']].forEach((b) => {
+      carton(-9.84, b[0], 14.8, 0.36, 0.42, 4.4, b[1], null);
+    });
+    pcCase(-9.84, 2.4, 23.8);
+    monitor(-9.8, 3.6, 23.8);
+    keyboard(-9.82, 4.82, 23.8, '#2a3144');
+    rack(-9.88, 7.42, 1.28, 0.4, [4.5, 15], 24);
+    carton(-9.78, 7.46, 5.8, 0.4, 0.3, 4.6, '#e8c49a', null);
+    carton(-8.78, 7.48, 5.8, 0.38, 0.3, 4.6, '#f4f7fb', null);
+    pcCase(-9.76, 7.44, 16.3);
+    keyboard(-8.8, 7.55, 16.2, '#ff8fb8');
+    rack(-7.92, 1.52, 0.36, 2.45, [4.5, 15], 24);
+    carton(-7.88, 1.64, 5.8, 0.3, 0.44, 4.6, '#c4a574', null);
+    carton(-7.88, 2.82, 5.8, 0.3, 0.44, 4.6, '#b7d4c4', null);
+    carton(-7.88, 1.68, 16.3, 0.3, 0.4, 4.2, '#e7eef8', null);
+    monitor(-7.86, 2.86, 16.2);
 
-    box({ x: -9.78, y: 5.35, w: 0.48, d: 0.7, h: 12, c: '#8d5a32', top: '#e4b67e', left: '#6b4326', right: '#5a3820' });
-    box({ x: -9.72, y: 6.25, w: 0.42, d: 0.85, h: 16, c: '#6a7384', top: '#d5dbe6', left: '#5c6574', right: '#4e5664' });
+    box({ x: -9.72, y: 1.4, w: 0.62, d: 0.36, h: 8, c: '#8d5a32', top: '#e4b67e', left: '#6b4326', right: '#5a3820' });
     (function () {
-      const p = P(-7.72, 1.85, 2);
-      box({ x: -7.85, y: 1.7, w: 0.24, d: 0.24, h: 5, c: '#e07a9a', top: '#f6b4cb', left: '#c45b88', right: '#a84870' });
-      C.save(); C.translate(p[0], p[1] - 5);
-      ell(-3.2, -5, 3.2, 2.4, '#2f9a5a', 'rgba(12,48,28,.75)', 0.8);
-      ell(2.8, -6, 3, 2.3, '#46c279', 'rgba(12,48,28,.75)', 0.8);
-      ell(0, -8, 3.2, 2.4, '#1f7a46', 'rgba(12,48,28,.8)', 0.8);
+      const p = P(-9.42, 1.62, 8.4);
+      C.save(); C.translate(p[0], p[1]);
+      R.rr(-5, -3.2, 10, 6.4, 0.6, '#f6e6c4', 'rgba(40,22,10,.6)', 0.7);
+      line([-3.5, -1.4], [3.2, -1.4], '#5b8def', 0.8);
+      line([-3.5, 0.4], [2.2, 0.4], '#e07a9a', 0.8);
       C.restore();
     })();
-    box({ x: -7.82, y: 4.35, w: 0.18, d: 0.18, h: 13, c: '#e23d3d', top: '#ff8d7a', left: '#c42e2e', right: '#9a2424' });
+    stack(-9.2, 1.95, ['#c4a574', '#e7d3a4']);
+    stack(-9.18, 3.15, ['#d5e4f4', '#f0d0d8']);
+    stack(-9.16, 4.35, ['#d8def0', '#c9b48a']);
+    box({ x: -9.78, y: 5.85, w: 0.58, d: 0.5, h: 2.6, c: '#c4a574', top: '#e8cca0', left: '#a68458', right: '#8d6d44' });
+    carton(-9.7, 5.92, 2.6, 0.42, 0.36, 4.4, '#e7c9a0', null);
+    carton(-9.68, 5.96, 7, 0.36, 0.3, 4, '#d5dbe6', null);
     (function () {
-      const p = P(-7.72, 4.5, 13);
-      circ(p[0], p[1], 2, '#2a2e38');
-      line([p[0], p[1]], [p[0] + 5, p[1] + 2], '#2a2e38', 1.2);
+      const p = P(-9.45, 6.55, 2);
+      C.save(); C.translate(p[0], p[1]);
+      ell(0, 0, 6, 2.4, '#2a2e38', 'rgba(22,10,40,.7)', 0.9);
+      ell(-2, -0.6, 3.6, 1.6, '#f0d15a', 'rgba(40,30,10,.5)', 0.7);
+      C.restore();
     })();
-    box({ x: -7.85, y: 7.15, w: 0.32, d: 0.3, h: 6, c: '#6a7eb8', top: '#8ea4d4', left: '#556898', right: '#465888' });
-    box({ x: -7.85, y: 7.4, w: 0.32, d: 0.08, h: 8, z: 6, c: '#556898', top: '#6a7eb8', left: '#465888', right: '#3a4870' });
-    box({ x: -9.72, y: 7.35, w: 0.7, d: 0.7, h: 3, c: '#c4a574', top: '#e8cca0', left: '#a68458', right: '#8d6d44' });
-    box({ x: -9.62, y: 7.48, w: 0.42, d: 0.42, h: 5, z: 3, c: '#e7d3a4', top: '#f3e4c4', left: '#c4b08a', right: '#a89070' });
+    box({ x: -7.9, y: 4.15, w: 0.34, d: 0.4, h: 12, c: '#6a7384', top: '#d5dbe6', left: '#5c6574', right: '#4e5664' });
+    [3, 6, 9].forEach((z, i) => {
+      const q = P(-7.72, 4.5, z);
+      C.save(); C.translate(q[0], q[1]);
+      rect(-4, -1.2, 8, 2, i === 1 ? '#7dcea0' : i === 2 ? '#f3b7d4' : '#d5dbe8', 'rgba(22,10,40,.45)', 0.5);
+      C.restore();
+    });
     (function () {
-      box({ x: -8.85, y: 7.55, w: 0.5, d: 0.2, h: 2, c: '#6a7384', top: '#c5ccd8', left: '#5c6574', right: '#4e5664' });
-      const a = P(-8.72, 7.72, 2), b = P(-8.48, 7.72, 2);
-      circ(a[0], a[1], 3, '#2a3142', '#8b95a6', 1.1);
-      circ(b[0], b[1], 3, '#2a3142', '#8b95a6', 1.1);
-      const foot = P(-8.58, 7.68, 3), grip = P(-8.4, 7.85, 15);
-      line(foot, grip, '#5c6574', 2);
-      line([grip[0] - 5, grip[1]], [grip[0] + 5, grip[1] - 2], '#4a5568', 2);
+      const p = P(-7.7, 4.75, 2);
+      C.save(); C.translate(p[0], p[1]);
+      ell(0, 0, 5.5, 2.2, '#3a4258', 'rgba(22,10,40,.65)', 0.8);
+      ell(2, 0.4, 3.2, 1.4, '#ff8fb8', 'rgba(40,16,30,.45)', 0.6);
+      C.restore();
+    })();
+    box({ x: -9.05, y: 1.48, w: 0.28, d: 0.26, h: 5, c: '#c46b8a', top: '#e08aaa', left: '#a85878', right: '#8a4868' });
+    box({ x: -9.05, y: 1.68, w: 0.28, d: 0.07, h: 7, z: 5, c: '#a85878', top: '#c46b8a', left: '#8a4868', right: '#6a3850' });
+    stack(-7.88, 6.85, ['#e7d3a4', '#d5e4f4', '#f0d0d8']);
+    (function () {
+      box({ x: -7.82, y: 7.6, w: 0.42, d: 0.18, h: 2, c: '#6a7384', top: '#c5ccd8', left: '#5c6574', right: '#4e5664' });
+      const a = P(-7.7, 7.74, 2), b = P(-7.5, 7.74, 2);
+      circ(a[0], a[1], 2.6, '#2a3142', '#8b95a6', 1);
+      circ(b[0], b[1], 2.6, '#2a3142', '#8b95a6', 1);
+      const foot = P(-7.6, 7.7, 3), grip = P(-7.46, 7.82, 14);
+      line(foot, grip, '#5c6574', 1.8);
+      line([grip[0] - 4, grip[1]], [grip[0] + 4, grip[1] - 2], '#4a5568', 1.8);
     })();
     (function () {
-      const foot = P(-8.2, 8.15, 1), top = P(-7.85, 8.22, 24);
-      line(foot, top, '#c4a574', 2.2);
-      line([foot[0] + 7, foot[1] + 2], [top[0] + 7, top[1] + 2], '#a68458', 2.2);
+      const foot = P(-8.25, 8.15, 1), top = P(-7.95, 8.22, 22);
+      line(foot, top, '#c4a574', 2);
+      line([foot[0] + 6, foot[1] + 2], [top[0] + 6, top[1] + 2], '#a68458', 2);
       for (let i = 1; i <= 4; i++) {
         const t = i / 5;
         line(
           [foot[0] + (top[0] - foot[0]) * t, foot[1] + (top[1] - foot[1]) * t],
-          [foot[0] + 7 + (top[0] - foot[0]) * t, foot[1] + 2 + (top[1] - foot[1]) * t],
-          '#e8cca0', 1.4
+          [foot[0] + 6 + (top[0] - foot[0]) * t, foot[1] + 2 + (top[1] - foot[1]) * t],
+          '#e8cca0', 1.3
         );
       }
+    })();
+    (function () {
+      const p = P(-9.35, 6.85, 16);
+      C.save(); C.translate(p[0], p[1]);
+      R.rr(-12, -9, 24, 16, 2, '#f4f7fb', 'rgba(40,22,10,.7)', 1);
+      rect(-10, -7, 20, 12, '#f7fbff');
+      [[-8, -4, 10], [-8, -1, 7], [-8, 2, 12]].forEach((s) => line([s[0], s[1]], [s[0] + s[2], s[1]], s[1] < 0 ? '#5b8def' : '#e07a9a', 0.9));
+      C.restore();
     })();
     labels.forEach((l) => text(l[0], l[1][0], l[1][1], 6, '#1a1428', { stroke: '#fff', strokeW: 2 }));
     (function () {
