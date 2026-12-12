@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-08T19:48:37+07:00",
+  "updated_at": "2026-12-12T19:19:15+07:00",
   "agents": {
     "kuro": {
       "name": "Kuro-chan",
@@ -10,18 +10,13 @@
     },
     "yuki": {
       "name": "Yuki",
-      "state": "done",
+      "state": "working",
       "zone": "studio",
-      "task": "MV Kuro OS waiting screen v2",
-      "updated_at": "2026-12-07T10:20:39+07:00"
+      "task": "MV giáng sinh tsundere ジングル鳴る夜",
+      "updated_at": "2026-12-12T19:19:15+07:00"
     }
   },
   "log": [
-    {
-      "at": "2026-12-06T11:22:50+07:00",
-      "agent": "kuro",
-      "text": "Composer: luyện nghề, KuroCheck, khách quen, báo giá, Noel/Tết"
-    },
     {
       "at": "2026-12-06T12:14:59+07:00",
       "agent": "kuro",
@@ -116,6 +111,11 @@
       "at": "2026-12-08T19:48:37+07:00",
       "agent": "kuro",
       "text": "Nhà kho giờ ở bên trái, phòng nghỉ bên phải, kho đầy hàng gọn gàng, hành lang rõ hơn (44b7314)"
+    },
+    {
+      "at": "2026-12-12T19:19:15+07:00",
+      "agent": "yuki",
+      "text": "Yuki bắt đầu MV ジングル鳴る夜 (hướng A, trái tim trong hộp quà)"
     }
   ]
 }
