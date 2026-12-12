@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-12T19:19:15+07:00",
+  "updated_at": "2026-12-12T20:51:44+07:00",
   "agents": {
     "kuro": {
       "name": "Kuro-chan",
@@ -10,18 +10,13 @@
     },
     "yuki": {
       "name": "Yuki",
-      "state": "working",
+      "state": "done",
       "zone": "studio",
-      "task": "MV giáng sinh tsundere ジングル鳴る夜",
-      "updated_at": "2026-12-12T19:19:15+07:00"
+      "task": "MV Giáng sinh ジングル鳴る夜",
+      "updated_at": "2026-12-12T20:51:44+07:00"
     }
   },
   "log": [
-    {
-      "at": "2026-12-06T12:14:59+07:00",
-      "agent": "kuro",
-      "text": "Xong: giá thị trường, lượng khách Biên Hòa, cửa hàng nâng cấp; tạm tắt trang trí mùa"
-    },
     {
       "at": "2026-12-06T12:26:27+07:00",
       "agent": "kuro",
@@ -116,6 +111,11 @@
       "at": "2026-12-12T19:19:15+07:00",
       "agent": "yuki",
       "text": "Yuki bắt đầu MV ジングル鳴る夜 (hướng A, trái tim trong hộp quà)"
+    },
+    {
+      "at": "2026-12-12T20:51:44+07:00",
+      "agent": "yuki",
+      "text": "Onii-sama đã duyệt MV ジングル鳴る夜, đã up lên Drive"
     }
   ]
 }
