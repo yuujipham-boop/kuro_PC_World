@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-12T23:06:02+07:00",
+  "updated_at": "2026-12-12T23:06:11+07:00",
   "agents": {
     "kuro": {
       "name": "Kuro-chan",
@@ -10,18 +10,13 @@
     },
     "yuki": {
       "name": "Yuki",
-      "state": "done",
+      "state": "working",
       "zone": "studio",
-      "task": "MV HOLIDAYS v2",
-      "updated_at": "2026-12-12T23:06:02+07:00"
+      "task": "Làm lại MV Tết 新春起動！Kuro PC",
+      "updated_at": "2026-12-12T23:06:11+07:00"
     }
   },
   "log": [
-    {
-      "at": "2026-12-06T13:29:59+07:00",
-      "agent": "kuro",
-      "text": "Bắt đầu lượt Grok v2 từ bản 7eff265"
-    },
     {
       "at": "2026-12-06T13:56:49+07:00",
       "agent": "kuro",
@@ -116,6 +111,11 @@
       "at": "2026-12-12T23:06:02+07:00",
       "agent": "yuki",
       "text": "MV HOLIDAYS v2 được duyệt, đã lên Drive"
+    },
+    {
+      "at": "2026-12-12T23:06:11+07:00",
+      "agent": "yuki",
+      "text": "HOLIDAYS v2 xong, Yuki tiếp tục MV Tết"
     }
   ]
 }
