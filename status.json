@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-12T20:51:44+07:00",
+  "updated_at": "2026-12-12T21:21:26+07:00",
   "agents": {
     "kuro": {
       "name": "Kuro-chan",
@@ -10,18 +10,13 @@
     },
     "yuki": {
       "name": "Yuki",
-      "state": "done",
+      "state": "working",
       "zone": "studio",
-      "task": "MV Giáng sinh ジングル鳴る夜",
-      "updated_at": "2026-12-12T20:51:44+07:00"
+      "task": "Làm lại MV HOLIDAYS",
+      "updated_at": "2026-12-12T21:21:26+07:00"
     }
   },
   "log": [
-    {
-      "at": "2026-12-06T12:26:27+07:00",
-      "agent": "kuro",
-      "text": "Bắt đầu thiết kế lại toàn bộ tiệm"
-    },
     {
       "at": "2026-12-06T12:56:24+07:00",
       "agent": "kuro",
@@ -116,6 +111,11 @@
       "at": "2026-12-12T20:51:44+07:00",
       "agent": "yuki",
       "text": "Onii-sama đã duyệt MV ジングル鳴る夜, đã up lên Drive"
+    },
+    {
+      "at": "2026-12-12T21:21:26+07:00",
+      "agent": "yuki",
+      "text": "Yuki bắt đầu làm lại MV HOLIDAYS"
     }
   ]
 }
