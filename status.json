@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-13T05:37:08+07:00",
+  "updated_at": "2026-12-13T10:49:31+07:00",
   "agents": {
     "kuro": {
       "name": "Kuro-chan",
@@ -10,18 +10,13 @@
     },
     "yuki": {
       "name": "Yuki",
-      "state": "working",
+      "state": "done",
       "zone": "studio",
-      "task": "Làm lại MV Tết 新春起動！Kuro PC",
-      "updated_at": "2026-12-12T23:06:11+07:00"
+      "task": "MV Tết 新春起動！Kuro PC v3",
+      "updated_at": "2026-12-13T10:49:31+07:00"
     }
   },
   "log": [
-    {
-      "at": "2026-12-06T14:55:20+07:00",
-      "agent": "kuro",
-      "text": "Grok xong bản nâng cấp lớn: bảng to, sơ đồ mới; còn vài lỗi che"
-    },
     {
       "at": "2026-12-06T14:57:54+07:00",
       "agent": "kuro",
@@ -116,6 +111,11 @@
       "at": "2026-12-13T05:37:08+07:00",
       "agent": "kuro",
       "text": "Đã thêm flows/customize-third-party-app-theme.md và đăng ký trong README"
+    },
+    {
+      "at": "2026-12-13T10:49:31+07:00",
+      "agent": "yuki",
+      "text": "Onii-sama duyệt bản 3, đã lên Drive"
     }
   ]
 }
