@@ -1,12 +1,12 @@
 {
-  "updated_at": "2026-12-20T10:27:37+07:00",
+  "updated_at": "2026-12-20T10:40:48+07:00",
   "agents": {
     "kuro": {
       "name": "Kuro-chan",
       "state": "done",
       "zone": "office",
-      "task": "Deploy Kuro-chan Lười Cài Máy In v7",
-      "updated_at": "2026-12-20T10:27:37+07:00"
+      "task": "Deploy Kuro-chan Lười Cài Máy In v8",
+      "updated_at": "2026-12-20T10:40:48+07:00"
     },
     "yuki": {
       "name": "Yuki",
@@ -17,11 +17,6 @@
     }
   },
   "log": [
-    {
-      "at": "2026-12-19T19:24:18+07:00",
-      "agent": "kuro",
-      "text": "Deployed and verified final KuroCheck PR #3 build on Kaoruko-Chan"
-    },
     {
       "at": "2026-12-19T19:28:46+07:00",
       "agent": "kuro",
@@ -116,6 +111,11 @@
       "at": "2026-12-20T10:27:37+07:00",
       "agent": "kuro",
       "text": "USB detection for fresh PCs + USB priority + official OEM drivers only, verified on Kaoruko-Chan"
+    },
+    {
+      "at": "2026-12-20T10:40:48+07:00",
+      "agent": "kuro",
+      "text": "200x faster USB scan (single PnP snapshot + registry reads), verified on Kaoruko-Chan"
     }
   ]
 }
