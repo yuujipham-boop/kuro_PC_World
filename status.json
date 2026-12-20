@@ -1,12 +1,12 @@
 {
-  "updated_at": "2026-12-20T13:17:14+07:00",
+  "updated_at": "2026-12-20T14:16:43+07:00",
   "agents": {
     "kuro": {
       "name": "Kuro-chan",
-      "state": "done",
+      "state": "working",
       "zone": "office",
-      "task": "Deploy KuroCheck PR #3 voices",
-      "updated_at": "2026-12-20T13:17:14+07:00"
+      "task": "Upgrade KuroCheck voices & crash tab",
+      "updated_at": "2026-12-20T14:16:43+07:00"
     },
     "yuki": {
       "name": "Yuki",
@@ -17,11 +17,6 @@
     }
   },
   "log": [
-    {
-      "at": "2026-12-20T09:14:12+07:00",
-      "agent": "kuro",
-      "text": "Deployed KuroPrint Auto v3 (Neon Anime + 7-step stepper + universal drivers, 34/34 SHA-256) to D:\\KuroPrint_Auto"
-    },
     {
       "at": "2026-12-20T09:20:31+07:00",
       "agent": "kuro",
@@ -116,6 +111,11 @@
       "at": "2026-12-20T13:17:14+07:00",
       "agent": "kuro",
       "text": "Deployed KuroCheck commit b60da4a to D:\\KuroCheck_v2.3.6_Final: Kisaki goodbye preload+wait fix & 6-theme VOICEVOX crash-tab voices (152 clips/pack), verified 198/198 SHA-256"
+    },
+    {
+      "at": "2026-12-20T14:16:43+07:00",
+      "agent": "kuro",
+      "text": "Dispatched Cursor grok-4.7 PR #3 for KuroCheck voice cache/goodbye fix + 4 crash-tab optimizations; Kuro TS & KuroCheck icons replaced on Kaoruko-Chan"
     }
   ]
 }
