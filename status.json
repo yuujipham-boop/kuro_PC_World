@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-24T20:16:50+07:00",
+  "updated_at": "2026-12-24T20:16:53+07:00",
   "agents": {
     "kuro": {
       "name": "Kuro-chan",
@@ -10,18 +10,13 @@
     },
     "yuki": {
       "name": "Yuki",
-      "state": "done",
+      "state": "working",
       "zone": "studio",
-      "task": "Xong MV: 星降る聖夜の歌",
-      "updated_at": "2026-12-24T17:36:21+07:00"
+      "task": "Analyzing Nanayozuki MV effects",
+      "updated_at": "2026-12-24T20:16:53+07:00"
     }
   },
   "log": [
-    {
-      "at": "2026-12-20T12:41:29+07:00",
-      "agent": "kuro",
-      "text": "Sent v15 Anime x Neon Lights + patterns + background overhaul to Cursor (grok-4.7)"
-    },
     {
       "at": "2026-12-20T12:45:18+07:00",
       "agent": "kuro",
@@ -116,6 +111,11 @@
       "at": "2026-12-24T20:16:50+07:00",
       "agent": "kuro",
       "text": "Sent 七夜月の灯 〜Kuro PC〜 lyrics for approval and handed ref video to Yuki"
+    },
+    {
+      "at": "2026-12-24T20:16:53+07:00",
+      "agent": "yuki",
+      "text": "Breaking down kinetic lyrics, particles, lighting and palette shifts"
     }
   ]
 }
