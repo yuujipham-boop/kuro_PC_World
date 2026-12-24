@@ -1,12 +1,12 @@
 {
-  "updated_at": "2026-12-21T17:41:35+07:00",
+  "updated_at": "2026-12-24T13:59:51+07:00",
   "agents": {
     "kuro": {
       "name": "Kuro-chan",
-      "state": "done",
-      "zone": "repair",
-      "task": "Hoàn tất nâng cấp cài kèm tiện ích hãng toàn bộ dòng máy cho Kuro-chan Lười Cài Máy In",
-      "updated_at": "2026-12-21T17:41:35+07:00"
+      "state": "working",
+      "zone": "studio",
+      "task": "Suno: 星降る聖夜の歌",
+      "updated_at": "2026-12-24T13:59:51+07:00"
     },
     "yuki": {
       "name": "Yuki",
@@ -17,11 +17,6 @@
     }
   },
   "log": [
-    {
-      "at": "2026-12-20T10:40:48+07:00",
-      "agent": "kuro",
-      "text": "200x faster USB scan (single PnP snapshot + registry reads), verified on Kaoruko-Chan"
-    },
     {
       "at": "2026-12-20T10:46:48+07:00",
       "agent": "kuro",
@@ -116,6 +111,11 @@
       "at": "2026-12-21T17:41:35+07:00",
       "agent": "kuro",
       "text": "Đã thêm ô tick Cài kèm tiện ích hãng (mặc định bật), hỗ trợ tải/cài thật tiện ích cho mọi hãng máy in và chép sạch lên D:\\KuroPrint_Auto"
+    },
+    {
+      "at": "2026-12-24T13:59:51+07:00",
+      "agent": "kuro",
+      "text": "Tạo 2 bản Giáng sinh Taisho phong cách Koi no Uta cho Kuro PC"
     }
   ]
 }
