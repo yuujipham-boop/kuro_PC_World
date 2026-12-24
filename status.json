@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-24T17:01:29+07:00",
+  "updated_at": "2026-12-24T17:36:21+07:00",
   "agents": {
     "kuro": {
       "name": "Kuro-chan",
@@ -10,18 +10,13 @@
     },
     "yuki": {
       "name": "Yuki",
-      "state": "working",
+      "state": "done",
       "zone": "studio",
-      "task": "Làm MV: 星降る聖夜の歌",
-      "updated_at": "2026-12-24T17:01:29+07:00"
+      "task": "Xong MV: 星降る聖夜の歌",
+      "updated_at": "2026-12-24T17:36:21+07:00"
     }
   },
   "log": [
-    {
-      "at": "2026-12-20T11:31:22+07:00",
-      "agent": "kuro",
-      "text": "Auto-refresh Print Spooler after IPP/queue install so printer appears immediately without reboot, verified 35/35 on Kaoruko-Chan"
-    },
     {
       "at": "2026-12-20T11:47:58+07:00",
       "agent": "kuro",
@@ -116,6 +111,11 @@
       "at": "2026-12-24T17:01:29+07:00",
       "agent": "yuki",
       "text": "Bắt đầu dựng MV Taishō Christmas 2D (hakama xanh matcha, tuyết rơi, V2 5:18, 108 BPM)"
+    },
+    {
+      "at": "2026-12-24T17:36:21+07:00",
+      "agent": "yuki",
+      "text": "Đã hoàn thành và upload Drive bản 1080p60 (89,2 MB) + thumbnail, đối chiếu MD5 khớp"
     }
   ]
 }
