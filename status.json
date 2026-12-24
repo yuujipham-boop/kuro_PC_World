@@ -1,12 +1,12 @@
 {
-  "updated_at": "2026-12-24T20:14:54+07:00",
+  "updated_at": "2026-12-24T20:16:50+07:00",
   "agents": {
     "kuro": {
       "name": "Kuro-chan",
-      "state": "working",
+      "state": "done",
       "zone": "studio",
-      "task": "Writing Nanayozuki-style Kuro PC song",
-      "updated_at": "2026-12-24T20:14:54+07:00"
+      "task": "Drafted Nanayozuki-style Kuro PC song",
+      "updated_at": "2026-12-24T20:16:50+07:00"
     },
     "yuki": {
       "name": "Yuki",
@@ -17,11 +17,6 @@
     }
   },
   "log": [
-    {
-      "at": "2026-12-20T11:56:19+07:00",
-      "agent": "kuro",
-      "text": "Deployed v14: Edge profile+PID lifecycle, Web Worker heartbeat, responsive UI no-clipping, DsmSvc/DeviceAssociationService refresh & duplicate IPP cleanup, verified 35/35"
-    },
     {
       "at": "2026-12-20T12:41:29+07:00",
       "agent": "kuro",
@@ -116,6 +111,11 @@
       "at": "2026-12-24T20:14:54+07:00",
       "agent": "kuro",
       "text": "Analyzing 七夜月の少女 reference video for storytelling song & MV brief"
+    },
+    {
+      "at": "2026-12-24T20:16:50+07:00",
+      "agent": "kuro",
+      "text": "Sent 七夜月の灯 〜Kuro PC〜 lyrics for approval and handed ref video to Yuki"
     }
   ]
 }
