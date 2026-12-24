@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-24T14:02:06+07:00",
+  "updated_at": "2026-12-24T14:14:55+07:00",
   "agents": {
     "kuro": {
       "name": "Kuro-chan",
@@ -10,18 +10,13 @@
     },
     "yuki": {
       "name": "Yuki",
-      "state": "done",
+      "state": "working",
       "zone": "studio",
-      "task": "MV Tết 新春起動！Kuro PC v3",
-      "updated_at": "2026-12-13T10:49:31+07:00"
+      "task": "Chuẩn bị MV Taishō: 星降る聖夜の歌",
+      "updated_at": "2026-12-24T14:14:55+07:00"
     }
   },
   "log": [
-    {
-      "at": "2026-12-20T11:09:14+07:00",
-      "agent": "kuro",
-      "text": "OEM-first + safe protocol-matched fallback + brand dedup, verified 35/35 on Kaoruko-Chan"
-    },
     {
       "at": "2026-12-20T11:19:25+07:00",
       "agent": "kuro",
@@ -116,6 +111,11 @@
       "at": "2026-12-24T14:02:06+07:00",
       "agent": "kuro",
       "text": "Tạo xong V1 (4:59) & V2 (5:18) trên Suno v6-mini, chờ Onii-sama chọn"
+    },
+    {
+      "at": "2026-12-24T14:14:55+07:00",
+      "agent": "yuki",
+      "text": "Đã nhận lời gốc V2 (5:18) từ Kuro-chan, đang lên ý tưởng MV"
     }
   ]
 }
