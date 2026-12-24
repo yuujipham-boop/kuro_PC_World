@@ -1,12 +1,12 @@
 {
-  "updated_at": "2026-12-24T21:13:42+07:00",
+  "updated_at": "2026-12-24T21:16:09+07:00",
   "agents": {
     "kuro": {
       "name": "Kuro-chan",
-      "state": "working",
+      "state": "done",
       "zone": "studio",
-      "task": "Regenerating 七夜月の灯 (maiden voice)",
-      "updated_at": "2026-12-24T21:13:42+07:00"
+      "task": "Generated 七夜月の灯 ver.2 (maiden voice)",
+      "updated_at": "2026-12-24T21:16:09+07:00"
     },
     "yuki": {
       "name": "Yuki",
@@ -17,11 +17,6 @@
     }
   },
   "log": [
-    {
-      "at": "2026-12-20T14:16:43+07:00",
-      "agent": "kuro",
-      "text": "Dispatched Cursor grok-4.7 PR #3 for KuroCheck voice cache/goodbye fix + 4 crash-tab optimizations; Kuro TS & KuroCheck icons replaced on Kaoruko-Chan"
-    },
     {
       "at": "2026-12-20T14:37:17+07:00",
       "agent": "kuro",
@@ -116,6 +111,11 @@
       "at": "2026-12-24T21:13:42+07:00",
       "agent": "kuro",
       "text": "Owner asked for lighter, softer youthful maiden vocal; generating 2 new v6-mini versions"
+    },
+    {
+      "at": "2026-12-24T21:16:09+07:00",
+      "agent": "kuro",
+      "text": "2 new v6-mini versions ready (v2-A 5:10, v2-B 4:44) for Onii-sama to pick"
     }
   ]
 }
