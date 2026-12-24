@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-24T14:14:55+07:00",
+  "updated_at": "2026-12-24T17:01:29+07:00",
   "agents": {
     "kuro": {
       "name": "Kuro-chan",
@@ -12,16 +12,11 @@
       "name": "Yuki",
       "state": "working",
       "zone": "studio",
-      "task": "Chuẩn bị MV Taishō: 星降る聖夜の歌",
-      "updated_at": "2026-12-24T14:14:55+07:00"
+      "task": "Làm MV: 星降る聖夜の歌",
+      "updated_at": "2026-12-24T17:01:29+07:00"
     }
   },
   "log": [
-    {
-      "at": "2026-12-20T11:19:25+07:00",
-      "agent": "kuro",
-      "text": "Fixed Windows 11 Add-Printer -IppURL + 3-step fallback + left-edge UI clipping, verified 35/35 on Kaoruko-Chan"
-    },
     {
       "at": "2026-12-20T11:31:22+07:00",
       "agent": "kuro",
@@ -116,6 +111,11 @@
       "at": "2026-12-24T14:14:55+07:00",
       "agent": "yuki",
       "text": "Đã nhận lời gốc V2 (5:18) từ Kuro-chan, đang lên ý tưởng MV"
+    },
+    {
+      "at": "2026-12-24T17:01:29+07:00",
+      "agent": "yuki",
+      "text": "Bắt đầu dựng MV Taishō Christmas 2D (hakama xanh matcha, tuyết rơi, V2 5:18, 108 BPM)"
     }
   ]
 }
