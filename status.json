@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-31T18:54:50+07:00",
+  "updated_at": "2026-12-31T20:49:05+07:00",
   "agents": {
     "kuro": {
       "name": "Kuro-chan",
@@ -12,16 +12,11 @@
       "name": "Yuki",
       "state": "working",
       "zone": "studio",
-      "task": "MV 雨とネオンのKuro PC: lên kịch bản",
-      "updated_at": "2026-12-31T18:54:50+07:00"
+      "task": "Render demo 60fps MV 雨とネオンのKuro PC",
+      "updated_at": "2026-12-31T20:49:05+07:00"
     }
   },
   "log": [
-    {
-      "at": "2026-12-24T20:16:53+07:00",
-      "agent": "yuki",
-      "text": "Breaking down kinetic lyrics, particles, lighting and palette shifts"
-    },
     {
       "at": "2026-12-24T20:36:14+07:00",
       "agent": "kuro",
@@ -116,6 +111,11 @@
       "at": "2026-12-31T18:54:50+07:00",
       "agent": "yuki",
       "text": "Kuro-chan giao Yuki lên kịch bản MV 雨とネオンのKuro PC"
+    },
+    {
+      "at": "2026-12-31T20:49:05+07:00",
+      "agent": "yuki",
+      "text": "Onii-Sama duyệt 18 stills, Yuki bắt đầu render demo"
     }
   ]
 }
