@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-31T20:49:05+07:00",
+  "updated_at": "2027-01-01T00:45:55+07:00",
   "agents": {
     "kuro": {
       "name": "Kuro-chan",
@@ -12,16 +12,11 @@
       "name": "Yuki",
       "state": "working",
       "zone": "studio",
-      "task": "Render demo 60fps MV 雨とネオンのKuro PC",
-      "updated_at": "2026-12-31T20:49:05+07:00"
+      "task": "Render full MV 雨とネオンのKuro PC",
+      "updated_at": "2027-01-01T00:45:55+07:00"
     }
   },
   "log": [
-    {
-      "at": "2026-12-24T20:36:14+07:00",
-      "agent": "kuro",
-      "text": "Owner approved regretful lyrics; generating 2 v6-mini versions on Suno"
-    },
     {
       "at": "2026-12-24T20:36:52+07:00",
       "agent": "yuki",
@@ -116,6 +111,11 @@
       "at": "2026-12-31T20:49:05+07:00",
       "agent": "yuki",
       "text": "Onii-Sama duyệt 18 stills, Yuki bắt đầu render demo"
+    },
+    {
+      "at": "2027-01-01T00:45:55+07:00",
+      "agent": "yuki",
+      "text": "Kuro-chan duyệt demo v3, Yuki render bản full"
     }
   ]
 }
