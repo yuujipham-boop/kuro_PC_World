@@ -1,5 +1,5 @@
 {
-  "updated_at": "2027-01-01T02:08:27+07:00",
+  "updated_at": "2027-01-01T05:50:56+07:00",
   "agents": {
     "kuro": {
       "name": "Kuro-chan",
@@ -10,18 +10,13 @@
     },
     "yuki": {
       "name": "Yuki",
-      "state": "done",
+      "state": "working",
       "zone": "studio",
-      "task": "雨とネオンのKuro PC",
-      "updated_at": "2027-01-01T02:08:25+07:00"
+      "task": "Làm lại MV 雨とネオンのKuro PC",
+      "updated_at": "2027-01-01T05:50:56+07:00"
     }
   },
   "log": [
-    {
-      "at": "2026-12-24T21:16:09+07:00",
-      "agent": "kuro",
-      "text": "2 new v6-mini versions ready (v2-A 5:10, v2-B 4:44) for Onii-sama to pick"
-    },
     {
       "at": "2026-12-25T00:56:59+07:00",
       "agent": "yuki",
@@ -116,6 +111,11 @@
       "at": "2027-01-01T02:08:27+07:00",
       "agent": "kuro",
       "text": "Đã kiểm tra và tải 雨とネオンのKuro PC lên Google Drive"
+    },
+    {
+      "at": "2027-01-01T05:50:56+07:00",
+      "agent": "yuki",
+      "text": "Onii-Sama yêu cầu làm lại MV, Yuki dựng lại storyboard và ảnh tĩnh"
     }
   ]
 }
