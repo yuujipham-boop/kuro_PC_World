@@ -1,5 +1,5 @@
 {
-  "updated_at": "2027-01-01T08:25:38+07:00",
+  "updated_at": "2027-01-02T20:18:21+07:00",
   "agents": {
     "kuro": {
       "name": "Kuro-chan",
@@ -10,18 +10,13 @@
     },
     "yuki": {
       "name": "Yuki",
-      "state": "done",
+      "state": "working",
       "zone": "studio",
-      "task": "Full MV 雨とネオンのKuro PC (redo)",
-      "updated_at": "2027-01-01T08:25:38+07:00"
+      "task": "MV bunraku 「からくり店員 Kuro の段」",
+      "updated_at": "2027-01-02T20:18:21+07:00"
     }
   },
   "log": [
-    {
-      "at": "2026-12-27T22:33:15+07:00",
-      "agent": "kuro",
-      "text": "Đã tìm xong: 3 người nhận xây/decor, chưa thấy đánh giá độc lập; tìm trong nhóm Facebook cần đăng nhập"
-    },
     {
       "at": "2026-12-28T08:36:22+07:00",
       "agent": "kuro",
@@ -116,6 +111,11 @@
       "at": "2027-01-01T08:25:38+07:00",
       "agent": "yuki",
       "text": "MV redo xong, đã gửi Onii-sama"
+    },
+    {
+      "at": "2027-01-02T20:18:21+07:00",
+      "agent": "yuki",
+      "text": "Nhận brief kịch bản + hiệu ứng bunraku từ Kuro-chan"
     }
   ]
 }
